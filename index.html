@@ -169,6 +169,7 @@ button{background:var(--accent);border-color:var(--accent);color:#fff;font-weigh
 <div id="pal" class="box" hidden>آجرت را لمس کن و رنگ بزن<div></div></div>
 <button type="button" id="quit" class="box" hidden style="bottom:calc(env(safe-area-inset-bottom,0px) + 12px);left:12px;width:auto;margin:0;background:var(--card);color:var(--ink)">بستن</button>
 <div id="msg" class="box" hidden></div>
+<style id="hideStart">#start{visibility:hidden!important}</style>
 <form id="start" class="box">
 <svg class="face" viewBox="0 0 120 100" aria-hidden="true" stroke="#4a2a17" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
 <rect x="28" y="42" width="64" height="52" rx="13" fill="#d9622f"/>
@@ -235,7 +236,7 @@ const NET=window.NET;
     const at=d=>d.seenAt?.toMillis?.()??0;
     known=q.docs.map(d=>d.data()).filter(d=>d.name).sort((a,b)=>at(b)-at(a))[0]?.name||'';
   }catch(e){console.warn(e)}
-  NET.saved=known;
+  NET.tg=!!telegramId;NET.saved=known;
   NET.attach({
     async claim(name){
       const nameRef=F.doc(fs,'rooms',room,'names','n_'+encodeURIComponent(name));
@@ -2375,11 +2376,18 @@ button:not(#pal button,#yard button,#rotp button,.mini,#shopBtn,#chBtn,#whBtn,#h
 setInterval(()=>{const open=!$('pal').hidden;document.querySelectorAll('.mini,#rotp').forEach(e=>e.style.visibility=open?'hidden':'')},200);
 </script>
 <script>
-// هر نفر فقط یک بار اسم می‌دهد: اول از سرور (حساب تلگرام)، بعد از حافظه‌ی گوشی
+// هر نفر فقط یک بار اسم می‌دهد؛ کادر اسم فقط برای کسی دیده می‌شود که هنوز ثبت‌نام نکرده
 (async()=>{
-  for(let i=0;i<60&&NET.saved===undefined;i++)await new Promise(r=>setTimeout(r,500));
-  let n=NET.saved||'';if(!n)try{n=localStorage.getItem('bw:name')||''}catch(e){}
-  if(n&&!$('start').hidden&&!$('go').disabled){$('name').value=n;begin()}
+  const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+  const reveal=()=>document.getElementById('hideStart')?.remove();
+  let n='';try{n=localStorage.getItem('bw:name')||''}catch(e){}
+  for(let i=0;i<60&&NET.saved===undefined;i++)await sleep(500);
+  // در تلگرام فقط سرور ملاک است تا بعد از پاک کردن ممبرها دوباره اسم بپرسد
+  n=NET.saved||(NET.tg?'':n);
+  if(!n)return reveal();
+  $('name').value=n;begin();
+  while(!$('start').hidden&&$('go').disabled)await sleep(300);
+  if(!$('start').hidden)reveal(); // ورود ناموفق بود
 })();
 </script>
 </body>
