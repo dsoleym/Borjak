@@ -95,6 +95,33 @@ button{background:var(--accent);border-color:var(--accent);color:#fff;font-weigh
 #items .cranecard small{font-size:13px;line-height:1.7}
 #items .batcard u{display:inline-block;width:30px;height:15px;margin:0 3px;border:2px solid currentColor;border-radius:4px;box-shadow:inset 0 0 0 2px #0000}
 #items .batcard u.full{background:#35b45a}
+#cupBtn{position:fixed;right:10px;top:calc(env(safe-area-inset-top,0px) + 82px);width:74px;margin:0;padding:5px 2px 4px;background:var(--card);color:var(--ink);border:2px solid #f5a914;border-radius:16px;box-shadow:0 6px 18px #0005;font:800 11px Vazirmatn,Tahoma;cursor:pointer}
+#cupBtn svg{display:block;width:38px;height:36px;margin:0 auto 2px}
+.cupwin{position:fixed;inset:0;z-index:50;background:#0008;display:flex;align-items:center;justify-content:center;padding:16px;direction:rtl}
+.cupwin[hidden],#cupBtn[hidden]{display:none}
+.cupcard{background:var(--card);color:var(--ink);border:3px solid #f5a914;border-radius:22px;width:100%;max-width:340px;max-height:88%;overflow:auto;padding:14px;text-align:center}
+.cupcard svg{width:70px;height:64px}
+.cupcard h2{font-size:19px}.cupcard p{font-size:13px;margin:4px 0 8px}
+.cupcard ol{list-style:none;padding:0}
+.cupcard li{display:flex;gap:8px;padding:6px 10px;margin-top:4px;border-radius:10px;background:#8882;font-weight:700;font-size:14px}
+.cupcard li span{flex:1;text-align:right;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.cupcard li.top{background:#ffc62e;color:#4a2a17}.cupcard li.me{outline:2px solid var(--accent)}
+.cupcard button{margin-top:10px;width:100%;padding:9px;border:0;border-radius:12px;background:var(--accent);color:#fff;font:800 14px Vazirmatn,Tahoma}
+#whBtn{position:fixed;left:8px;top:calc(env(safe-area-inset-top,0px) + 82px);width:74px;margin:0;padding:5px 2px 4px;background:var(--card);color:var(--ink);border:2px solid #f5a914;border-radius:16px;box-shadow:0 6px 18px #0005;font:800 11px Vazirmatn,Tahoma;cursor:pointer}
+#whBtn[hidden]{display:none}#whBtn svg{display:block;width:40px;height:40px;margin:0 auto 2px}
+.cupcard .wheel{position:relative;margin:4px auto 8px;width:250px}
+.cupcard .wheel svg{width:250px;height:250px;display:block}
+.cupcard .wheel i{position:absolute;top:-6px;left:50%;margin-left:-13px;border:13px solid transparent;border-top:28px solid var(--accent);filter:drop-shadow(0 2px 2px #0008)}
+.cupcard button:disabled{opacity:.5}
+#items .cat{grid-column:1/-1;width:100%;display:flex;align-items:center;gap:8px;margin:10px 0 0;font:18px Lalezar,Vazirmatn,Tahoma}
+#items .cat::before,#items .cat::after{content:"";flex:1;height:3px;border-radius:2px;background:#f5a914}
+#helpBtn{position:fixed;left:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);width:50px;height:50px;margin:0;padding:0;border-radius:50%;border:3px solid #fff3df;background:radial-gradient(circle at 35% 30%,#ffe27a,#f5a914 70%);color:#4a2a17;font:32px/44px Lalezar,Vazirmatn,Tahoma;box-shadow:0 5px 0 #7c4a10,0 8px 16px #0006;cursor:pointer}
+#helpBtn[hidden]{display:none}#helpBtn:active{transform:translateY(3px);box-shadow:0 2px 0 #7c4a10}
+.cupcard details{text-align:right;margin-top:6px;border-radius:12px;background:#8882;padding:0 10px}
+.cupcard summary{padding:9px 0;font:17px Lalezar,Vazirmatn,Tahoma;cursor:pointer}
+.cupcard details div{font-size:13px;line-height:1.9;padding-bottom:10px;white-space:pre-line}
+#lgBtn{position:fixed;right:10px;top:calc(env(safe-area-inset-top,0px) + 154px);width:74px;margin:0;padding:5px 2px 4px;background:var(--card);color:var(--ink);border:2px solid #3d5a9e;border-radius:16px;box-shadow:0 6px 18px #0005;font:800 11px Vazirmatn,Tahoma;cursor:pointer}
+#lgBtn[hidden]{display:none}#lgBtn svg{display:block;width:34px;height:38px;margin:0 auto 2px}
 </style>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
@@ -187,7 +214,7 @@ const NET=window.NET;
 })().catch(e=>NET.fail(e));
 </script>
 <script>
-const $=id=>document.getElementById(id),cv=$('c'),g=cv.getContext('2d');
+const $=id=>document.getElementById(id),cv=$('c');let g=cv.getContext('2d');
 const COLORS=['#b5482c','#d9772f','#e0b23c','#5e8c4a','#2f7f8f','#3d5a9e','#7d4a8f','#e8dfd0','#f2b50f','#e8649a','#d6202a','#1fb5ad','#0f8a5f','#1c3fae','#6a1b9a','#23232b','#d99a86','#ff7f6b','#5bbcf0','#8fce3f','#b58ae6','#e0218a','#8e1638','#00a3c4','#4a22b8'];
 // آجر کهکشانی: ویژه‌ترین آجر فروشگاه
 const GALAXY=24,GALAXY_CSS='linear-gradient(115deg,#0b1050,#5a1fc4 35%,#e0369e 62%,#19d3c5)';
@@ -213,7 +240,7 @@ function makeBrick(col,seed){
   x.beginPath();x.roundRect(m,m,bw-2*m,bh-2*m,bw*.07);x.fillStyle=col;x.fill();x.save();x.clip();
   for(let i=0;i<10;i++){x.fillStyle=r()<.5?'#00000014':'#ffffff12';x.beginPath();x.ellipse(r()*bw,r()*bh,r()*bw*.25,r()*bh*.3,r()*3,0,7);x.fill()}
   for(let i=0;i<bw*bh/8;i++){x.fillStyle=r()<.6?'#2a100040':'#ffe8c845';const z=r()*1.8;x.fillRect(r()*bw,r()*bh,z,z)}
-  x.fillStyle='#fff4';x.fillRect(0,m,bw,bh*.12);x.fillStyle='#0005';x.fillRect(0,bh*.8,bw,bh*.2-m);
+  const e=Math.max(1.5,bh*.09),P=(c,a)=>{x.fillStyle=c;x.beginPath();a.forEach((p,i)=>x[i?'lineTo':'moveTo'](p[0],p[1]));x.fill()};P('#ffffff55',[[m,m],[bw-m,m],[bw-m-e,m+e],[m+e,m+e]]);P('#ffffff22',[[m,m],[m+e,m+e],[m+e,bh-m-e],[m,bh-m]]);P('#00000060',[[m,bh-m],[m+e,bh-m-e],[bw-m-e,bh-m-e],[bw-m,bh-m]]);P('#0000003a',[[bw-m,m],[bw-m,bh-m],[bw-m-e,bh-m-e],[bw-m-e,m+e]]);
   x.restore();return c}
 function makeBg(){
   const[c,x]=canvas(W,H),[lc,l2]=canvas(W,H),r=rnd(7),hz=ground-Math.min(H*.12,90);
@@ -241,7 +268,20 @@ function resize(){
   D=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*D;cv.height=H*D;cv.style.width=W+'px';cv.style.height=H+'px';
   sizes(Math.min(W*.82,H*.48,520));ground=H-Math.max(150,bh*6);[bg,land]=makeBg();follow();rot=trot;cy=tcy}
 function pos(i){const row=Math.floor(i/RING);return{row,a:i*STEP+(row%2)*STEP/2,y:ground-BASE-(row+1)*bh}}
-function follow(){const p=pos(Math.min(nextI(),TOTAL-1));trot=p.a;tcy=Math.max(0,BASE+(p.row+1)*bh-(ground-H*.45))+(data.length===TOTAL?R*1.9:0)}
+function follow(){const p=pos(Math.min(nextI(),TOTAL-1));trot=p.a;tcy=0;fit()}
+let Z=1,tz=1,Y=0,tY=0;const ZMIN=.14,ZMAX=2.5;
+const S=(x,y)=>({x:W/2+Z*(x-W/2),y:ground+Y+Z*(y-ground)}),U=(x,y)=>({x:W/2+(x-W/2)/Z,y:ground+(y-ground-Y)/Z});
+const height=()=>BASE+(Math.floor(Math.min(nextI(),TOTAL-1)/RING)+4)*bh+(data.length===TOTAL?R*2.4:0);
+const maxY=z=>Math.max(0,height()*z-(ground-H*.3));
+function fit(){tz=clamp((ground-Math.max(230,H*.32))/height(),ZMIN,1);tY=0}
+let CT=0;
+function camera(){if(!anim&&falling.size){CT=performance.now();return}const now=performance.now(),dt=Math.min(3,(now-CT)/16.7);CT=now;let z=tz,y=tY,v=.12;
+  if(anim&&!anim.crane){const q=pos(anim.i),up=ground-(q.y+bh/2),sy=ground+Y-Z*up,f=1-Math.pow(.945,dt);Z+=(1-Z)*f;Y=sy-ground+Z*up;return}
+  if(drag){const q=pos(nextI()),up=ground-(q.y+bh/2),x0=W/2+R*tz*Math.sin(rel(q.a)),y0=ground-tz*up;
+    if(!drag.d0){drag.x0=drag.x;drag.d0=Math.max(1,Math.hypot(drag.x-x0,drag.y-y0)-50)}
+    const k=smooth(1-(Math.hypot(drag.x-x0,drag.y-y0)-50)/drag.d0);z=tz+(1-tz)*k;y=y0-ground+z*up;v=.055}
+  if(drag||!pan){const f=1-Math.pow(1-v,dt);Z+=(z-Z)*f;Y+=(y-Y)*f}}
+function zoom(k){tz=Math.max(ZMIN,Math.min(ZMAX,tz*k));tY=Math.min(tY,maxY(tz))}
 const tray=()=>{const p=slots()[Math.max(0,Math.min(PACK,yard.stock)-1)];return{x:p.x,y:p.y}}; // آجرِ قابل برداشتن، بالاترین آجر توده است
 const carved=new WeakMap();
 // اسم حک‌شده: سایه‌ی تیره در گودی و لبه‌ی روشن زیر آن، با همان رنگ آجر
@@ -256,7 +296,7 @@ function ghost(i,p){const r=rel(p.a),a0=Math.max(-1.5708,r-STEP/2),a1=Math.min(1
   const x=W/2+R*Math.sin(a0),w=R*(Math.sin(a1)-Math.sin(a0)),mine=holds()[i]===name;g.save();g.fillStyle=mine?'#fff08a66':'#ffffff40';g.fillRect(x+1,p.y+cy+1,w-2,bh-2);
   g.setLineDash([5,3]);g.strokeStyle='#fff';g.lineWidth=2;g.strokeRect(x+1,p.y+cy+1,w-2,bh-2);g.fillStyle='#fff';g.font=(bh*.45)+'px Lalezar,Vazirmatn,Tahoma';g.textAlign='center';g.textBaseline='middle';g.direction='rtl';g.fillText(holds()[i],x+w/2,p.y+cy+bh/2,w-6);g.restore()}
 function rentShop(){const b=document.createElement('button'),mine=myHold().length,off=mine>0||craneOn();b.type='button';b.disabled=off;
-  b.innerHTML=`<i style="background:none">🧱</i><span>اجاره‌ی آجر (تا ۴ تا اضافه)<small style="display:block">جا برایت رزرو می‌شود و آجرها با هم گذاشته می‌شوند.</small></span><em>${mine?'اجاره داری ✓':'هر آجر '+fa(RENT)+' 🟡'}</em>`;
+  b.innerHTML=`<i style="background:none">🧱</i><span>اجاره‌ی آجر (تا ۴ تا اضافه)<small style="display:block">جا برایت رزرو می‌شود و اولی را خودت می‌گذاری و بقیه از بالا می‌افتند؛ فقط آجر اول سکه دارد. (اجاره‌ی آجر کمک می‌کند آجرهای زیادی بگذاری و شانس برنده شدنت در جایزه‌ی روزانه و لیگ (هر ۵۰۰ آجر) را زیاد می‌کند)</small></span><em>${mine?'اجاره داری ✓':'هر آجر '+fa(RENT)+' 🟡'}</em>`;
   b.onclick=()=>{$('shop').hidden=true;ask('چند آجر اضافه اجاره می‌کنی؟',[...[1,2,3,4].map(n=>[fa(n)+' آجر ('+fa(n*RENT)+' 🟡)',()=>rent(n)]),['بی‌خیال']])};$('items').append(b)}
 function rent(n){if(myHold().length||craneOn())return;
   if(yard.stock<n+1){say('آجر کافی در انبار نیست');return}
@@ -273,11 +313,11 @@ function face(i,c){const src=sprites[c][(i*7)%4];if(i>=data.length||!name)return
   const d=Math.max(1,h*.035),put=(col,dy)=>{x.fillStyle=col;x.fillText(who,w/2,h*.5+dy,w*.82)};
   put('#ffffff80',d);put('#000000a0',-d);put(c===GALAXY?'#ffe9a8':COLORS[c],0);put('#00000055',0);
   m.set(who,img);return img}
-function brick(i,c,x,y,sx=1,sy=1){g.drawImage(face(i,c),x+bw*(1-sx)/2,y+bh*(1-sy),bw*sx,bh*sy)}
+function brick(i,c,x,y,sx=1,sy=1){solid(x+bw*(1-sx)/2,y+bh*(1-sy),bw*sx,bh*sy,c);g.drawImage(face(i,c),x+bw*(1-sx)/2,y+bh*(1-sy),bw*sx,bh*sy)}
 const rel=a=>Math.atan2(Math.sin(a-rot),Math.cos(a-rot));
 function wallBrick(i,c,a,y,sy=1){const r=rel(a),a0=Math.max(-1.5708,r-STEP/2),a1=Math.min(1.5708,r+STEP/2);if(a1<=a0)return;
-  const x=W/2+R*Math.sin(a0),w=R*(Math.sin(a1)-Math.sin(a0))+.6;g.drawImage(face(i,c),x,y+cy+bh*(1-sy),w,bh*sy);if(c===GALAXY)sparkle(x,y+cy+bh*(1-sy),w,bh*sy,i);
-  g.fillStyle=`rgba(25,10,35,${Math.min(.22,(1-Math.cos(r+.55))*.16)})`;g.fillRect(x,y+cy+bh*(1-sy),w,bh*sy)}
+  const x=W/2+R*Math.sin(a0),w=R*(Math.sin(a1)-Math.sin(a0))+.6;g.drawImage(face(i,c),x,y+cy+bh*(1-sy),w,bh*sy);if(c===GALAXY&&!CACHING)sparkle(x,y+cy+bh*(1-sy),w,bh*sy,i);
+  g.fillStyle=`rgba(25,10,35,${Math.min(.4,(1-Math.cos(r+.45))*.3)})`;g.fillRect(x,y+cy+bh*(1-sy),w,bh*sy);const e=Math.min(w*.3,bh*.16*Math.abs(Math.sin(r)));g.fillStyle=r>0?'#2a0d0590':'#ffe9c870';g.fillRect(r>0?x:x+w-e,y+cy+bh*(1-sy)+1,e,bh*sy-2)}
 function arch(a,y,w,h){const r=rel(a),k=Math.cos(r);if(k<.15)return;
   w*=1.35;h*=1.12;const q=w/2,sp=-(h-q),b=w*.24,st=['#e9dcc0','#cfbf9f','#bdac8c'];
   g.save();g.translate(W/2+R*Math.sin(r),y+cy);g.scale(k,1);
@@ -409,16 +449,33 @@ function door(){const r=rel(0),k=Math.cos(r);if(k<.2)return;const w=bw*1.15,h=BA
   [-1,1].forEach(d=>{const x=d*(w+bw*.8),y=sp*.9,q=g.createRadialGradient(x,y,0,x,y,bw*.8);q.addColorStop(0,'#ffd070cc');q.addColorStop(1,'#ffb03000');g.fillStyle=q;g.fillRect(x-bw,y-bw,bw*2,bw*2);
     g.fillStyle='#222';g.fillRect(x-6,y-13,12,4);g.fillRect(x-5,y+9,10,4);g.fillStyle='#ffe29a';g.fillRect(x-4,y-9,8,18)});
   g.restore()}
-function tower(n){
+function topFace(i,p){const r=rel(p.a);if(Math.cos(r)<.08)return;const x=W/2+R*Math.sin(Math.max(-1.5708,r-STEP/2)),w=W/2+R*Math.sin(Math.min(1.5708,r+STEP/2))-x,d=bh*.14*Math.cos(r);
+  g.fillStyle=COLORS[data[i]]||COLORS[0];g.fillRect(x+.5,p.y-d,w-1,d);g.fillStyle='#ffffff55';g.fillRect(x+.5,p.y-d,w-1,d)}
+// ضخامت آجرِ آزاد: رویه و پهلو
+function solid(x,y,w,h,c){const d=h*.22,f=(P,sh)=>{g.beginPath();P.forEach((v,j)=>g[j?'lineTo':'moveTo'](...v));g.closePath();g.fillStyle=COLORS[c]||COLORS[0];g.fill();g.fillStyle=sh;g.fill();g.strokeStyle='#0008';g.lineWidth=1;g.stroke()};
+  f([[x,y],[x+d,y-d*.8],[x+w+d,y-d*.8],[x+w,y]],'#ffffff55');f([[x+w,y],[x+w+d,y-d*.8],[x+w+d,y+h-d*.8],[x+w,y+h]],'#00000066')}
+function drawTower(n){
   const rows=Math.ceil(n/RING),top=ground-BASE-rows*bh;
-  g.fillStyle='#0004';g.beginPath();g.ellipse(W/2+R*.4,ground+cy,R*1.5,R*.2,0,0,7);g.fill();
+  
   plinth();
-  for(let i=0;i<n;i++){if(anim&&anim.i===i)continue;const p=pos(i);if(p.y+cy>H||p.y+cy<-bh)continue;if(holds()[i]){ghost(i,p);continue}wallBrick(i,data[i],p.a,p.y);splat(i,p)}
+  for(let i=0;i<n;i++){if((anim&&anim.i===i)||falling.has(i))continue;const p=pos(i);const sy=S(0,p.y).y;if(!CACHING&&(sy>H||sy<-bh*Z))continue;if(holds()[i]){ghost(i,p);continue}wallBrick(i,data[i],p.a,p.y);if(i+RING>=n)topFace(i,p);CACHING||splat(i,p)}
   for(let t=0;t<4;t++){if(n<(t+1)*PER)break;const base=ground-BASE-t*TIER*bh;
     for(let k=0;k<3;k++)t&&arch(k*2.094+t,base-bh*10,bw*.75,bh*3);
     const y=base-TIER*bh;stone(y-bh*.25,bh*.6);for(let k=0;k<RING;k+=2){const r=rel(k*STEP);if(Math.cos(r)>.1){g.fillStyle='#8d7f68';g.fillRect(W/2+R*Math.sin(r)-bw*.12*Math.cos(r),y+bh*.35+cy,bw*.24*Math.cos(r),bh*.5)}}}
   stone(ground-BASE-bh*.15,bh*.45);
-  door();if(n===TOTAL)capRoof(top)}
+  door();}
+
+const TC=document.createElement('canvas');let TK='',CACHING=false;
+function tower(n){const top=ground-BASE-Math.ceil(n/RING)*bh;
+  g.fillStyle='#0004';g.beginPath();g.ellipse(W/2+R*.4,ground,R*1.5,R*.2,0,0,7);g.fill();
+  if(Math.abs(trot-rot)<.002)rot=trot;
+  if(rot!==trot||(pan&&pan.moved))drawTower(n); // هنگام چرخاندن مستقیم
+  else{const x=W/2-R*1.6,y=top-bh*5,w=R*3.2,h=ground+bw-y,k=Math.min(D,Math.sqrt(12e6/(w*h))),key=[W,H,D,rot,anim?anim.i:-1,falling.size,name,craneMarks.size,NET.getItem('brickwall:hold'),NET.getItem('brickwall:owners'),data.join()].join('|');
+    if(key!==TK){TK=key;TC.width=w*k;TC.height=h*k;const main=g;g=TC.getContext('2d');g.setTransform(k,0,0,k,-x*k,-y*k);CACHING=true;try{drawTower(n)}finally{g=main;CACHING=false}}
+    g.drawImage(TC,x,y,w,h);
+    for(const i in {...rocks(),...splats()}){const p=pos(+i);splat(+i,p)}
+    for(let i=0;i<n;i++)if(data[i]===GALAXY&&!(anim&&anim.i===i)){const p=pos(i),r=rel(p.a),a0=Math.max(-1.5708,r-STEP/2),a1=Math.min(1.5708,r+STEP/2);if(a1>a0)sparkle(W/2+R*Math.sin(a0),p.y,R*(Math.sin(a1)-Math.sin(a0)),bh,i)}}
+  if(n===TOTAL)capRoof(top)}
 
 // رنگ‌کردن آجر با قلمو
 let paint=null;
@@ -515,7 +572,7 @@ function scratch(speed){try{ac=ac||new AudioContext();ac.resume();
   if(!hiss){const buf=ac.createBuffer(1,ac.sampleRate,ac.sampleRate),d=buf.getChannelData(0);let a=1;for(let i=0;i<d.length;i++){if(i%700===0)a=.35+Math.random()*.65;d[i]=(Math.random()*2-1)*a}
     const src=ac.createBufferSource(),fl=ac.createBiquadFilter();src.buffer=buf;src.loop=true;fl.type='bandpass';fl.frequency.value=2600;fl.Q.value=.8;hiss=ac.createGain();hiss.gain.value=0;src.connect(fl).connect(hiss).connect(ac.destination);src.start()}
   hiss.gain.setTargetAtTime(Math.min(.35,speed/60),ac.currentTime,.03)}catch(e){}}
-function pick(x,y){for(let i=data.length-1;i>=0;i--){if(holds()[i])continue;const p=pos(i),r=rel(p.a),top=p.y+cy;if(Math.cos(r)<.2||y<top||y>top+bh)continue;
+function pick(x,y){({x,y}=U(x,y));for(let i=data.length-1;i>=0;i--){if(holds()[i])continue;const p=pos(i),r=rel(p.a),top=p.y+cy;if(Math.cos(r)<.2||y<top||y>top+bh)continue;
   if(x>=W/2+R*Math.sin(r-STEP/2)&&x<=W/2+R*Math.sin(r+STEP/2))return i}return null}
 // دست راهنما: دستکش کارتونی با وضوح بالا، حرکت فنری و صداهای بامزه
 const HS={};
@@ -578,7 +635,7 @@ function sfx(kind,m=1){try{ac=ac||new AudioContext();ac.resume();
 addEventListener('pointerdown',()=>{try{ac=ac||new AudioContext();ac.resume()}catch(e){}},{capture:true});
 // آجر و دست با هم حرکت و تاب می‌خورند؛ (x,y) وسط آجر است
 function carry(i,x,y,o=0,a=0,alpha=1,brickToo=true,dx=0,dy=0){const k=bw/100,h=bh/k;
-  const layer=fn=>{g.save();g.globalAlpha=alpha;g.translate(x+dx,y+dy);g.rotate(a);g.translate(0,-bh/2);g.scale(k,k);fn(h,o);g.restore()};
+  const layer=fn=>{g.save();g.imageSmoothingQuality='high';g.globalAlpha=alpha;g.translate(x+dx,y+dy);g.rotate(a);g.translate(0,-bh/2);g.scale(k,k);fn(h,o);g.restore()};
   layer(backFingers);
   if(brickToo){g.save();g.translate(x,y);g.rotate(a);brick(i,0,-bw/2,-bh/2);g.restore()}
   layer(frontHand)}
@@ -606,7 +663,7 @@ function toon(f0,f1,d,wob=0,vol=.22){try{ac=ac||new AudioContext();ac.resume();c
 const GD={idle:0,stage:0,loops:0};
 // نمایش کشیدن آجر وقتی بازیکن کاری نمی‌کند
 function guide(t,q){if(drag||pan||anim||sel!==null||wait()){GD.idle=t;GD.stage=0;return}
-  if(t-GD.idle<1500)return;if(!GD.warm){GD.warm=1;warmHand()}const u=(t-GD.idle-1500)%3600/1000,p=pos(nextI()),tx=W/2+R*Math.sin(rel(p.a)),ty=p.y+cy+bh/2,soft=GD.loops<3;
+  if(t-GD.idle<1500)return;if(!GD.warm){GD.warm=1;warmHand()}const u=(t-GD.idle-1500)%3600/1000,p=pos(nextI()),tx=S(W/2+R*Math.sin(rel(p.a)),0).x,ty=S(0,p.y+bh/2).y,soft=GD.loops<3;
   const ease=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v)};
   const st=u<.95?1:u<2.55?2:u<3.3?3:4;
   if(st!==GD.stage){GD.stage=st;if(st===2)sfx('grab',.6);if(st===3)sfx('put',.45)}
@@ -623,35 +680,39 @@ function line(a,b,c,d){g.beginPath();g.moveTo(a,b);g.lineTo(c,d);g.stroke()}
 function putBrick(t){const q=(t-anim.t)/1500,p=pos(anim.i),f=anim.from,tx=W/2+R*Math.sin(rel(p.a)),ty=p.y+cy+bh/2;
   const ease=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v)};
   if(q<.6){const m=ease(q/.4),d=ease((q-.38)/.22),hi=ty-bh*1.3;
-    const x=f.x+(tx-f.x)*m,y=f.y+(hi-f.y)*m-Math.sin(m*Math.PI)*36+(ty-hi)*d;
+    const x=f.x+(tx-f.x)*m,y=f.y+(hi-f.y)*m-Math.sin(m*Math.PI)*36*Math.min(1,Math.hypot(tx-f.x,hi-f.y)/150)+(ty-hi)*d;
     g.fillStyle=`rgba(0,0,0,${.3*d})`;g.beginPath();g.ellipse(tx,ty+bh/2,bw*(.75-.2*d),4,0,0,7);g.fill();
-    carry(anim.i,x,y,0,swing(x)*(1-d));return false}
+    const k=1+(1/Z-1)*(1-m);g.save();g.translate(x,y);g.scale(k,k);g.translate(-x,-y);carry(anim.i,x,y,0,swing(x)*(1-d));g.restore();return false}
   if(!anim.hit){anim.hit=1;sfx('put');for(let i=0;i<22;i++){const s=i%2?1:-1;parts.push({x:W/2+s*bw*(.3+Math.random()*.25),y:p.y+bh,vx:s*(.5+Math.random()*2),vy:-Math.random()*1.4,l:.9})}}
   // وزن آجر: یک نشست کوتاه و میرا
   const r=q-.6,sy=1-Math.max(0,Math.sin(r*31))*Math.exp(-r*14)*.12;wallBrick(anim.i,data[anim.i],p.a,p.y,sy);
   const press=Math.sin(Math.min(1,r/.12)*Math.PI)*3,o=ease((q-.7)/.12),u=ease((q-.79)/.21);
   carry(anim.i,tx+u*46,ty+press+(1-sy)*bh-u*58,o,u*.18,1-ease((q-.88)/.12),false);
   return q>=1}
+function beacon(t){const p=pos(nextI()),r=rel(p.a),c=S(W/2+R*Math.sin(r),p.y+bh/2),back=Math.cos(r)<.2,k=.5+.5*Math.sin(t/220);
+  const x=back?(r>0?W-78:78):c.x,y=Math.max(130,c.y),rad=Math.max(20,bw*Z*.7)+k*4;g.save();g.strokeStyle='#ffe34d';g.lineWidth=3;g.font='800 13px Vazirmatn,Tahoma';g.textAlign='center';g.direction='rtl';
+  if(!back){g.beginPath();g.arc(x,y,rad,0,7);g.stroke()}g.shadowColor='#000';g.shadowBlur=5;g.fillStyle='#ffe34d';g.fillText(back?(r>0?'جای آجر پشت است ▶':'◀ جای آجر پشت است'):'▼ جای آجر',x,back?y:y-rad-7);g.restore()}
 function frame(t){
   requestAnimationFrame(frame);
-  if(!pan){rot+=(trot-rot)*.09;cy+=(tcy-cy)*.09}
+  if(!pan){rot+=(trot-rot)*.09;0}camera();
   g.setTransform(D,0,0,D,0,0);g.drawImage(bg,0,0,W,H);
-  const off=cy*.45;g.drawImage(land,0,off,W,H);if(off>0&&H+off<H){g.fillStyle='#6e5335';g.fillRect(0,H+off,W,1)}
-  const n=data.length;if(name&&!paint)craneBack(t);tower(n);
+  const off=Y;g.drawImage(land,0,off,W,H);if(off>0&&H+off<H){g.fillStyle='#6e5335';g.fillRect(0,H+off,W,1)}
+  const n=data.length;g.save();g.translate(W/2,ground+Y);g.scale(Z,Z);g.translate(-W/2,-ground);if(name&&!paint)craneBack(t);tower(n);
   if(name&&n<TOTAL&&!craneOn()&&!(anim&&anim.crane)){const p=pos(nextI()),k=.5+.5*Math.sin(t/220),x=W/2+R*Math.sin(rel(p.a))-bw/2;
     if(Math.cos(rel(p.a))>.5){g.fillStyle=`rgba(255,240,150,${.25+k*.3})`;g.fillRect(x,p.y+cy,bw,bh);g.setLineDash([6,4]);g.strokeStyle='#fff';g.lineWidth=2.5;g.strokeRect(x,p.y+cy,bw,bh);g.setLineDash([])}}
   if(sel!==null&&!paint){const p=pos(sel),r=rel(p.a);if(Math.cos(r)>.2){g.strokeStyle='#fff';g.lineWidth=3;g.strokeRect(W/2+R*Math.sin(r-STEP/2),p.y+cy,R*(Math.sin(r+STEP/2)-Math.sin(r-STEP/2)),bh)}}
   if(anim&&(anim.crane?craneLift(t):putBrick(t)))anim=null;
+  drawFall();
   parts=parts.filter(p=>(p.l-=.028)>0);parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=p.c?.08:.12;g.globalAlpha=Math.min(1,p.l);g.fillStyle=p.c||'#e6d3ae';g.beginPath();g.arc(p.x,p.y+(p.c?0:cy),p.c?5:2+p.l*3,0,7);g.fill()});g.globalAlpha=1;
-  if(!paint&&name)drawBird(t);
-  if(paint)drawPaint(t);
+  if(!paint&&name)drawBird(t);g.restore();if(name&&!paint&&n<TOTAL&&!anim&&!falling.size)beacon(t);g.save();g.translate(0,Y);
+  if(paint){g.restore();g.save();drawPaint(t)}
   else if(name&&n<TOTAL){const q=tray();
     const stock=truck?truck.n:yard.stock;
     if(!truck&&stock){g.fillStyle='#0005';g.beginPath();g.ellipse((W-12)/2,H-62,(W-150)/2,9,0,0,7);g.fill()}if(!truck)pile(q,craneOn()?stock:stock-1);
     if(stock&&!drag&&!truck&&!craneOn())loose(n,q.x,q.y,0,PK);
-    if(drag){carry(n,drag.x,drag.y,Math.max(0,1-(t-drag.t)/200),swing(drag.x));GD.idle=t;GD.stage=0}
-    g.fillStyle='#fff';g.font='800 15px Vazirmatn,Tahoma';g.textAlign='center';g.direction='rtl';g.shadowColor='#000';g.shadowBlur=5;g.fillText(truck?'آجرها در راه‌اند…':craneOn()?(yard.stock?'🏗️ آجر بعدی جرثقیل تا '+clock(CHOUR-(Date.now()-cr.start)%CHOUR):'🏗️ جرثقیل منتظر آجر است'):!yard.stock?'آجر تمام شد! با هم ۱۰۰ سکه جمع کنید':wait()?'آجر بعدی تا '+clock(wait())+' دیگر':'آجر را بکش و در جای روشن رها کن',W/2,H-26);g.shadowBlur=0;if(stock&&!truck&&!craneOn())guide(t,q);if(truck)drawTruck(t,q)}
-  if(name&&!paint)craneFront(t);drawCloth();
+    if(drag){carry(n,drag.x,drag.y-Y,Math.max(0,1-(t-drag.t)/200),swing(drag.x));GD.idle=t;GD.stage=0}
+    g.fillStyle=boostOn()&&wait()&&!truck&&!craneOn()&&yard.stock?'#4dff88':'#fff';g.font='800 15px Vazirmatn,Tahoma';g.textAlign='center';g.direction='rtl';g.shadowColor='#000';g.shadowBlur=5;g.fillText(truck?'آجرها در راه‌اند…':craneOn()?(yard.stock?'🏗️ آجر بعدی جرثقیل تا '+clock(CHOUR-(Date.now()-cr.start)%CHOUR):'🏗️ جرثقیل منتظر آجر است'):!yard.stock?'آجر تمام شد! با هم ۱۰۰ سکه جمع کنید':wait()?'آجر بعدی تا '+clock(wait())+' دیگر':'آجر را بکش و در جای روشن رها کن',W/2,H-26);g.shadowBlur=0;if(stock&&!truck&&!craneOn())guide(t,q);if(truck)drawTruck(t,q)}
+  g.restore();if(name&&!paint){g.save();g.translate(W/2,ground+Y);g.scale(Z,Z);g.translate(-W/2,-ground);craneFront(t);g.restore()}if(name&&!paint)boostTimer();drawCloth();
 }
 function sound(f,d){try{ac=ac||new AudioContext();const o=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f/2,t+d);v.gain.setValueAtTime(.3,t);v.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(v).connect(ac.destination);o.start();o.stop(t+d)}catch(e){}}
 // انبار مشترک آجر و وانت آبی
@@ -674,7 +735,9 @@ function slots(q){const w=bw*PK,h=bh*PK,L=80,Rt=W-92,base=H-62,mid=(L+Rt)/2,out=
   LAYERS.forEach((m,r)=>{const span=Math.max(0,Rt-L-w)*(1-r*.17);
     for(let j=0;j<m;j++,i++)out.push({x:mid+((Math.floor((m-1)/2)+(j%2?(j+1)/2:-j/2)+.5)/m-.5)*span+(hash2(i,1)-.5)*w*.8,y:base-h/2-r*h*.62+(r?(hash2(i,2)-.5)*h*.7:(hash2(i,2)-.5)*h*.25),a:(hash2(i,3)-.5)*(r?1.4:.5)})});
   return out}
-function loose(i,x,y,a,k=PK,shade=true,named=false){g.save();g.translate(x,y);g.rotate(a);if(shade){g.fillStyle='#0004';g.fillRect(-bw*k/2+2,-bh*k/2+4,bw*k,bh*k)}g.scale(k,k);if(named)brick(i,0,-bw/2,-bh/2);else g.drawImage(sprites[0][(i*7)%4],-bw/2,-bh/2,bw,bh);g.restore()}
+const LS=new Map();
+function looseSprite(v){const src=sprites[0][v];let c=LS.get(src);if(!c){const[cc,x]=canvas(bw*1.5,bh*2),main=g;g=x;solid(0,bh/2,bw,bh,0);x.drawImage(src,0,bh/2,bw,bh);g=main;LS.set(src,c=cc)}return c}
+function loose(i,x,y,a,k=PK,shade=true,named=false){g.save();g.translate(x,y);g.rotate(a);if(shade){g.fillStyle='#0004';g.fillRect(-bw*k/2+2,-bh*k/2+4,bw*k,bh*k)}g.scale(k,k);if(named)brick(i,0,-bw/2,-bh/2);else g.drawImage(looseSprite((i*7)%4),-bw/2,-bh,bw*1.5,bh*2);g.restore()}
 let countT=0;const showCount=()=>countT=performance.now()+5000;
 function pile(q,count,has=i=>i<count,hop=()=>0){
   slots(q).forEach((p,i)=>{if(has(i))loose(i,p.x,p.y-hop(i),p.a)});
@@ -850,37 +913,50 @@ function truckBody(t,rear,gy,s,tilt,load,moving){
   g.restore()}
 const key=()=>'brickwall:'+name;
 let last=0;
-const wait=()=>Math.max(0,Math.min(3600000,last+3600000-Date.now()));
+const BOOST_PRICE=100,BOOST_TIME=86400000;
+const boostOn=()=>(bag.boost||0)>Date.now(),cool=()=>boostOn()?1800000:3600000;
+const wait=()=>Math.max(0,Math.min(cool(),last+cool()-Date.now()));
 const clock=ms=>{const s=Math.ceil(ms/1000);return fa(Math.floor(s/60))+':'+fa(s%60).padStart(2,'۰')};
 function save(){try{NET.setItem('brickwall:tower',data.map(v=>v.toString(36)).join(''))}catch(e){}}
 function hud(){const n=data.length-Object.keys(holds()).length;$('num').textContent=fa(n);$('all').textContent=fa(TOTAL);$('fill').style.width=n/TOTAL*100+'%'}
 let mt;
 function say(s){$('msg').textContent=s;$('msg').hidden=false;clearTimeout(mt);mt=setTimeout(()=>$('msg').hidden=true,3500)}
+const falling=new Map(),FALL_GAP=260,FALL_TIME=480;
+function drawFall(){const now=performance.now();for(const[i,start]of falling){const u=(now-start)/FALL_TIME;if(u<0)continue;const p=pos(i);
+  if(u<1){const from=U(0,-20).y;wallBrick(i,data[i],p.a,from+(p.y-from)*u*u);continue}
+  falling.delete(i);sfx('put',.6);const x=W/2+R*Math.sin(rel(p.a));for(let j=0;j<8;j++){const d=j%2?1:-1;parts.push({x:x+d*bw*.35,y:p.y+bh,vx:d*(.4+Math.random()*1.4),vy:-Math.random()*1.2,l:.8})}}}
 function place(){
   sel=null;
   endPaint();
-  const mine=myHold(),first=mine.length?mine[0]:data.length;if(mine.length){const h={...holds()};mine.forEach(i=>delete h[i]);write('brickwall:hold',h)}else{own(data.length,name);data.push(0)}bag.mine=(bag.mine||0)+(mine.length||1);saveBag();yard.stock--;saveYard();lastMine=first;setTimeout(refill,1600);last=Date.now();try{NET.setItem(key()+':t',last)}catch(e){}const n=data.length;anim={i:first,t:performance.now()};save();hud();$('pal').hidden=false;
-  setTimeout(follow,1550);
+  const mine=myHold(),first=mine.length?mine[0]:data.length;if(mine.length){const h={...holds()};mine.forEach(i=>delete h[i]);write('brickwall:hold',h)}else{own(data.length,name);data.push(0)}bag.mine=(bag.mine||0)+1;saveBag();cupAdd(name,mine.length||1);yard.stock--;saveYard();lastMine=first;setTimeout(refill,1600);last=Date.now();try{NET.setItem(key()+':t',last)}catch(e){}const n=data.length;anim={i:first,t:performance.now()};const extra=mine.slice(1),wait4=extra.length?extra.length*FALL_GAP+FALL_TIME:0;extra.forEach((i,k)=>falling.set(i,performance.now()+1500+k*FALL_GAP));save();hud();$('pal').hidden=true;setTimeout(()=>{if(data.length<TOTAL&&!drag&&!paint)$('pal').hidden=false},1700+wait4);
+  setTimeout(follow,1550+wait4);
   if(n===TOTAL){roofT=performance.now()+1800;roofHit=false;$('pal').hidden=true;$('msg').hidden=true}
   else if(n%PER===0){say('بخش '+fa(n/PER)+' برجک ساخته شد! 🎉');sound(660,.5);
     for(let i=0;i<160;i++)parts.push({x:Math.random()*W,y:Math.random()*H*.4,vx:Math.random()*4-2,vy:-Math.random()*3,l:1.6,c:COLORS[i%7]})}
   else if(n%RING===0)say('یک ردیف تمام شد، عالی بود!')}
 COLORS.forEach((c,i)=>{const b=document.createElement('button');b.type='button';b.style.background=i===GALAXY?GALAXY_CSS:c;if(i===GALAXY)b.className='galaxy';b.setAttribute('aria-label','رنگ '+fa(i+1));
   b.onclick=()=>{if(data.length&&data.length<=TOTAL)startPaint(i)};$('pal').lastElementChild.append(b)});
-cv.onpointerdown=e=>{if(!name)return;cv.setPointerCapture(e.pointerId);const q=tray();
+cv.onpointerdown=e=>{if(!name)return;if(pinchDown(e))return;cv.setPointerCapture(e.pointerId);const q=tray();
   if(!paint&&tomDown(e))return;
   if(paint){paint.down=true;paint.x=e.clientX;paint.y=e.clientY-45;rub(e.clientX,e.clientY);return}
-  if(birdTap(e.clientX,e.clientY))return;
-  craneTap(e.clientX,e.clientY);
+  if(birdTap(U(e.clientX,e.clientY).x,U(e.clientX,e.clientY).y))return;
+  craneTap(U(e.clientX,e.clientY).x,U(e.clientX,e.clientY).y);
   showCount();
-  if(data.length<TOTAL&&yard.stock&&!truck&&!craneOn()&&!wait()&&Math.abs(e.clientX-q.x)<bw&&Math.abs(e.clientY-q.y)<45){follow();rot=trot;cy=tcy;drag={x:e.clientX,y:e.clientY,t:performance.now()};H0.on=false;sfx('grab');setTimeout(()=>poke(.15),20)}
-  else pan={x:e.clientX,y:e.clientY,r:rot,c:cy,moved:0}};
-cv.onpointermove=e=>{if(tomMove(e))return;if(paint){if(paint.down)rub(e.clientX,e.clientY);return}if(drag){drag.x=e.clientX;drag.y=e.clientY}else if(pan){pan.moved=Math.max(pan.moved,Math.hypot(e.clientX-pan.x,e.clientY-pan.y));rot=trot=pan.r-(e.clientX-pan.x)/R;cy=tcy=Math.max(0,pan.c+e.clientY-pan.y)}};
-cv.onpointerup=e=>{if(tomUp())return;if(paint){paint.down=false;return}if(drag){const p=pos(nextI());if(Math.hypot(e.clientX-W/2,e.clientY-(p.y+cy+bh/2))<Math.max(bw,55)){const from={x:e.clientX,y:e.clientY};place();anim.from=from;0}else toon(330,110,.35,25)}else if(pan&&pan.moved<8){const i=pick(e.clientX,e.clientY);if(i!==null&&craneMarks.has(i))say('آجر جرثقیل رنگ نمی‌شود');else if(i!==null){sel=i;$('pal').hidden=false;say('آجر انتخاب شد؛ رنگش را انتخاب کن')}}drag=pan=null};
+  if(data.length<TOTAL&&yard.stock&&!truck&&!craneOn()&&!wait()&&Math.abs(e.clientX-q.x)<bw&&Math.abs(e.clientY-q.y-Y)<45){follow();rot=trot;drag={x:e.clientX,y:e.clientY,t:performance.now()};H0.on=false;sfx('grab');setTimeout(()=>poke(.15),20)}
+  else pan={x:e.clientX,y:e.clientY,r:rot,c:tY,moved:0}};
+cv.onpointermove=e=>{if(pinchMove(e))return;if(tomMove(e))return;if(paint){if(paint.down)rub(e.clientX,e.clientY);return}if(drag){drag.x=e.clientX;drag.y=e.clientY}else if(pan){pan.moved=Math.max(pan.moved,Math.hypot(e.clientX-pan.x,e.clientY-pan.y));rot=trot=pan.r-(e.clientX-pan.x)/R;Y=tY=Math.max(0,Math.min(maxY(Z),pan.c+e.clientY-pan.y))}};
+cv.onpointerup=e=>{if(pinchUp(e))return;if(tomUp())return;if(paint){paint.down=false;return}if(drag){const p=pos(nextI());if(Math.hypot(e.clientX-S(W/2+R*Math.sin(rel(p.a)),0).x,e.clientY-S(0,p.y+bh/2).y)<Math.max(bw*Z,55)){const from=U(e.clientX,e.clientY);place();anim.from=from;0}else toon(330,110,.35,25)}else if(pan&&pan.moved<8){const i=pick(e.clientX,e.clientY);if(i!==null&&craneMarks.has(i))say('آجر جرثقیل رنگ نمی‌شود');else if(i!==null){sel=i;$('pal').hidden=false;say('آجر انتخاب شد؛ رنگش را انتخاب کن')}}drag=pan=null};
 cv.onpointercancel=()=>{if(paint)paint.down=false;drag=pan=null};
+cv.onpointercancel=e=>{fingers.delete(e.pointerId);pinch=0;if(paint)paint.down=false;drag=pan=null};
+const fingers=new Map();let pinch=0;const gap=()=>{const[a,b]=[...fingers.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
+function pinchDown(e){if(e.isPrimary)fingers.clear();fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(fingers.size<2||paint)return false;pinch=gap();drag=pan=null;return true}
+function pinchMove(e){if(!fingers.has(e.pointerId))return false;fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(!pinch||fingers.size<2)return !!pinch;const d=gap();zoom(d/pinch);pinch=d;return true}
+function pinchUp(e){fingers.delete(e.pointerId);if(!pinch)return false;if(!fingers.size)pinch=0;return true}
+cv.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.0015))},{passive:false});
+
 $('quit').onclick=endPaint;
 let bag={spent:0,own:[]};
-const coins=()=>{const b=(bag.mine||0)*5+(bag.bonus||0)-bag.spent;return Math.max(Math.min(0,b),b-dirtyMine()*5)}; // بدهیِ معذرت‌خواهی منفی می‌ماند
+const coins=()=>{const b=(bag.mine||0)*5+(bag.bonus||0)+cupPrize()+leaguePrize()-bag.spent;return Math.max(Math.min(0,b),b-dirtyMine()*5)}; // بدهیِ معذرت‌خواهی منفی می‌ماند
 const GOODS=[{id:9,t:'صورتی',p:20},{id:17,t:'مرجانی',p:25},{id:10,t:'قرمز آتشین',p:30},{id:11,t:'فیروزه‌ای',p:40},{id:18,t:'آبی آسمانی',p:45},{id:12,t:'سبز زمردی',p:60},{id:19,t:'سبز لیمویی',p:70},{id:13,t:'آبی یاقوتی',p:80},{id:20,t:'یاسی',p:90},{id:14,t:'بنفش سلطنتی',p:100},{id:21,t:'سرخابی',p:120},{id:15,t:'مشکی شیک',p:130},{id:22,t:'شرابی',p:160},{id:16,t:'رزگلد (کمیاب)',p:180},{id:23,t:'آبی کارائیب',p:220},{id:8,t:'طلایی (افسانه‌ای)',p:250},{id:24,t:'✨ کهکشانی (اسطوره‌ای)',p:300},{id:'now',t:'آجر بعدی، همین حالا',p:50}];
 function loadShop(){bag={spent:0,own:[]};try{bag=JSON.parse(NET.getItem(key()+':shop'))||bag}catch(e){}if(bag.mine===undefined){let o='';try{o=NET.getItem(key())||''}catch(e){}bag.mine=o.length;saveBag()}showColors()}
 function showColors(){[...$('pal').lastElementChild.children].forEach((b,i)=>b.hidden=i>7&&!bag.own.includes(i))}
@@ -904,7 +980,7 @@ function drawShop(){$('coins').textContent=fa(coins());$('items').replaceChildre
   b.disabled=have||useless;const poor=!b.disabled&&coins()<it.p;if(it.id==='bird'){b.className='birdcard';b.querySelector('i').outerHTML=BIRD_ICON;b.querySelector('span').insertAdjacentHTML('afterend','<small>هر ۶ ساعت روی برجک می‌نشیند و تخم می‌گذارد. روی تخم بزن تا ۲۰ تا ۵۰ سکه بگیری! در ۲۴ ساعت، تا ۴ تخم.</small>')}if(it.id===GALAXY)b.className='galaxy';else if(it.id!=='now'&&it.id!=='bird'){b.className='lit';b.style.setProperty('--c',COLORS[it.id])}
   if(poor)b.classList.add('poor');b.onclick=()=>{if(coins()<it.p){noCoins(it.p-coins());return}bag.spent+=it.p;if(it.id==='now'){last=0;try{NET.setItem(key()+':t',0)}catch(e){}}else if(it.id==='bird')buyBird();else bag.own.push(it.id);
     try{NET.setItem(key()+':shop',JSON.stringify(bag))}catch(e){}sound(880,.3);showColors();drawShop()};
-  return b}));craneShop()}
+  return b}));craneShop();sortShop()}
 // جرثقیل: یک بار خریده می‌شود و می‌ماند؛ فقط با باتری کار می‌کند (هر باتری یک روز، هر ساعت یک آجر)
 const CRANE_PRICE=500,BAT_PRICE=[100,150,300],CHOUR=3600000,DAY=24,LIFT=6000;
 let cr={own:false,start:0,done:0,marks:[]},craneMarks=new Set();
@@ -935,7 +1011,7 @@ function craneTick(){
     if((f.done||0)<(f.cb||0)*DAY&&due<=Date.now()){const m=Math.floor(due/60000);if(m<best){best=m;w=i}}});
   if(w<0)return;
   const f=fleet[w],mine=f.name===name;
-  craneMarks.add(data.length);write('brickwall:marks',[...craneMarks]);own(data.length,f.name);data.push(0);yard.stock--;f.done=(f.done||0)+1;write('brickwall:fleet',fleet);
+  craneMarks.add(data.length);write('brickwall:marks',[...craneMarks]);own(data.length,f.name);data.push(0);cupAdd(f.name,1);yard.stock--;f.done=(f.done||0)+1;write('brickwall:fleet',fleet);
   const k='brickwall:'+f.name+':shop',b=mine?bag:read(k,{spent:0,own:[]});
   if(b.mine===undefined){let o='';try{o=NET.getItem('brickwall:'+f.name)||''}catch(e){}b.mine=o.length}
   b.mine++;b.bonus=(b.bonus||0)+(f.cb||0);write(k,b);if(mine)cr.done=f.done;
@@ -962,11 +1038,11 @@ function craneTap(x,y){const{jy,mx,tip}=craneGeo(performance.now());
   if((x>tip&&x<mx+70&&y>jy-48&&y<jy+45)||(Math.abs(x-mx)<28&&y>=jy&&y<jy+120)){showTags=!showTags;clearTimeout(tagT);if(showTags)tagT=setTimeout(()=>showTags=false,5000)}}
 function craneGeo(t){
   const lift=!!(anim&&anim.crane),on=craneOn()||lift,q=lift?clamp((t-anim.t)/LIFT):0;
-  const p=pos(lift?anim.i:Math.min(data.length,TOTAL-1)),tx=W/2+R*Math.sin(rel(p.a)),ty=p.y+cy+bh/2;
+  const p=pos(lift?anim.i:Math.min(data.length,TOTAL-1)),tx=S(W/2+R*Math.sin(rel(p.a)),0).x,ty=S(0,p.y+bh/2).y;
   const top=ground-BASE-Math.ceil(data.length/RING)*bh+cy; // لبه‌ی بالای برجک روی صفحه
   const mx=W/2+R*.68,jy=on?Math.max(118,Math.min(H*.34,top-bh*5)):Math.max(128,Math.min(H*.6,top-bh*2.6)),tip=W*.05;
   const ez3=(a,b)=>{const v=clamp((q-a)/(b-a));return v*v*(3-2*v)},mix=(a,b,v)=>a+(b-a)*v;
-  const rest=jy+30,src=slots(tray())[Math.min(PACK-1,yard.stock)],grab=src.y-bh*(1-PK)/2; // همان آجر بالای توده‌ی ریخته‌شده
+  const rest=jy+30,raw=slots(tray())[Math.min(PACK-1,yard.stock)],src={...raw,...U(raw.x,raw.y+Y)},grab=src.y-bh*(1-PK)/2; // همان آجر بالای توده‌ی ریخته‌شده
   const slot=lift?anim.slot:-1;let x=mx-40,y=rest+(on?Math.sin(t/700)*3:0),load=false;
   if(lift){const home=mx-40-slot*6;
     if(q<.45){x=mix(home,src.x,ez3(0,.14));y=q<.3?mix(rest,grab,ez3(.08,.23)):mix(grab,rest,ez3(.3,.45));load=q>=.27}
@@ -1036,9 +1112,14 @@ function craneLift(t){
     for(let j=0;j<10;j++)parts.push({x:c.tx+(Math.random()-.5)*bw,y:c.ty+bh*.4-cy,vx:(Math.random()-.5)*2.4,vy:-Math.random()*1.2,l:.8})}}
   return c.q>=1}
 // فروشگاه جرثقیل و باتری
-function tomShop(){const b=document.createElement('button');b.type='button';b.innerHTML=`<i style="background:none">🍅</i><span>گوجه (داری: ${fa(bag.tom||0)})<small style="display:block">به آجر بازیکن دیگر پرت کن؛ تا پاکش نکند حساب نمی‌شود.</small></span><em>${fa(TOM)} 🟡</em>`;
+function tomShop(){const b=document.createElement('button');b.type='button';b.dataset.k='tom';b.innerHTML=`<i style="background:none">🍅</i><span>گوجه (داری: ${fa(bag.tom||0)})<small style="display:block">به آجر بازیکن دیگر پرت کن؛ تا پاکش نکند حساب نمی‌شود.</small></span><em>${fa(TOM)} 🟡</em>`;
   b.onclick=()=>{if(!pay(TOM))return;bag.tom=(bag.tom||0)+1;saveBag();sound(880,.3);drawShop()};$('items').append(b)}
-function craneShop(){rentShop();tomShop();
+function boostTimer(){const ms=(bag.boost||0)-Date.now();if(ms<=0)return;const n=Math.ceil(ms/1000),two=v=>Math.floor(v).toLocaleString('fa-IR',{minimumIntegerDigits:2}),txt='⚡ تسریع زمان: '+two(n/3600)+':'+two(n%3600/60)+':'+two(n%60)+' تا پایان';
+  g.save();g.font='800 15px Vazirmatn,Tahoma';g.direction='rtl';g.textAlign='center';g.textBaseline='middle';const w=g.measureText(txt).width+28;g.fillStyle='#0d2b16e6';g.beginPath();g.roundRect(W/2-w/2,76,w,32,16);g.fill();g.strokeStyle='#4dff88';g.lineWidth=2;g.stroke();g.fillStyle='#4dff88';g.fillText(txt,W/2,93);g.restore()}
+function boostShop(){const b=document.createElement('button');b.dataset.k='boost';const on=boostOn(),off=on||craneOn()||data.length>=TOTAL,m=Math.ceil(((bag.boost||0)-Date.now())/60000);b.type='button';b.disabled=off;if(!off&&coins()<BOOST_PRICE)b.className='poor';
+  b.innerHTML=`<i style="background:none">⚡</i><span>تسریع زمان (۱ روز)<small style="display:block">${on?'فعال است؛ '+fa(Math.floor(m/60))+' ساعت و '+fa(m%60)+' دقیقه مانده':'تا ۲۴ ساعت، هر نیم ساعت یک آجر'}</small></span><em>${on?'فعال ✓':(coins()<BOOST_PRICE?'🔒 ':'')+fa(BOOST_PRICE)+' 🟡'}</em>`;
+  b.onclick=()=>{if(boostOn()||!pay(BOOST_PRICE))return;bag.boost=Date.now()+BOOST_TIME;saveBag();sound(880,.3);say('⚡ تسریع فعال شد! تا ۲۴ ساعت هر نیم ساعت یک آجر');drawShop()};$('items').append(b)}
+function craneShop(){boostShop();rentShop();tomShop();
   const box=$('items'),mk=(cls,html,off,fn)=>{const b=document.createElement('button');b.type='button';b.className=cls;b.innerHTML=html;b.disabled=off;b.onclick=fn;box.append(b)};
   const pay=p=>{if(coins()<p){noCoins(p-coins());return false}bag.spent+=p;sound(880,.3);return true};
   const price=p=>(coins()<p?'🔒 ':'')+fa(p)+' 🟡',on=craneOn(),have=bag.cb||0;
@@ -1175,7 +1256,7 @@ const own=(i,n)=>{const o=owners();o[i]=n;write('brickwall:owners',o)};
 const dirtyMine=()=>Object.values(splats()).filter(s=>s.to===name).length;
 const send=m=>write('brickwall:mail',[...mail(),m]);
 const tomBtn=document.createElement('button');tomBtn.type='button';tomBtn.hidden=true;
-tomBtn.style.cssText='position:fixed;right:8px;width:auto;margin:0;top:calc(env(safe-area-inset-top,0px) + 140px);padding:6px 14px;font:16px Lalezar,Vazirmatn,Tahoma';
+tomBtn.style.cssText='position:fixed;right:8px;width:auto;margin:0;top:calc(env(safe-area-inset-top,0px) + 228px);padding:6px 14px;font:16px Lalezar,Vazirmatn,Tahoma';
 tomBtn.onclick=()=>{aim=!aim;if(aim)say('روی آجر یک بازیکن دیگر بزن 🍅')};
 const dlg=document.createElement('div');dlg.hidden=true;dlg.dir='rtl';
 dlg.style.cssText='position:fixed;left:20px;right:20px;top:32%;z-index:50;max-width:340px;margin:auto;padding:16px;border-radius:16px;border:2px solid #ffc62e;background:#3b2316;color:#fff3df;text-align:center;font:16px/1.8 Vazirmatn,Tahoma';
@@ -1183,7 +1264,7 @@ dlg.style.cssText='position:fixed;left:20px;right:20px;top:32%;z-index:50;max-wi
 const grudges=()=>read('brickwall:grudge',{});
 function grudge(to,by){const a=grudges(),l=a[to]||[];if(!l.includes(by))l.push(by);a[to]=l;write('brickwall:grudge',a)}
 const askBtn=document.createElement('button');askBtn.type='button';askBtn.hidden=true;askBtn.textContent='✉️ معذرت‌خواهی بخواه';
-askBtn.style.cssText=tomBtn.style.cssText;askBtn.style.top='calc(env(safe-area-inset-top,0px) + 186px)';
+askBtn.style.cssText=tomBtn.style.cssText;askBtn.style.top='calc(env(safe-area-inset-top,0px) + 320px)';
 askBtn.onclick=()=>{const by=(grudges()[name]||[])[0];if(by)writeLetter(by)};
 let later=new Set();
 document.body.append(tomBtn,askBtn,dlg);
@@ -1198,7 +1279,7 @@ function letter(title,text,choices){ask(title,choices);
 const writeLetter=to=>{const t=letter('نامه به کسی که گوجه پرت کرد',null,[['فرستادن نامه',()=>{send({to,kind:'ask',from:name,text:t.value});const a=grudges();a[name]=(a[name]||[]).filter(n=>n!==to);write('brickwall:grudge',a);askBtn.hidden=!a[name].length;say('✉️ نامه فرستاده شد')}],['بی‌خیال']])};
 function pay(n){if(coins()<n){noCoins(n-coins());return false}bag.spent+=n;saveBag();return true}
 const reveal=who=>[['بگو کی بود ('+fa(REVEAL)+' 🟡)',()=>{if(pay(REVEAL))ask('گوجه را «'+who+'» پرت کرده بود.',[['باشه']])}],['لازم نیست']];
-function tomDown(e){const i=pick(e.clientX,e.clientY);if(i===null)return false;const s=splats();
+function tomDown(e){const i=pick(e.clientX,e.clientY);if(i===null)return false;if(stoneDown(i,e))return true;const s=splats();
   if(aim){const to=owners()[i];
     if(!to||to===name){say('فقط آجر بازیکن دیگر');return true}
     if(s[i]){say('این آجر قبلاً گوجه خورده');return true}
@@ -1211,7 +1292,7 @@ function tomUp(){return !!wipe}
 function finishWipe(){const{i}=wipe,all=splats(),x=all[i];wipe=null;delete wiped[i];if(!x)return;
   delete all[i];write('brickwall:tom',all);sound(700,.2);
   const f=bag.foes||{who:[],away:false};if(!f.who.includes(x.by))f.who.push(x.by);f.away=f.away||!(x.t>=START);bag.foes=f;saveBag()}
-function splat(i,p){const s=splats()[i];if(!s)return;const r=rel(p.a),x=W/2+R*Math.sin(r),y=p.y+cy+bh/2,k=Math.max(0,Math.cos(r));if(k<.2)return;
+function splat(i,p){stoneMark(i,p);const s=splats()[i];if(!s)return;const r=rel(p.a),x=W/2+R*Math.sin(r),y=p.y+cy+bh/2,k=Math.max(0,Math.cos(r));if(k<.2)return;
   g.save();g.translate(x,y);g.scale(k,1);const left=1-(wiped[i]||0)/NEEDW;g.fillStyle='#e3271b';
   for(const[n,[dx,dy,d]]of[[0,0,.34],[-.28,-.2,.15],[.3,-.12,.18],[.2,.3,.12],[-.3,.25,.13],[.42,.2,.07],[-.44,0,.06]].entries()){g.globalAlpha=clamp(left*7-(6-n));g.beginPath();g.arc(dx*bw,dy*bh,d*bh,0,7);g.fill()}
   g.globalAlpha=clamp(left*2-.6);g.fillStyle='#ffd27a';for(const[dx,dy]of[[-.05,-.05],[.07,.08],[-.1,.1]]){g.beginPath();g.arc(dx*bw,dy*bh,1.5,0,7);g.fill()}g.restore()}
@@ -1264,7 +1345,7 @@ const begin=()=>{name=$('name').value.trim();if(!name)return;
   if(NET.claimed!==name){const n=name;name='';$('go').disabled=true;$('go').textContent='در حال اتصال…';
     NET.claim(n).then(ok=>{$('go').disabled=false;$('go').textContent='بزن بریم! 🧱';if(ok===true)begin();else say(ok)});return}
   let s='';try{s=NET.getItem('brickwall:tower')??NET.getItem(key())??''}catch(e){}
-  data=[...s].slice(0,TOTAL).map(c=>parseInt(c,36)||0);last=0;try{last=+NET.getItem(key()+':t')||0}catch(e){}$('start').hidden=true;sel=null;$('pal').hidden=true;$('hud').hidden=false;$('shopBtn').hidden=false;loadShop();loadCrane();loadYard();B={m:0,in:1,crack:null,x:-999,y:-999};hud();follow();rot=trot;cy=tcy;say('سلام '+name+'! هر ساعت یک آجر می‌توانی بگذاری')};
+  data=[...s].slice(0,TOTAL).map(c=>parseInt(c,36)||0);last=0;try{last=+NET.getItem(key()+':t')||0}catch(e){}$('start').hidden=true;sel=null;$('pal').hidden=true;$('hud').hidden=false;$('shopBtn').hidden=false;loadShop();loadCrane();loadYard();B={m:0,in:1,crack:null,x:-999,y:-999};hud();follow();rot=trot;Z=tz;Y=0;say('سلام '+name+'! '+(boostOn()?'⚡ هر نیم ساعت':'هر ساعت')+' یک آجر می‌توانی بگذاری')};
 // وقتی بازیکن دیگری چیزی را عوض کند
 NET.onChange=()=>{if(!name)return;
   data=[...(NET.getItem('brickwall:tower')||'')].slice(0,TOTAL).map(c=>parseInt(c,36)||0);
@@ -1272,19 +1353,175 @@ NET.onChange=()=>{if(!name)return;
   hud();drawYard();showColors();refill()};
 NET.onReject=()=>{if(name)say('تغییرت ثبت نشد؛ دوباره امتحان کن')};
 // هم‌تیمی‌های آنلاین و جای نگاهشان؛ با زدن روی اسم، همان‌جا را می‌بینی
-const mates=document.createElement('div');mates.dir='rtl';mates.style.cssText='position:fixed;left:8px;top:calc(env(safe-area-inset-top,0px) + 92px);display:flex;flex-direction:column;gap:4px;align-items:flex-start';
+const mates=document.createElement('div');mates.dir='rtl';mates.style.cssText='position:fixed;left:8px;top:calc(env(safe-area-inset-top,0px) + 166px);display:flex;flex-direction:column;gap:4px;align-items:flex-start';
 document.body.append(mates);
 NET.onPlayers=()=>{mates.replaceChildren(...NET.others.filter(p=>Date.now()-p.at<75000).slice(0,6).map(p=>{const b=document.createElement('button');b.type='button';
   b.textContent='👤 '+p.name;b.style.cssText='width:auto;margin:0;padding:2px 8px;font-size:12px';
   b.onclick=()=>{if(p.view){trot=p.view.rot;tcy=p.view.row*bh}};return b}))};
 let lastView='',lastSent=0;
-setInterval(()=>{if(!name||document.hidden)return;const v={rot:Math.round(rot*10)/10,row:Math.round(cy/bh)},s=JSON.stringify(v);
+setInterval(()=>{if(!name||document.hidden)return;const v={rot:Math.round(rot*10)/10,row:Math.round(Y/(Z*bh))},s=JSON.stringify(v);
   if(s!==lastView||Date.now()-lastSent>30000){lastView=s;lastSent=Date.now();NET.view(v)}NET.onPlayers()},4000);
 const tg=window.Telegram?.WebApp;if(tg){tg.ready();tg.expand();try{tg.disableVerticalSwipes()}catch(e){}}
 $('go').onclick=begin;
 $('name').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();begin()}};
 // بعد از نیمه‌شب دکمه‌ی اهدا دوباره فعال می‌شود
 setInterval(()=>{if(!$('yard').hidden)drawYard()},30000);
+// جام روزانه: بیشترین آجر در روز (به وقت ایران) = ۳۰ سکه
+const CUP_PRIZE=30;
+const CUP_SVG='<svg viewBox="0 0 48 44" aria-hidden="true" stroke="#4a2a17" stroke-width="2" stroke-linejoin="round"><path d="M12 8H5Q4 21 16 23M36 8H43Q44 21 32 23" fill="none" stroke="#f5a914" stroke-width="4"/><path d="M11 3H37V15Q36 28 24 29Q12 28 11 15Z" fill="#ffc62e"/><path d="M20 29H28L30 35H18Z" fill="#f5a914"/><rect x="11" y="35" width="26" height="8" rx="2" fill="#d9622f"/><path d="M24 35V43" stroke="#f3d9b8"/><path d="M24 8L26 13H31L27 16L29 21L24 18L19 21L21 16L17 13H22Z" fill="#fff3df" stroke="none"/></svg>';
+const tehran=(t=Date.now())=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tehran',year:'numeric',month:'2-digit',day:'2-digit'}).format(t);
+const cupRank=c=>Object.entries(c).sort((a,b)=>b[1][0]-a[1][0]||a[1][1]-b[1][1]).map(([n,v])=>[n,v[0]]);
+// روز تمام‌شده را یک بار می‌بندد و جایزه را ثبت می‌کند
+function cupState(){const today=tehran(),q=read('brickwall:cup',{d:today,c:{},w:{},last:null});
+  if(q.d<today){const list=cupRank(q.c).filter(x=>x[1]>0);if(list.length){const[n]=list[0];q.w[n]=(q.w[n]||0)+CUP_PRIZE;q.last={d:q.d,list}}q.d=today;q.c={};write('brickwall:cup',q)}return q}
+function cupPrize(){return read('brickwall:cup',{w:{}}).w[name]||0}
+function cupAdd(who,n){const q=cupState();q.c[who]=[(q.c[who]?.[0]||0)+n,Date.now()];write('brickwall:cup',q)}
+const cupBtn=document.createElement('button');cupBtn.id='cupBtn';cupBtn.type='button';cupBtn.hidden=true;cupBtn.innerHTML=CUP_SVG+'<span></span>';
+const cupWin=document.createElement('div'),cupNews=document.createElement('div');
+for(const w of[cupWin,cupNews]){w.className='cupwin';w.hidden=true}
+document.body.append(cupBtn,cupWin,cupNews);
+function cupCard(box,title,text,list,btn,done){
+  box.innerHTML='<div class="cupcard" role="dialog" aria-modal="true">'+CUP_SVG+'<h2></h2><p></p><ol></ol><button type="button"></button></div>';
+  box.querySelector('h2').textContent=title;box.querySelector('p').textContent=text;
+  list.forEach(([n,v],i)=>{const li=document.createElement('li');li.className=(!i&&v?'top':'')+(n===name?' me':'');
+    for(const t of[fa(i+1),n,fa(v)+' آجر']){const e=document.createElement(t===n?'span':'b');e.textContent=t;li.append(e)}box.querySelector('ol').append(li)});
+  const b=box.querySelector('button');b.textContent=btn;b.onclick=()=>{box.hidden=true;done&&done()};box.hidden=false}
+function cupShow(){const q=cupState(),all={...q.c};
+  for(const n of[name,...NET.others.map(p=>p.name)])if(n&&!all[n])all[n]=[0,Infinity];
+  const total=Object.values(q.c).reduce((a,v)=>a+v[0],0),now=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Tehran',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(Date.now()).split(':').map(Number),left=1440-now[0]*60-now[1];
+  cupCard(cupWin,'جام آجر امروز','جایزه‌ی نفر اول '+fa(CUP_PRIZE)+' سکه 🟡 | جمع امروز: '+fa(total)+' آجر | '+fa(Math.floor(left/60))+' ساعت و '+fa(left%60)+' دقیقه تا ۱۲ شب',cupRank(all),'برگشت به ساختن')}
+function cupTick(){cupBtn.hidden=!name;if(!name)return;const q=cupState();
+  cupBtn.lastChild.textContent='امروز: '+fa(q.c[name]?.[0]||0)+' آجر';
+  const L=q.last;if(!L||!cupNews.hidden)return;let seen='';try{seen=localStorage.getItem('cupSeen:'+name)||''}catch(e){}
+  if(seen>=L.d)return;const[w,n]=L.list[0],me=w===name;
+  cupCard(cupNews,me?'تبریک '+w+'! قهرمان شدی 🎉':'تبریک به '+w+' 🎉',w+' با '+fa(n)+' آجر برنده‌ی جام شد و '+fa(CUP_PRIZE)+' سکه گرفت.',L.list,me?'ایول!':'فردا نوبت منه!',()=>{try{localStorage.setItem('cupSeen:'+name,L.d)}catch(e){}});
+  sound(880,.4)}
+cupBtn.onclick=cupShow;setInterval(cupTick,1000);
+// گردونه‌ی شبانه: هر روز (به وقت ایران) یک چرخش برای هر بازیکن
+const WHEEL=[[5,35],[10,25],[15,18],[20,12],[25,7],[30,3]],WCOL=['#d9622f','#2f7f8f','#5e8c4a','#3d5a9e','#7d4a8f','#d6202a'];
+// قرعه از روی اسم و تاریخ: با تازه کردن صفحه عوض نمی‌شود
+function wheelPick(key){let h=2166136261;for(const ch of key)h=Math.imul(h^ch.codePointAt(0),16777619);
+  h=Math.imul(h^h>>>16,0x85ebca6b);h=Math.imul(h^h>>>13,0xc2b2ae35);let r=((h^h>>>16)>>>0)%100;return WHEEL.findIndex(w=>(r-=w[1])<0)}
+const pt=(a,r)=>(Math.sin(a*Math.PI/180)*r).toFixed(1)+','+(-Math.cos(a*Math.PI/180)*r).toFixed(1);
+const wheelSVG=()=>'<svg viewBox="-105 -105 210 210" aria-hidden="true"><circle r="103" fill="#f5a914"/><g>'+WHEEL.map(([v],i)=>'<path d="M0,0L'+pt(i*60-30,94)+'A94,94 0 0 1 '+pt(i*60+30,94)+'Z" fill="'+WCOL[i]+'" stroke="#fff3df" stroke-width="2"/><text transform="rotate('+i*60+') translate(0,-62)" text-anchor="middle" dominant-baseline="middle" fill="#fff" font-size="23" font-weight="900" font-family="Vazirmatn,Tahoma">'+fa(v)+'</text>').join('')+'</g>'+Array.from({length:12},(_,i)=>'<circle cx="'+pt(i*30,98.5).replace(',','" cy="')+'" r="2.6" fill="#fff3df"/>').join('')+'<circle r="17" fill="#ffc62e" stroke="#4a2a17" stroke-width="3"/></svg>';
+const whBtn=document.createElement('button'),whWin=document.createElement('div');
+whBtn.id='whBtn';whBtn.type='button';whBtn.hidden=true;whBtn.innerHTML=wheelSVG()+'<span>گردونه</span>';
+whWin.className='cupwin';whWin.hidden=true;document.body.append(whBtn,whWin);
+function wheelOpen(){
+  const day=tehran(),done=bag.spin===day,i=wheelPick(name+'|'+day),prize=WHEEL[i][0];
+  whWin.innerHTML='<div class="cupcard" role="dialog" aria-modal="true"><h2>گردونه‌ی شبانه</h2><p></p><div class="wheel">'+wheelSVG()+'<i></i></div><button type="button">برگشت به ساختن</button></div>';
+  const msg=whWin.querySelector('p'),disc=whWin.querySelector('g'),btn=whWin.querySelector('button');
+  btn.onclick=()=>whWin.hidden=true;whWin.hidden=false;
+  if(done){disc.setAttribute('transform','rotate('+-i*60+')');msg.textContent='امروز '+fa(prize)+' سکه 🟡 بردی. چرخش بعدی ساعت ۱۲ شب است.';return}
+  // سکه همین اول ثبت می‌شود تا با بستن صفحه گم نشود
+  bag.spin=day;bag.bonus=(bag.bonus||0)+prize;saveBag();
+  msg.textContent='گردونه دارد می‌چرخد…';btn.disabled=true;
+  const end=360*6-i*60+(Math.random()*40-20),T=5500,t0=performance.now();let tick=0;
+  const step=now=>{const u=Math.min(1,(now-t0)/T),a=end*(1-Math.pow(1-u,3));disc.setAttribute('transform','rotate('+a+')');
+    const k=Math.floor((a+30)/60);if(k!==tick){tick=k;sound(1500,.05)}
+    if(u<1){requestAnimationFrame(step);return}
+    sound(220,.35);msg.textContent='🎉 '+fa(prize)+' سکه برنده شدی!';btn.disabled=false;btn.textContent='دریافت شد';
+    [523,659,784,1047].forEach((f,n)=>setTimeout(()=>sound(f*2,.4),450+n*160))};
+  requestAnimationFrame(step)}
+whBtn.onclick=wheelOpen;
+setInterval(()=>{whBtn.hidden=!name;
+  // اول پیام جام بسته شود، بعد گردونه
+  if(name&&!document.hidden&&bag.spin!==tehran()&&[cupWin,cupNews,whWin].every(w=>w.hidden)&&$('shop').hidden&&!drag&&!paint)wheelOpen()},1500);
+// سنگ: آجر دیگران را می‌شکند؛ ۶ ساعت فرصت ترمیم، بعد سنگ‌انداز آجر رایگان می‌گذارد. انتقام ندارد.
+const STONE=30,GUESS=5,FIX=6*3600000;
+let stoneAim=false;const stoneSeen=new Set();
+const rocks=()=>read('brickwall:stones',{}),gone=x=>Date.now()-x.t>=FIX;
+const stoneBtn=document.createElement('button');stoneBtn.type='button';stoneBtn.hidden=true;stoneBtn.style.cssText=tomBtn.style.cssText;stoneBtn.style.top='calc(env(safe-area-inset-top,0px) + 274px)';
+document.body.append(stoneBtn);
+stoneBtn.onclick=()=>{if(!stoneAim&&coins()<STONE){noCoins(STONE-coins());return}stoneAim=!stoneAim;aim=false;if(stoneAim)say('روی آجر یک بازیکن دیگر بزن 🪨')};
+tomBtn.addEventListener('click',()=>stoneAim=false);
+const hms=ms=>fa(Math.floor(ms/3600000))+' ساعت و '+fa(Math.floor(ms/60000)%60)+' دقیقه';
+function stoneMark(i,p){const x=rocks()[i];if(!x)return;const r=rel(p.a),k=Math.max(0,Math.cos(r));if(k<.2)return;
+  g.save();g.translate(W/2+R*Math.sin(r),p.y+cy+bh/2);g.scale(k,1);const w=bw*.46,h=bh*.46;
+  if(gone(x)){g.fillStyle='#1b100a';g.fillRect(-w,-h,w*2,h*2);g.setLineDash([4,3]);g.strokeStyle='#ffe34d';g.lineWidth=1.5;g.strokeRect(-w,-h,w*2,h*2)}
+  else{g.fillStyle='#1b100acc';g.beginPath();[[-.35,-.5],[.1,-.25],[.4,-.45],[.28,.05],[.45,.5],[0,.25],[-.3,.45],[-.2,0]].forEach(([a,b])=>g.lineTo(a*w*1.5,b*h*2));g.fill();
+    g.strokeStyle='#1b100a';g.lineWidth=2;g.beginPath();for(const[a,b]of[[-1,-.6],[1,-.8],[-1,.7],[1,.5]]){g.moveTo(0,0);g.lineTo(a*w*.6,b*h*.4);g.lineTo(a*w,b*h)}g.stroke()}
+  g.restore()}
+function cupChange(who,n){const q=cupState();if(!q.c[who])return false;const v=q.c[who][0]+n;if(v<0)return false;q.c[who][0]=v;write('brickwall:cup',q);return true}
+function fly(e){const el=document.createElement('div');el.textContent='🪨';el.style.cssText='position:fixed;left:0;top:0;font-size:44px;z-index:60;pointer-events:none';document.body.append(el);
+  el.animate([{transform:`translate(${W/2}px,${H}px) rotate(0)`},{transform:`translate(${e.clientX-22}px,${e.clientY-30}px) rotate(720deg) scale(.6)`}],{duration:450,easing:'ease-in'}).onfinish=()=>{el.remove();sound(90,.35);sound(1900,.07)}}
+function stoneDown(i,e){const all=rocks(),x=all[i];
+  if(stoneAim){const to=ownerOf(i);
+    if(!to||to===name||holds()[i]){say('فقط آجر بازیکن دیگر');return true}
+    if(x){say('این آجر قبلاً شکسته');return true}
+    stoneAim=false;if(!pay(STONE))return true;
+    all[i]={to,by:name,t:Date.now(),day:tehran(),g:0,cut:cupChange(to,-1)};write('brickwall:stones',all);fly(e);say('🪨 آجر شکست! هیچ‌کس نمی‌فهمد کار تو بود');return true}
+  if(!x)return false;
+  if(gone(x)){if(x.by!==name){say('این جای آجر نابود شده');return true}
+    ask('این آجر نابود شد. یک آجر رایگان جایش می‌گذاری؟',[['گذاشتن آجر رایگان 🧱',()=>{const a=rocks();if(!a[i])return;delete a[i];write('brickwall:stones',a);own(i,name);cupAdd(name,1);sound(660,.3);say('آجر تو گذاشته شد!')}],['بعداً']]);return true}
+  if(x.to===name){stoneMenu(i);return true}
+  return false}
+function stoneMenu(i){const x=rocks()[i];if(!x||gone(x))return;
+  const list=[['ترمیم آجر (رایگان) 🛠️',()=>{const a=rocks(),y=a[i];if(!y||gone(y))return;delete a[i];write('brickwall:stones',a);if(y.cut&&y.day===tehran())cupChange(name,1);sound(660,.3);say('آجرت ترمیم شد')}]];
+  if(x.g<2)list.push(['خرید حدس ('+fa(GUESS)+' 🟡) — '+fa(2-x.g)+' تا مانده',()=>stoneGuess(i)]);
+  list.push(['بعداً']);ask('🪨 یک نفر ناشناس آجرت را شکست!\nتا '+hms(FIX-(Date.now()-x.t))+' دیگر ترمیمش کن.',list)}
+function stoneGuess(i){ask('فکر می‌کنی کار کی بوده؟',[...NET.others.map(p=>[p.name,()=>{const a=rocks(),y=a[i];if(!y||y.g>=2||!pay(GUESS))return;y.g++;write('brickwall:stones',a);
+  ask(y.by===p.name?'🎯 درست حدس زدی! کار «'+p.name+'» بود.':'❌ نه، کار «'+p.name+'» نبود.',[['باشه',()=>stoneMenu(i)]])}]),['بی‌خیال']])}
+setInterval(()=>{stoneBtn.hidden=!name||!!paint||!stoneAim;if(!name)return;stoneBtn.textContent='✖ لغو سنگ';
+  if(!dlg.hidden||paint||drag||wipe||[cupWin,cupNews,whWin].some(w=>!w.hidden))return;
+  for(const[i,x]of Object.entries(rocks())){const k=i+':'+x.t;if(x.to===name&&!gone(x)&&!stoneSeen.has(k)){stoneSeen.add(k);const p=pos(+i);trot=p.a;tcy=Math.max(0,BASE+(p.row+1)*bh-(ground-H*.45));sound(120,.4);stoneMenu(+i);break}}},700);
+// دسته‌بندی فروشگاه
+function sortShop(){const box=$('items'),q=s=>box.querySelector(s);
+  const st=document.createElement('button');st.type='button';st.dataset.k='stone';if(coins()<STONE)st.className='poor';
+  st.innerHTML=`<i style="background:none">🪨</i><span>سنگ<small style="display:block">آجر بازیکن دیگر را بشکن؛ سکه وقتی کم می‌شود که سنگ بخورد.</small></span><em>${fa(STONE)} 🟡</em>`;
+  st.onclick=()=>{if(coins()<STONE){noCoins(STONE-coins());return}$('shop').hidden=true;stoneAim=true;aim=false;say('روی آجر یک بازیکن دیگر بزن 🪨')};
+  for(const[title,list]of[['تلنگر زدن',[q('[data-k=tom]'),st]],['تقویتی‌ها',[q('.birdcard'),q('[data-k=boost]')]],['دائمی‌ها',[q('.cranecard'),q('.batcard')]]]){
+    const h=document.createElement('h3');h.className='cat';h.textContent=title;box.append(h,...list.filter(Boolean))}}
+// راهنمای بازی
+function helpText(){const odds=a=>a.map(([v,c])=>'• '+fa(v)+' سکه: '+fa(c)+'٪').join('\n');return[
+['🧱 ساختن برجک','• هدف: '+fa(TOTAL)+' آجر، با همکاری همه.\n• هر ساعت یک آجر: از توده بکش و روی جای روشن بگذار.\n• هر آجر ۵ سکه دارد.\n• انبار '+fa(PACK)+' آجر دارد. برای آوردن بار تازه '+fa(NEED)+' سکه لازم است؛ هر نفر روزی تا '+fa(MAX)+' سکه اهدا می‌کند.'],
+['🎨 رنگ و اجاره','• رنگ‌های ویژه را از فروشگاه بخر و آجرت را رنگ کن.\n• اجاره‌ی آجر: تا ۴ آجر اضافه، هر کدام '+fa(RENT)+' سکه. فقط آجر اول سکه دارد.\n• «آجر بعدی، همین حالا»: ۵۰ سکه، بدون انتظار.'],
+['👆 تلنگر زدن','🍅 گوجه ('+fa(TOM)+' سکه)\nتا صاحب آجر پاکش نکند، ۵ سکه‌ی آن آجر حساب نمی‌شود. او می‌تواند انتقام بگیرد، معذرت‌خواهی بخواهد ('+fa(SORRY)+' سکه از حساب پرتاب‌کننده) یا با سکه بفهمد کار کی بوده.\n\n🪨 سنگ ('+fa(STONE)+' سکه)\nآجر می‌شکند و از شمارش امروز صاحبش در جام کم می‌شود. او ۶ ساعت وقت دارد رایگان ترمیمش کند؛ وگرنه سنگ‌انداز همان‌جا آجر رایگان می‌گذارد. انتقام ندارد. نام سنگ‌انداز پنهان است و فقط می‌شود ۲ حدس خرید (هر حدس '+fa(GUESS)+' سکه).'],
+['⚡ تقویتی‌ها','🕊️ کبوتر (۸۰ سکه، ۲۴ ساعت)\nهر ۶ ساعت تخم می‌گذارد، تا ۴ تخم. روی تخم بزن.\n\n⚡ تسریع زمان ('+fa(BOOST_PRICE)+' سکه)\n۲۴ ساعت، هر نیم ساعت یک آجر.'],
+['🥚 شانس تخم کبوتر',odds(EGGS)],
+['🏗️ دائمی: جرثقیل','• '+fa(CRANE_PRICE)+' سکه، برای همیشه.\n• باتری‌ها: '+BAT_PRICE.map(v=>fa(v)).join('، ')+' سکه؛ هر باتری ۱ روز.\n• هر ساعت یک آجر می‌گذارد.\n• سکه‌ی هر آجر با ۱، ۲ و ۳ باتری: ۶، ۷ و ۸.\n• تا جرثقیل روشن است خودت آجر نمی‌گذاری.'],
+['🏆 جام روزانه','• بیشترین آجر تا ۱۲ شب (وقت ایران): '+fa(CUP_PRIZE)+' سکه.\n• در تساوی، کسی که زودتر به آن تعداد رسیده برنده است.\n• بعد از ۱۲ شب شمارش از صفر شروع می‌شود.'],
+['🎡 گردونه‌ی شبانه','هر روز (از ۱۲ شب ایران) یک چرخش برای هر نفر.\n'+odds(WHEEL)],
+['🏅 لیگ',leagueRules()]]}
+const helpBtn=document.createElement('button'),helpWin=document.createElement('div');
+helpBtn.id='helpBtn';helpBtn.type='button';helpBtn.textContent='؟';helpBtn.hidden=true;helpBtn.setAttribute('aria-label','راهنمای بازی');
+helpWin.className='cupwin';helpWin.hidden=true;document.body.append(helpBtn,helpWin);
+helpBtn.onclick=()=>{helpWin.innerHTML='<div class="cupcard" role="dialog" aria-modal="true"><h2>راهنمای بازی</h2><p>هر بخش را بزن تا باز شود.</p></div>';
+  const card=helpWin.firstChild;for(const[t,body]of helpText()){const d=document.createElement('details'),m=document.createElement('summary'),v=document.createElement('div');m.textContent=t;v.textContent=body;d.append(m,v);card.append(d)}
+  const b=document.createElement('button');b.type='button';b.textContent='فهمیدم';b.onclick=()=>helpWin.hidden=true;card.append(b);helpWin.hidden=false};
+setInterval(()=>helpBtn.hidden=!name||!!paint||!$('pal').hidden,500);
+// لیگ: هر ۵۰۰ آجر؛ شمارش از اول بازی
+const LG=[[100,80,50,10],[200,150,100,50],[300,200,150,100],[500,300,200,150]],LGN=['اول','دوم','سوم','چهارم'];
+const LG_SVG='<svg viewBox="0 0 44 48" aria-hidden="true" stroke-linejoin="round"><path d="M4 5L22 2L40 5V24Q38 39 22 46Q6 39 4 24Z" fill="#3d5a9e" stroke="#f5a914" stroke-width="3"/><path d="M22 10L25.5 18L34 19L27.5 25L29.5 33.5L22 29L14.500 33.500L16.500 25L10 19L18.500 18Z" fill="#ffc62e" stroke="#4a2a17" stroke-width="1.500"/></svg>';
+const lgData=()=>read('brickwall:league',{});
+const placed=()=>data.length-Object.keys(holds()).length;
+// رتبه‌بندی در n آجر اول؛ آجر شکسته حساب نمی‌شود
+function lgRank(n){const h=holds(),broke=rocks(),c={};let seen=0;
+  for(let i=0;i<data.length&&seen<n;i++){if(h[i])continue;seen++;const w=ownerOf(i);if(!w||broke[i])continue;c[w]=[(c[w]?.[0]||0)+1,i]}
+  return cupRank(c)}
+function lgSettle(){const d=lgData();let ch=false;
+  for(let k=0;k<4;k++){if(d[k]||placed()<(k+1)*PER)continue;const list=lgRank((k+1)*PER);
+    d[k]={list,all:[...new Set([name,...NET.others.map(p=>p.name),...list.map(x=>x[0])])]};ch=true}
+  if(ch)write('brickwall:league',d);return d}
+function lgPay(L,k,who){const r=L.list.findIndex(x=>x[0]===who);return r>=0&&r<3?LG[k][r]:L.all.includes(who)?LG[k][3]:0}
+function leaguePrize(){return Object.entries(lgData()).reduce((a,[k,L])=>a+lgPay(L,+k,name),0)}
+const prizes=k=>'🥇 '+fa(LG[k][0])+' | 🥈 '+fa(LG[k][1])+' | 🥉 '+fa(LG[k][2])+' | بقیه '+fa(LG[k][3])+' سکه';
+function leagueRules(){return LG.map((_,k)=>'لیگ '+LGN[k]+' — پایان با آجر '+fa((k+1)*PER)+'‌ام'+(k===3?' (پایان فصل اول)':'')+'\n'+prizes(k)).join('\n\n')+'\n\n• رتبه با تعداد آجرهای تو از اول بازی تا آجر پایان همان لیگ حساب می‌شود.\n• آجر شکسته با سنگ، تا ترمیم نشود حساب نمی‌شود.\n• در تساوی، کسی که زودتر به آن تعداد رسیده جلوتر است.\n• جایزه خودکار به کیف پول اضافه می‌شود.'}
+const lgBtn=document.createElement('button'),lgWin=document.createElement('div'),lgNews=document.createElement('div');
+lgBtn.id='lgBtn';lgBtn.type='button';lgBtn.hidden=true;lgBtn.innerHTML=LG_SVG+'<span></span>';
+for(const w of[lgWin,lgNews]){w.className='cupwin';w.hidden=true}
+document.body.append(lgBtn,lgWin,lgNews);
+const curLg=()=>Math.min(3,Math.floor(placed()/PER));
+lgBtn.onclick=()=>{const k=curLg(),end=(k+1)*PER,over=placed()>=TOTAL,list=over?lgData()[3]?.list||[]:lgRank(end);
+  cupCard(lgWin,over?'نتیجه‌ی نهایی فصل اول':'لیگ '+LGN[k],(over?'':fa(end-placed())+' آجر تا پایان لیگ\n')+prizes(k),list,'برگشت به ساختن');lgWin.querySelector('svg').outerHTML=LG_SVG};
+setInterval(()=>{lgBtn.hidden=!name;if(!name)return;const d=lgSettle();lgBtn.lastChild.textContent=placed()>=TOTAL?'پایان فصل':'لیگ '+LGN[curLg()];
+  let seen=0;try{seen=+localStorage.getItem('lgSeen:'+name)||0}catch(e){}
+  const L=d[seen];if(!L||anim||[cupWin,cupNews,whWin,lgWin,lgNews,helpWin,dlg].some(w=>!w.hidden))return;
+  const k=seen,r=L.list.findIndex(x=>x[0]===name),got=lgPay(L,k,name),champ=L.list[0]?.[0]||'';
+  const head=k===3?'🏆 فصل اول تمام شد! قهرمان: '+champ:'🏅 لیگ '+LGN[k]+' تمام شد!';
+  const mine=!got?'':r>=0&&r<3?'آفرین '+name+'! نفر '+LGN[r]+' شدی و '+fa(got)+' سکه گرفتی 🎉':'خسته نباشی '+name+'! '+fa(got)+' سکه جایزه‌ی همراهی گرفتی.';
+  cupCard(lgNews,head,mine+(k<3?' لیگ '+LGN[k+1]+' شروع شد!':' ممنون که برجک را ساختی!'),L.list,'ادامه',()=>{try{localStorage.setItem('lgSeen:'+name,k+1)}catch(e){}});
+  lgNews.querySelector('svg').outerHTML=LG_SVG;sound(660,.5)},1000);
 addEventListener('resize',resize);resize();requestAnimationFrame(frame);
 </script>
 </body>
