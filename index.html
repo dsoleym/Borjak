@@ -1666,7 +1666,7 @@ const pigOpen=()=>[4,5,6,0,1].includes(Math.floor((Date.now()+12600000)/86400000
 function place(){
   sel=null;
   endPaint();
-  const dbl=canTwo(),mine=myHold(),first=mine.length?mine[0]:data.length;if(mine.length){const h={...holds()};mine.forEach(i=>delete h[i]);write('brickwall:hold',h)}else{own(data.length,name);data.push(0)}let i2=null;if(dbl){i2=data.length;own(i2,name);data.push(0);falling.set(i2,performance.now()+1e7)}bag.mine=(bag.mine||0)+(dbl?2:1);delete bag.instant;pigAdd((mine.length||1)+(dbl?1:0),name);saveBag();cupAdd(name,(mine.length||1)+(dbl?1:0));yard.stock-=dbl?2:1;saveYard();lastMine=first;setTimeout(refill,1600);last=Date.now();try{NET.setItem(key()+':t',last)}catch(e){}const n=data.length;anim={i:first,i2,t:performance.now()};const extra=mine.slice(1),wait4=extra.length?extra.length*FALL_GAP+FALL_TIME:0;extra.forEach((i,k)=>falling.set(i,performance.now()+1500+k*FALL_GAP));save();hud();$('pal').hidden=true;setTimeout(()=>{if(data.length<TOTAL&&!drag&&!paint)$('pal').hidden=false},1700+wait4);
+  const dbl=canTwo(),mine=myHold(),first=mine.length?mine[0]:data.length;if(mine.length){const h={...holds()};mine.forEach(i=>delete h[i]);write('brickwall:hold',h)}else{own(data.length,name);data.push(0)}let i2=null;if(dbl){i2=data.length;own(i2,name);data.push(0);falling.set(i2,performance.now()+1e7)}bag.mine=(bag.mine||0)+(dbl?2:1);delete bag.instant;if(Date.now()-(bag.pigAt||0)>=3590000){bag.pigAt=Date.now();pigAdd(1,name)}saveBag();cupAdd(name,(mine.length||1)+(dbl?1:0));yard.stock-=dbl?2:1;saveYard();lastMine=first;setTimeout(refill,1600);last=Date.now();try{NET.setItem(key()+':t',last)}catch(e){}const n=data.length;anim={i:first,i2,t:performance.now()};const extra=mine.slice(1),wait4=extra.length?extra.length*FALL_GAP+FALL_TIME:0;extra.forEach((i,k)=>falling.set(i,performance.now()+1500+k*FALL_GAP));save();hud();$('pal').hidden=true;setTimeout(()=>{if(data.length<TOTAL&&!drag&&!paint)$('pal').hidden=false},1700+wait4);
   setTimeout(follow,1550+wait4);
   if(n===TOTAL){roofT=performance.now()+1800;roofHit=false;$('pal').hidden=true;$('msg').hidden=true}
   else if(Math.floor(n/PER)>Math.floor((n-(dbl?2:1))/PER)){say('بخش '+fa(n/PER)+' برجک ساخته شد! 🎉');sound(660,.5);
@@ -1738,8 +1738,10 @@ let cr={own:false,start:0,done:0,marks:[]},craneMarks=new Set();
 const ckey=()=>key()+':crane';
 const read=(k,d)=>{try{return JSON.parse(NET.getItem(k))||d}catch(e){return d}};
 const write=(k,v)=>{try{NET.setItem(k,JSON.stringify(v))}catch(e){}};
-// هر آجرِ دستی ۵ سکه به قلک اضافه می‌کند (از سکه‌ی بازیکن کم نمی‌شود)
-const pigAdd=(n,who)=>{if(!pigOpen())return;const p=read('brickwall:piggy',{});p.wk=p.wk||{};n=Math.max(0,Math.min(n,100-(p.wk[who]||0)));if(!n)return;p.wk[who]=(p.wk[who]||0)+n;write('brickwall:piggy',p)};
+// هر آجرِ دستی ۱۰ سکه به قلک اضافه می‌کند (از سکه‌ی بازیکن کم نمی‌شود)
+// تبدیل موجودی نرخ قدیم (۵) به نرخ جدید (۱۰) بدون دو برابر شدن
+const pigV2=p=>{p.wk=p.wk||{};if(p.v!==2){p.v=2;for(const n in p.wk)p.wk[n]=Math.ceil(p.wk[n]/2)}return p};
+const pigAdd=(n,who)=>{if(!pigOpen())return;const p=read('brickwall:piggy',{});pigV2(p);n=Math.max(0,Math.min(n,50-(p.wk[who]||0)));if(!n)return;p.wk[who]=(p.wk[who]||0)+n;write('brickwall:piggy',p)};
 let fleet=[];// به ترتیب خرید؛ جای هر نفر در این فهرست شماره‌ی گیره‌ی اوست
 const loadFleet=()=>{fleet=read('brickwall:fleet',[])};
 function syncMe(){loadFleet();if(!cr.own)return;let m=fleet.find(f=>f.name===name);
@@ -2422,7 +2424,7 @@ function stoneClock(){const d=document.createElement('div');d.style.cssText='gri
 // راهنمای بازی
 function helpText(){const odds=a=>a.map(([v,c])=>'• '+fa(v)+' سکه: '+fa(c)+'٪').join('\n');return[
 ['🧱 ساختن برجک','• هدف: '+fa(TOTAL)+' آجر، با همکاری همه.\n• هر ساعت یک آجر: از توده بکش و روی جای روشن بگذار.\n• هر آجر ۵ سکه دارد.\n• انبار '+fa(PACK)+' آجر دارد. برای آوردن بار تازه '+fa(NEED)+' سکه لازم است؛ هر نفر روزی تا '+fa(MAX)+' سکه اهدا می‌کند.'],
-['🐷 قلک','هر بازیکن قلک خودش را دارد و جمعه‌شب آن را می‌گیرد.\n\n💰 پر شدن\n• فقط از دوشنبه ۰۰:۰۰ تا جمعه ۲۴:۰۰ (پنج روز). بقیه‌ی هفته آیکون قلک کم‌رنگ می‌شود و خوک خواب است.\n• هر آجری که با دست بگذاری، ۵ سکه داخل قلکت می‌رود و از سکه‌ات کم نمی‌شود.\n• آجر اجاره‌ای (هر کدام)، آجر دوم اوستا بنا، آجر فوری، آجر تسریع زمان و آجر رایگان جای آجر نابودشده هم حساب می‌شوند.\n• آجر جرثقیل حساب نمی‌شود.\n• گوجه و سنگ از موجودی قلک چیزی کم نمی‌کنند.\n\n💥 شکستن\n• هر جمعه ساعت ۲۴:۰۰ می‌شکند.\n• اگر آن لحظه کسی در بازی نباشد، با ورود اولین نفر می‌شکند.\n• سهمت خودکار به سکه‌هایت اضافه می‌شود؛ اگر آن موقع نباشی، دفعه‌ی بعد که وارد شوی.\n\n🎁 جایزه\n• ظرفیت هر قلک ۵۰۰ سکه است (۱۰۰ آجر).\n• ۱۲۵ سکه: ۲۵٪ اضافه.\n• ۲۵۰ سکه: ۵۰٪ اضافه.\n• ۳۷۵ سکه: ۷۵٪ اضافه.\n• ۵۰۰ سکه: ۱۰۰٪ اضافه (۱۰۰۰).\n\n👆 آیکون قلک\n• زیر دکمه‌ی گفتگو است؛ موجودی را نشان می‌دهد و هر سکه‌ی تازه همان لحظه داخلش می‌افتد.\n• با زدن روی آن، موجودی، زمان تا شکستن، آجرهای این هفته و سهمت را می‌بینی.\n• با رسیدن قلکت به هر علامت، سهمت بیشتر می‌شود.\n• اگر روی خوکِ داخل پنجره بزنی، صدا می‌دهد و تکان می‌خورد.\n\n😴 خواب قلک\n• بعد از شکستن، خوک می‌خوابد و خروپف می‌کند؛ با اولین سکه‌ی تازه بیدار می‌شود.'],
+['🐷 قلک','هر بازیکن قلک خودش را دارد و جمعه‌شب آن را می‌گیرد.\n\n💰 پر شدن\n• فقط از دوشنبه ۰۰:۰۰ تا جمعه ۲۴:۰۰ (پنج روز). بقیه‌ی هفته آیکون قلک کم‌رنگ می‌شود و خوک خواب است.\n• فقط آجری که با دست خودت بگذاری، ۱۰ سکه داخل قلکت می‌ریزد و از سکه‌ات کم نمی‌شود.\n• حداکثر هر یک ساعت یک آجر حساب می‌شود.\n• جرثقیل، تسریع زمان و آجر فوری روی قلک اثری ندارند.\n• از آجر اجاره‌ای و اوستا بنا فقط همان یک آجری که با دست می‌گذاری حساب می‌شود.\n• آجر رایگانِ جای آجر نابودشده هم حساب می‌شود.\n• گوجه و سنگ از موجودی قلک چیزی کم نمی‌کنند.\n\n💥 شکستن\n• هر جمعه ساعت ۲۴:۰۰ می‌شکند.\n• اگر آن لحظه کسی در بازی نباشد، با ورود اولین نفر می‌شکند.\n• سهمت خودکار به سکه‌هایت اضافه می‌شود؛ اگر آن موقع نباشی، دفعه‌ی بعد که وارد شوی.\n\n🎁 جایزه\n• ظرفیت هر قلک ۵۰۰ سکه است (۵۰ آجر).\n• وقتی قلک می‌شکند، سکه‌ی قلک به‌اضافه‌ی جایزه را می‌گیری:\n• کمتر از ۱۳۰ سکه: همان مقدار.\n• از ۱۳ آجر: ۲۵٪ اضافه (۱۳۰ ← ۱۶۳).\n• از ۲۵ آجر: ۵۰٪ اضافه (۲۵۰ ← ۳۷۵).\n• از ۳۸ آجر: ۷۵٪ اضافه (۳۸۰ ← ۶۶۵).\n• ۵۰ آجر: ۱۰۰٪ اضافه (۵۰۰ ← ۱۰۰۰).\n\n👆 آیکون قلک\n• زیر دکمه‌ی گفتگو است؛ موجودی را نشان می‌دهد و هر سکه‌ی تازه همان لحظه داخلش می‌افتد.\n• با زدن روی آن، موجودی، زمان تا شکستن، آجرهای این هفته و سهمت را می‌بینی.\n• با رسیدن قلکت به هر علامت، سهمت بیشتر می‌شود.\n• اگر روی خوکِ داخل پنجره بزنی، صدا می‌دهد و تکان می‌خورد.\n\n😴 خواب قلک\n• بعد از شکستن، خوک می‌خوابد و خروپف می‌کند؛ با اولین سکه‌ی تازه بیدار می‌شود.'],
 ['🎨 رنگ و اجاره','• رنگ‌های ویژه را از فروشگاه بخر و آجرت را رنگ کن.\n• اجاره‌ی آجر: تا ۴ آجر اضافه، هر کدام '+fa(RENT)+' سکه. فقط آجر اول سکه دارد.\n• به آجر اجاره‌ای سنگ نمی‌خورد.\n• آجرِ جرثقیل رنگ نمی‌شود.\n• «آجر بعدی، همین حالا»: ۵۰ سکه، بدون انتظار.'],
 ['👆 تلنگر زدن','🍅 گوجه ('+fa(TOM)+' سکه)\nتا صاحب آجر پاکش نکند، ۵ سکه کم می‌شود و آن آجر حساب نمی‌شود؛ با پاک کردن، هم سکه و هم آجر برمی‌گردد.\nهر بازیکن روزی حداکثر ۳ گوجه و ۳ سنگ می‌خورد.\n⏰ گوجه‌زنی فقط از ۰۰:۰۱ تا ۲۳:۵۰ به وقت ایران باز است. او می‌تواند انتقام بگیرد، معذرت‌خواهی بخواهد ('+fa(SORRY)+' سکه از حساب پرتاب‌کننده) یا با سکه بفهمد کار کی بوده.\n\n🪨 سنگ ('+fa(STONE)+' سکه)\nآجر می‌شکند و از شمارش امروز صاحبش در جام کم می‌شود. او ۶ ساعت وقت دارد رایگان ترمیمش کند؛ وگرنه سنگ‌انداز همان‌جا آجر رایگان می‌گذارد. انتقام دارد (بخش «انتقام» را ببین). نام سنگ‌انداز پنهان است و فقط می‌شود ۲ حدس خرید (هر حدس '+fa(GUESS)+' سکه).'],
 ['🍅 انتقام (گوجه و سنگ)','• فایده‌ی انتقام: ارزان‌تر از فروشگاه می‌خری!\n• گوجه (فروشگاه '+fa(TOM)+' سکه): بار اول رایگان، بار دوم '+fa(TOM*.2)+' سکه، بار سوم '+fa(TOM*.5)+' سکه، بار چهارم '+fa(TOM*.8)+' سکه.\n• سنگ (فروشگاه '+fa(STONE)+' سکه): بار اول رایگان، بار دوم '+fa(STONE*.2)+' سکه، بار سوم '+fa(STONE*.5)+' سکه، بار چهارم '+fa(STONE*.8)+' سکه.\n• هر کدام در کل بازی فقط ۴ بار. بعد از آن دکمه‌ی انتقام کم‌رنگ می‌شود و باید از فروشگاه بخری.\n• انتقام سنگ بعد از ترمیم یا نابود شدن آجرت پیشنهاد می‌شود.'],
@@ -3014,8 +3016,8 @@ setInterval(()=>{const open=!$('pal').hidden;document.querySelectorAll('.mini,#r
 <button type="button" id="pigBtn" hidden></button><div id="pigBox" hidden></div>
 <script>
 (()=>{
-const KEY='brickwall:piggy',WEEK=7*86400000,CAP=500,BRICKS=100;
-const mineOf=p=>Math.min((p.wk||{})[name]||0,BRICKS)*5;
+const KEY='brickwall:piggy',WEEK=7*86400000,CAP=500,BRICKS=50;
+const mineOf=p=>Math.min((p.wk||{})[name]||0,BRICKS)*10;
 const bonus=t=>Math.min(4,Math.floor(t/125))*25;
 const bar=t=>'<div id="pigBar"><i style="width:'+Math.min(100,t/CAP*100)+'%"></i><s style="left:25%"></s><s style="left:50%"></s><s style="left:75%"></s><s style="left:calc(100% - 3px)"></s></div><div class="pigMarks"><span>۰</span><span>۱۲۵<br>+۲۵٪</span><span>۲۵۰<br>+۵۰٪</span><span>۳۷۵<br>+۷۵٪</span><span>۵۰۰<br>+۱۰۰٪</span></div>';
 // شکل مشترک پا برای همه‌ی حالت‌های خوک: یک تکه، با ریشه‌ی پنهان داخل بدن
@@ -3171,28 +3173,28 @@ setInterval(live,150);
 const asleep=p=>!!p.last&&!mineOf(p);
 // بیرون از زمان قلک (شنبه و یک‌شنبه) خوک همیشه خواب است
 const sleeping=p=>!pigOpen()||asleep(p);
-const load=()=>{const p=read(KEY,{});if(!p.next||dayNo(p.next)%7!==2||dayNo(p.next-1)%7!==1)p.next=startOf(2);p.day=p.day||{};p.owed=p.owed||{};p.wk=p.wk||{};return p};
+const load=()=>{const p=read(KEY,{});if(!p.next||dayNo(p.next)%7!==2||dayNo(p.next-1)%7!==1)p.next=startOf(2);p.day=p.day||{};p.owed=p.owed||{};return pigV2(p)};
 const left=t=>{const m=Math.max(0,Math.ceil((t-Date.now())/60000));return fa(Math.floor(m/1440))+' روز و '+fa(Math.floor(m%1440/60))+' ساعت و '+fa(m%60)+' دقیقه'};
 // شماره‌ی روز به وقت ایران (۰۰:۰۰ تا ۰۰:۰۰)
 const dayNo=t=>Math.floor((t+12600000)/86400000);
 // روز صفر پنج‌شنبه بود: باقی‌مانده بر ۷ ← ۶=چهارشنبه، ۰=پنج‌شنبه، ۱=جمعه، ۲=شنبه
 const startOf=w=>{let d=dayNo(Date.now())+1;while(d%7!==w)d++;return d*86400000-12600000}; // ۰۰:۰۰ بعدی به وقت ایران
 // تقسیم: فقط بر اساس آجرهای همین هفته
-function shares(p){return Object.entries(p.wk||{}).filter(([,k])=>k>0).map(([n,k])=>{const t=Math.min(k,BRICKS)*5;return{n,t,s:Math.round(t*(100+bonus(t))/100)}})}
+function shares(p){return Object.entries(p.wk||{}).filter(([,k])=>k>0).map(([n,k])=>{const t=Math.min(k,BRICKS)*10;return{n,t,s:Math.round(t*(100+bonus(t))/100)}})}
 function split(p){const now=Date.now(),list=shares(p);
   if(list.length){list.forEach(x=>p.owed[x.n]=(p.owed[x.n]||0)+x.s);p.last={id:now,list:list.map(x=>[x.n,x.s,x.t])}}
   delete p.total;delete p.bal;p.wk={};while(p.next<=now)p.next+=WEEK}
 // رقابت قلک‌ها: فقط وقتی چیزی عوض شود دوباره ساخته می‌شود تا انیمیشن‌ها نپرند
 function rank(p){const host=box.querySelector('#pigRank');if(!host)return;
-  const list=Object.keys(p.wk||{}).filter(n=>n!==name).concat(name).map(n=>({n,t:Math.min(p.wk[n]||0,BRICKS)*5})).sort((a,b)=>b.t-a.t||a.n.localeCompare(b.n,'fa'));
+  const list=Object.keys(p.wk||{}).filter(n=>n!==name).concat(name).map(n=>({n,t:Math.min(p.wk[n]||0,BRICKS)*10})).sort((a,b)=>b.t-a.t||a.n.localeCompare(b.n,'fa'));
   const sig=JSON.stringify([list,!!p.last,pigOpen()]);if(host.dataset.sig===sig)return;host.dataset.sig=sig;
   const h=document.createElement('h4');h.textContent='🏆 رقابت قلک‌ها';
   host.replaceChildren(h,...list.map((x,i)=>{const row=document.createElement('div'),who=document.createElement('b'),sum=document.createElement('span');
     row.className='pigRow'+(x.n===name?' me':'');row.innerHTML=!pigOpen()||p.last&&!x.t?SLEEP:fatPig(x.t);
     who.textContent=fa(i+1)+'. '+x.n;sum.textContent=fa(x.t)+' سکه';row.append(who,sum);return row}))}
 function open(){const p=load(),me=shares(p).find(x=>x.n===name),t=mineOf(p);
-  box.innerHTML='<div class="pigCard">'+(sleeping(p)?SLEEP:fatPig(t))+'<b>قلک تو: <span id="pigT">'+fa(t)+'</span> از '+fa(CAP)+' سکه</b>'+bar(t)+(pigOpen()?'⏳ تا شکستن: '+left(p.next):'😴 قلک خواب است؛ تا بیدار شدن: '+left(startOf(4)))+'<br>🧱 آجرهای تو این هفته: <span id="pigB">'+fa((p.wk||{})[name]||0)+'</span> از '+fa(BRICKS)+'<br>🎁 سهم تو تا الان: <span id="pigS">'+fa(me?me.s:0)+'</span> سکه'+
-  '<div id="pigRank"></div><small style="display:block">هر کس قلک خودش را دارد و از دوشنبه تا جمعه ساعت ۲۴:۰۰ پر می‌شود. هر آجری که با دست بگذاری (اجاره‌ای، تقویتی و رایگان هم) ۵ سکه در قلکت ذخیره می‌کند و از سکه‌ی خودت کم نمی‌شود. آجر جرثقیل حساب نمی‌شود. ظرفیت قلک ۵۰۰ سکه است (۱۰۰ آجر). با رسیدن قلکت به ۱۲۵، ۲۵۰، ۳۷۵ و ۵۰۰ سکه، سهمت ۲۵٪، ۵۰٪، ۷۵٪ و ۱۰۰٪ بیشتر می‌شود.</small><button type="button" id="pigX">بستن</button></div>';
+  box.innerHTML='<div class="pigCard">'+(sleeping(p)?SLEEP:fatPig(t))+'<b>قلک تو: <span id="pigT">'+fa(t)+'</span> از '+fa(CAP)+' سکه</b>'+bar(t)+(pigOpen()?'⏳ تا شکستن: '+left(p.next):'😴 قلک خواب است؛ تا بیدار شدن: '+left(startOf(4)))+'<br>🧱 آجرهای حساب‌شده‌ی این هفته: <span id="pigB">'+fa((p.wk||{})[name]||0)+'</span> از '+fa(BRICKS)+'<br>🎁 سهم تو تا الان: <span id="pigS">'+fa(me?me.s:0)+'</span> سکه'+
+  '<div id="pigRank"></div><small style="display:block">هر کس قلک خودش را دارد؛ دوشنبه تا جمعه ساعت ۲۴:۰۰ پر می‌شود. فقط آجری که با دست خودت بگذاری ۱۰ سکه در قلک می‌ریزد، حداکثر هر ساعت یکی. جرثقیل و تسریع زمان و آجر فوری اثری ندارند.<br>💥 وقتی قلک بشکند این‌قدر می‌گیری:<br>• کمتر از ۱۳۰: همان مقدار<br>• ۱۳۰ سکه ← ۱۶۳<br>• ۲۵۰ سکه ← ۳۷۵<br>• ۳۸۰ سکه ← ۶۶۵<br>• ۵۰۰ سکه (۵۰ آجر) ← ۱۰۰۰</small><button type="button" id="pigX">بستن</button></div>';
   box.hidden=false;rank(p);box.querySelector('#pigX').onclick=()=>box.hidden=true;
   const pig=box.querySelector('.pigCard>svg');pig.style.cursor='pointer';pig.onclick=()=>{oink();pig.animate([{transform:'none'},{transform:'scale(1.18,.82)'},{transform:'scale(.9,1.12) rotate(-6deg)'},{transform:'rotate(4deg)'},{transform:'none'}],{duration:450})}}
 // صدای شکستن: جیغ خوک، سه ترک، خرد شدن سرامیک و ریزش سکه
