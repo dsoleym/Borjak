@@ -122,12 +122,14 @@ button{background:var(--accent);border-color:var(--accent);color:#fff;font-weigh
 .cupcard details div{font-size:13px;line-height:1.9;padding-bottom:10px;white-space:pre-line}
 #lgBtn{position:fixed;right:10px;top:calc(env(safe-area-inset-top,0px) + 154px);width:74px;margin:0;padding:5px 2px 4px;background:var(--card);color:var(--ink);border:2px solid #3d5a9e;border-radius:16px;box-shadow:0 6px 18px #0005;font:800 11px Vazirmatn,Tahoma;cursor:pointer}
 #lgBtn[hidden]{display:none}#lgBtn svg{display:block;width:34px;height:38px;margin:0 auto 2px}
+#rotp[hidden]{display:none!important}
 </style>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
 <body>
 <canvas id="c" aria-label="محوطه‌ی ساخت برجک"></canvas>
 <div id="hud" class="box" hidden><div id="line"><span>آجرهای برجک</span><span id="wallet" style="display:inline-flex;align-items:center;gap:4px;direction:rtl" aria-label="کیف پول"><svg viewBox="0 0 24 20" width="22" height="18" aria-hidden="true"><path d="M3 4L17 1V5" fill="none" stroke="#ffc62e" stroke-width="2"/><rect x="1" y="4" width="22" height="15" rx="3" fill="#b5651d" stroke="#ffc62e" stroke-width="1.5"/><rect x="14" y="9" width="9" height="6" rx="2" fill="#ffc62e"/></svg><b id="purse"></b></span><span><b id="num"></b> از <span id="all"></span></span></div><div id="bar"><i id="fill"></i></div></div>
+<div id="rotp" hidden style="position:fixed;right:8px;top:42%;z-index:5;display:flex;flex-direction:column;gap:8px"></div>
 <button type="button" id="shopBtn" hidden aria-label="فروشگاه"><svg viewBox="0 0 48 40" aria-hidden="true"><path d="M7 17H41V37H7Z" fill="#fff3df"/><path d="M20 37V25H29V37Z" fill="#7c4a10"/><path d="M7 3H41L45 14Q40 21 35 14Q30 21 24 14Q18 21 13 14Q8 21 3 14Z" fill="#e8452f" stroke="#fff3df" stroke-width="2"/></svg>فروشگاه</button>
 <div id="shop" hidden><div id="sheet"><h2>فروشگاه</h2><p>سکه‌های تو: <b id="coins"></b> 🟡</p><div id="items"></div><p class="hint">هر آجری که بگذاری ۵ سکه می‌گیری</p><button type="button" id="shopClose">برگشت به ساختن</button></div></div>
 <div id="err" role="alert" hidden></div><div id="yard" hidden><span id="yardTxt"></span><div><i id="yardFill"></i></div><button type="button" id="give">اهدای تا ۱۰ سکه 🟡</button></div>
@@ -263,17 +265,18 @@ function makeBg(){
   for(let i=0;i<W*2;i++){x.fillStyle=r()<.5?'#4a372466':'#e0c79a66';const s=1+r()*4;x.fillRect(r()*W,ground+r()*(H-ground),s,s*.6)}}
   return[sky,lc]}
 const RING=20,STEP=Math.PI*2/RING,TIER=25;let R,rot=0,cy=0,trot=0,tcy=0,land;
-let BASE,stones;function sizes(d){R=d/2;bw=R*STEP;bh=bw*.52;BASE=bh*8;stones=[1,2,3,4,5].map(makeStone);sprites=COLORS.map((c,i)=>[1,2,3,4].map(k=>{const b=makeBrick(c,i*31+k*977);return i===GALAXY?galaxyBrick(b,k):b}))}
+let BASE,stones;function sizes(d){R=d/2;bw=R*STEP;bh=bw*.52;BASE=bh*8;stones=[1,2,3,4,5].map(makeStone);const d0=D;D=Math.min(4,D*2);sprites=COLORS.map((c,i)=>[1,2,3,4].map(k=>{const b=makeBrick(c,i*31+k*977);return i===GALAXY?galaxyBrick(b,k):b}));D=d0}
 function resize(){
   D=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*D;cv.height=H*D;cv.style.width=W+'px';cv.style.height=H+'px';
   sizes(Math.min(W*.82,H*.48,520));ground=H-Math.max(150,bh*6);[bg,land]=makeBg();follow();rot=trot;cy=tcy}
 function pos(i){const row=Math.floor(i/RING);return{row,a:i*STEP+(row%2)*STEP/2,y:ground-BASE-(row+1)*bh}}
 function follow(){const p=pos(Math.min(nextI(),TOTAL-1));trot=p.a;tcy=0;fit()}
-let Z=1,tz=1,Y=0,tY=0;const ZMIN=.14,ZMAX=2.5;
+let Z=1,tz=1,Y=0,tY=0;const ZMIN=1,ZMAX=2.5;
 const S=(x,y)=>({x:W/2+Z*(x-W/2),y:ground+Y+Z*(y-ground)}),U=(x,y)=>({x:W/2+(x-W/2)/Z,y:ground+(y-ground-Y)/Z});
 const height=()=>BASE+(Math.floor(Math.min(nextI(),TOTAL-1)/RING)+4)*bh+(data.length===TOTAL?R*2.4:0);
 const maxY=z=>Math.max(0,height()*z-(ground-H*.3));
-function fit(){tz=clamp((ground-Math.max(230,H*.32))/height(),ZMIN,1);tY=0}
+let LZ=1,lz=1,AUTO=false,INSIDE=false;
+function fit(){tz=1;const p=pos(Math.min(nextI(),TOTAL-1));tY=Math.max(0,H*.42-(p.y+bh/2))}
 let CT=0;
 function camera(){if(!anim&&falling.size){CT=performance.now();return}const now=performance.now(),dt=Math.min(3,(now-CT)/16.7);CT=now;let z=tz,y=tY,v=.12;
   if(anim&&!anim.crane){const q=pos(anim.i),up=ground-(q.y+bh/2),sy=ground+Y-Z*up,f=1-Math.pow(.945,dt);Z+=(1-Z)*f;Y=sy-ground+Z*up;return}
@@ -281,7 +284,7 @@ function camera(){if(!anim&&falling.size){CT=performance.now();return}const now=
     if(!drag.d0){drag.x0=drag.x;drag.d0=Math.max(1,Math.hypot(drag.x-x0,drag.y-y0)-50)}
     const k=smooth(1-(Math.hypot(drag.x-x0,drag.y-y0)-50)/drag.d0);z=tz+(1-tz)*k;y=y0-ground+z*up;v=.055}
   if(drag||!pan){const f=1-Math.pow(1-v,dt);Z+=(z-Z)*f;Y+=(y-Y)*f}}
-function zoom(k){tz=Math.max(ZMIN,Math.min(ZMAX,tz*k));tY=Math.min(tY,maxY(tz))}
+function zoom(k){if(k<1&&tz<=1.001){lz=Math.max(.7,lz*k);return}if(k>1&&lz<.999){lz=Math.min(1,lz*k);return}tz=Math.max(ZMIN,Math.min(ZMAX,tz*k));tY=Math.min(tY,maxY(tz))}
 const tray=()=>{const p=slots()[Math.max(0,Math.min(PACK,yard.stock)-1)];return{x:p.x,y:p.y}}; // آجرِ قابل برداشتن، بالاترین آجر توده است
 const carved=new WeakMap();
 // اسم حک‌شده: سایه‌ی تیره در گودی و لبه‌ی روشن زیر آن، با همان رنگ آجر
@@ -458,6 +461,7 @@ function drawTower(n){
   const rows=Math.ceil(n/RING),top=ground-BASE-rows*bh;
   
   plinth();
+  for(let i=Math.max(0,n-RING);i<n;i++)if(!falling.has(i)&&!holds()[i]&&!(anim&&anim.i===i))inner(i);
   for(let i=0;i<n;i++){if((anim&&anim.i===i)||falling.has(i))continue;const p=pos(i);const sy=S(0,p.y).y;if(!CACHING&&(sy>H||sy<-bh*Z))continue;if(holds()[i]){ghost(i,p);continue}wallBrick(i,data[i],p.a,p.y);if(i+RING>=n)topFace(i,p);CACHING||splat(i,p)}
   for(let t=0;t<4;t++){if(n<(t+1)*PER)break;const base=ground-BASE-t*TIER*bh;
     for(let k=0;k<3;k++)t&&arch(k*2.094+t,base-bh*10,bw*.75,bh*3);
@@ -465,17 +469,33 @@ function drawTower(n){
   stone(ground-BASE-bh*.15,bh*.45);
   door();}
 
+function inner(i){const p=pos(i),r=rel(p.a);if(Math.cos(r)>=0)return;const k=R*.86,x0=W/2+k*Math.sin(r-STEP/2),x1=W/2+k*Math.sin(r+STEP/2),x=Math.min(x0,x1),w=Math.abs(x1-x0)+.8,y=p.y+cy,sy=S(0,p.y).y;
+  if(!CACHING&&(sy>H||sy<-bh*Z))return;g.drawImage(face(i,data[i]),x,y,w,bh);g.fillStyle=`rgba(30,14,8,${.25+.3*Math.abs(Math.sin(r))})`;g.fillRect(x,y,w,bh);
+  if(i+RING>=data.length){g.fillStyle=COLORS[data[i]]||COLORS[0];g.fillRect(x,y-bh*.18,w,bh*.18);g.fillStyle='#fff5';g.fillRect(x,y-bh*.18,w,bh*.18);g.strokeStyle='#0006';g.lineWidth=1;g.strokeRect(x,y-bh*.18,w,bh*.18)}}
+const DECOR=[['🛋️','🪴','🕯️','🖼️'],['📚','🪑','🌷','🕰️'],['🛏️','🧸','🏮','🪞'],['🍲','🫖','🧺','🔥']];
+function drawCut(n){const rows=Math.ceil(n/RING),vis=y=>{const q=S(0,y).y;return q<H+bh*8*Z&&q>-bh*8*Z};
+  plinth();for(let i=0;i<n;i++)if(!holds()[i])inner(i);
+  for(let f=0;f*7<Math.max(1,rows);f++){const y=ground-BASE-f*7*bh;if(!vis(y))continue;const ry=R*.15;
+    g.fillStyle='#5a351d';g.beginPath();g.ellipse(W/2,y+bh*.25,R*.86,ry,0,0,7);g.fill();
+    g.fillStyle='#b9844f';g.beginPath();g.ellipse(W/2,y,R*.86,ry,0,0,7);g.fill();
+    g.fillStyle='#9e2f2f';g.beginPath();g.ellipse(W/2,y,R*.45,ry*.6,0,0,7);g.fill();g.strokeStyle='#f3d27a';g.lineWidth=2;g.stroke();
+    g.textAlign='center';g.textBaseline='alphabetic';
+    DECOR[f%4].map((e,j)=>({e,a:rot+j*Math.PI/2+f})).sort((a,b)=>Math.cos(a.a)-Math.cos(b.a)).forEach(o=>{g.font=(bh*(1.9+.4*Math.cos(o.a)))+'px sans-serif';g.fillStyle='#000';g.fillText(o.e,W/2+R*.6*Math.sin(o.a),y+ry*.6*Math.cos(o.a))})}
+  for(let row=0;row<rows;row++){const y=ground-BASE-(row+1)*bh+cy;if(!vis(y))continue;const c=data[Math.min(n-1,row*RING)],t=R*.14;
+    for(const x of [W/2-R,W/2+R-t]){g.drawImage(face(row*RING,c),x,y,t,bh);g.strokeStyle='#0009';g.lineWidth=1;g.strokeRect(x,y,t,bh)}}}
+
 const TC=document.createElement('canvas');let TK='',CACHING=false;
 function tower(n){const top=ground-BASE-Math.ceil(n/RING)*bh;
   g.fillStyle='#0004';g.beginPath();g.ellipse(W/2+R*.4,ground,R*1.5,R*.2,0,0,7);g.fill();
   if(Math.abs(trot-rot)<.002)rot=trot;
-  if(rot!==trot||(pan&&pan.moved))drawTower(n); // هنگام چرخاندن مستقیم
+  if(INSIDE)drawCut(n);
+  else if(AUTO||Z>1.02||rot!==trot||(pan&&pan.moved))drawTower(n); // هنگام چرخاندن مستقیم
   else{const x=W/2-R*1.6,y=top-bh*5,w=R*3.2,h=ground+bw-y,k=Math.min(D,Math.sqrt(12e6/(w*h))),key=[W,H,D,rot,anim?anim.i:-1,falling.size,name,craneMarks.size,NET.getItem('brickwall:hold'),NET.getItem('brickwall:owners'),data.join()].join('|');
     if(key!==TK){TK=key;TC.width=w*k;TC.height=h*k;const main=g;g=TC.getContext('2d');g.setTransform(k,0,0,k,-x*k,-y*k);CACHING=true;try{drawTower(n)}finally{g=main;CACHING=false}}
     g.drawImage(TC,x,y,w,h);
     for(const i in {...rocks(),...splats()}){const p=pos(+i);splat(+i,p)}
     for(let i=0;i<n;i++)if(data[i]===GALAXY&&!(anim&&anim.i===i)){const p=pos(i),r=rel(p.a),a0=Math.max(-1.5708,r-STEP/2),a1=Math.min(1.5708,r+STEP/2);if(a1>a0)sparkle(W/2+R*Math.sin(a0),p.y,R*(Math.sin(a1)-Math.sin(a0)),bh,i)}}
-  if(n===TOTAL)capRoof(top)}
+  if(n===TOTAL&&!INSIDE)capRoof(top)}
 
 // رنگ‌کردن آجر با قلمو
 let paint=null;
@@ -694,9 +714,11 @@ function beacon(t){const p=pos(nextI()),r=rel(p.a),c=S(W/2+R*Math.sin(r),p.y+bh/
   if(!back){g.beginPath();g.arc(x,y,rad,0,7);g.stroke()}g.shadowColor='#000';g.shadowBlur=5;g.fillStyle='#ffe34d';g.fillText(back?(r>0?'جای آجر پشت است ▶':'◀ جای آجر پشت است'):'▼ جای آجر',x,back?y:y-rad-7);g.restore()}
 function frame(t){
   requestAnimationFrame(frame);
+  if(paint||!name){$('rotp').hidden=true}else if(pan&&pan.moved>12)$('rotp').hidden=false;
+  if(AUTO&&!pan&&!drag&&!anim&&!paint){rot+=.006;trot=rot}
   if(!pan){rot+=(trot-rot)*.09;0}camera();
   g.setTransform(D,0,0,D,0,0);g.drawImage(bg,0,0,W,H);
-  const off=Y;g.drawImage(land,0,off,W,H);if(off>0&&H+off<H){g.fillStyle='#6e5335';g.fillRect(0,H+off,W,1)}
+  const off=Y;LZ+=(lz-LZ)*.12;g.save();g.translate(W/2,ground+off);g.scale(LZ,LZ);g.translate(-W/2,-ground);g.drawImage(land,0,0,W,H);for(const d of [0,2*W]){g.save();g.translate(d,0);g.scale(-1,1);g.drawImage(land,0,0,W,H);g.restore()}g.fillStyle='#6e5335';g.fillRect(-W,H-1,3*W,H);g.restore();if(off>0&&H+off<H){g.fillStyle='#6e5335';g.fillRect(0,H+off,W,1)}
   const n=data.length;g.save();g.translate(W/2,ground+Y);g.scale(Z,Z);g.translate(-W/2,-ground);if(name&&!paint)craneBack(t);tower(n);
   if(name&&n<TOTAL&&!craneOn()&&!(anim&&anim.crane)){const p=pos(nextI()),k=.5+.5*Math.sin(t/220),x=W/2+R*Math.sin(rel(p.a))-bw/2;
     if(Math.cos(rel(p.a))>.5){g.fillStyle=`rgba(255,240,150,${.25+k*.3})`;g.fillRect(x,p.y+cy,bw,bh);g.setLineDash([6,4]);g.strokeStyle='#fff';g.lineWidth=2.5;g.strokeRect(x,p.y+cy,bw,bh);g.setLineDash([])}}
@@ -1339,6 +1361,9 @@ function tomTick(){if(name){const c=coins();$('purse').textContent=fa(c);$('purs
   else{if(m.kind==='no'){bag.tom=(bag.tom||0)+1;saveBag()}
     ask(m.kind==='no'?'معذرت‌خواهی نکرد! یک گوجه‌ی رایگان گرفتی تا حالش را بگیری. اما نمی‌دانی کدام بازیکن است!':'معذرت‌خواهی کرد و ۱۰ سکه از حسابش کم شد.',reveal(m.who))}}
 setInterval(tomTick,700);
+{const mk=(txt,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=txt;b.style.cssText='width:auto;margin:0;padding:8px 12px;font-size:13px;border-radius:14px;border:2px solid #ffc62e;background:#3a2214;color:#fff3df';b.onclick=()=>fn(b);$('rotp').append(b)};
+  mk('🔄 چرخش ۳۶۰°',b=>{INSIDE=!INSIDE;TK='';b.textContent=INSIDE?'🧱 نمای بیرون':'🔄 چرخش ۳۶۰°'});
+  mk('چرخش صاف: خاموش',b=>{AUTO=!AUTO;b.textContent='چرخش صاف: '+(AUTO?'روشن':'خاموش')});}
 $('shopBtn').onclick=()=>{if(paint)return;drag=pan=null;drawShop();$('shop').hidden=false};
 $('shopClose').onclick=()=>{$('shop').hidden=true;$('err').hidden=true};
 const begin=()=>{name=$('name').value.trim();if(!name)return;
