@@ -1751,7 +1751,7 @@ const begin=()=>{name=$('name').value.trim();if(!name)return;
   if(NET.claimed!==name){const n=name;name='';$('go').disabled=true;$('go').textContent='در حال اتصال…';
     NET.claim(n).then(ok=>{$('go').disabled=false;$('go').textContent='بزن بریم! 🧱';if(ok===true)begin();else say(ok)});return}
   let s='';try{s=NET.getItem('brickwall:tower')??NET.getItem(key())??''}catch(e){}
-  data=[...s].slice(0,TOTAL).map(c=>parseInt(c,36)||0);last=0;try{last=+NET.getItem(key()+':t')||0}catch(e){}$('start').hidden=true;sel=null;$('pal').hidden=true;$('hud').hidden=false;$('shopBtn').hidden=false;loadShop();loadCrane();loadYard();B={m:0,in:1,crack:null,x:-999,y:-999};hud();follow();rot=trot;Z=tz;Y=0;say('سلام '+name+'! '+(boostOn()?'⚡ هر نیم ساعت':'هر ساعت')+' یک آجر می‌توانی بگذاری')};
+  data=[...s].slice(0,TOTAL).map(c=>parseInt(c,36)||0);last=0;try{last=+NET.getItem(key()+':t')||0}catch(e){}try{localStorage.setItem('bw:name',name)}catch(e){}$('start').hidden=true;sel=null;$('pal').hidden=true;$('hud').hidden=false;$('shopBtn').hidden=false;loadShop();loadCrane();loadYard();B={m:0,in:1,crack:null,x:-999,y:-999};hud();follow();rot=trot;Z=tz;Y=0;say('سلام '+name+'! '+(boostOn()?'⚡ هر نیم ساعت':'هر ساعت')+' یک آجر می‌توانی بگذاری')};
 // وقتی بازیکن دیگری چیزی را عوض کند
 NET.onChange=()=>{if(!name)return;
   data=[...(NET.getItem('brickwall:tower')||'')].slice(0,TOTAL).map(c=>parseInt(c,36)||0);
@@ -2364,6 +2364,10 @@ button:not(#pal button,#yard button,#rotp button,.mini,#shopBtn,#chBtn,#whBtn,#h
 [tomBtn,askBtn,stoneBtn].forEach(b=>b.classList.add('mini'));
 // وقتی کادر رنگ باز است، دکمه‌های کناری اضافه پنهان می‌شوند تا روی هم نیفتند
 setInterval(()=>{const open=!$('pal').hidden;document.querySelectorAll('.mini,#rotp').forEach(e=>e.style.visibility=open?'hidden':'')},200);
+</script>
+<script>
+// اگر قبلاً روی این گوشی وارد شده، دوباره اسم نمی‌پرسد
+(()=>{let n='';try{n=localStorage.getItem('bw:name')||''}catch(e){}if(n){$('name').value=n;begin()}})();
 </script>
 </body>
 </html>
