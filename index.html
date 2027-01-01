@@ -222,15 +222,24 @@ const NET=window.NET;
   const[{initializeApp},A,F]=await Promise.all(['app','auth','firestore'].map(n=>import(CDN+'firebase-'+n+'.js')));
   const app=initializeApp(firebaseConfig),auth=A.getAuth(app),fs=F.getFirestore(app);
   const{user}=await A.signInAnonymously(auth),uid=user.uid;
-  const tg=window.Telegram?.WebApp,telegramId=tg?.initDataUnsafe?.user?.id??null;
+  const tg=window.Telegram?.WebApp,telegramId=tg?.initDataUnsafe?.user?.id??(()=>{try{ // اگر کتابخانه‌ی تلگرام بار نشد، از نشانی صفحه خوانده می‌شود
+    const d=new URLSearchParams(location.hash.slice(1)).get('tgWebAppData');return JSON.parse(new URLSearchParams(d).get('user')).id??null}catch(e){return null}})();
   const asked=tg?.initDataUnsafe?.start_param||new URLSearchParams(location.search).get('room')||'';
   const room=/^[\w-]{1,40}$/.test(asked)?asked:'main';
   const stateRef=F.doc(fs,'rooms',room,'state','main'),meRef=F.doc(fs,'rooms',room,'members',uid);
   await F.setDoc(F.doc(fs,'users',uid),{telegramId,updatedAt:F.serverTimestamp()},{merge:true});
+  // اسمی که این حساب تلگرام قبلاً ثبت کرده
+  let known='';
+  if(telegramId)try{
+    const q=await F.getDocs(F.query(F.collection(fs,'rooms',room,'members'),F.where('telegramId','==',telegramId)));
+    const at=d=>d.seenAt?.toMillis?.()??0;
+    known=q.docs.map(d=>d.data()).filter(d=>d.name).sort((a,b)=>at(b)-at(a))[0]?.name||'';
+  }catch(e){console.warn(e)}
+  NET.saved=known;
   NET.attach({
     async claim(name){
       const nameRef=F.doc(fs,'rooms',room,'names','n_'+encodeURIComponent(name));
-      const ok=await F.runTransaction(fs,async t=>{const s=await t.get(nameRef);
+      const ok=name===known||await F.runTransaction(fs,async t=>{const s=await t.get(nameRef);
         if(s.exists())return s.data().uid===uid;t.set(nameRef,{uid});return true});
       if(!ok)return false;
       await F.setDoc(meRef,{name,telegramId,view:null,seenAt:F.serverTimestamp()});
@@ -2366,8 +2375,12 @@ button:not(#pal button,#yard button,#rotp button,.mini,#shopBtn,#chBtn,#whBtn,#h
 setInterval(()=>{const open=!$('pal').hidden;document.querySelectorAll('.mini,#rotp').forEach(e=>e.style.visibility=open?'hidden':'')},200);
 </script>
 <script>
-// اگر قبلاً روی این گوشی وارد شده، دوباره اسم نمی‌پرسد
-(()=>{let n='';try{n=localStorage.getItem('bw:name')||''}catch(e){}if(n){$('name').value=n;begin()}})();
+// هر نفر فقط یک بار اسم می‌دهد: اول از سرور (حساب تلگرام)، بعد از حافظه‌ی گوشی
+(async()=>{
+  for(let i=0;i<60&&NET.saved===undefined;i++)await new Promise(r=>setTimeout(r,500));
+  let n=NET.saved||'';if(!n)try{n=localStorage.getItem('bw:name')||''}catch(e){}
+  if(n&&!$('start').hidden&&!$('go').disabled){$('name').value=n;begin()}
+})();
 </script>
 </body>
 </html>
