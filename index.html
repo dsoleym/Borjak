@@ -153,7 +153,7 @@ button{background:var(--accent);border-color:var(--accent);color:#fff;font-weigh
   if(!ready||Date.now()-t0<1500)return;clearInterval(t);const l=document.getElementById('loader');l.style.opacity=0;setTimeout(()=>l.remove(),400)},150)})();
 </script>
 
-<style>img.coin{width:1.4em;height:1.4em;vertical-align:-.35em;display:inline-block;margin:0 1px}x-c{display:inline}
+<style>img.coin{width:1.4em;height:1.4em;vertical-align:-.35em;display:inline-block;margin:0 1px}x-c{display:inline}#items i x-c img.coin{width:36px;height:36px}#items strong x-c img.coin{width:28px;height:28px}
 .fxc{position:fixed;left:0;top:0;z-index:101;pointer-events:none}
 #fxWallet{position:fixed;z-index:100;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);transform:translateX(-50%);display:flex;direction:rtl;align-items:center;gap:8px;padding:6px 18px;border-radius:30px;background:#3a2414;border:3px solid #ffc62e;color:#fff;font:26px/1.4 Lalezar,Vazirmatn,Tahoma;box-shadow:0 6px 18px #0008;pointer-events:none}
 #fxWallet img{width:38px;height:38px}#items button.bosscard{display:flex;flex-direction:column;align-items:stretch;height:auto;text-align:right;direction:rtl;padding:12px;background:linear-gradient(135deg,#6b3a1c,#3a2214);border:3px solid #ffc62e;color:#fff;white-space:normal}
@@ -721,7 +721,7 @@ function covered(i){const p=pos(i);for(let j=i+1;j<data.length&&j<=i+RING*2;j++)
 function vipTags(n){
   const now=data.slice(0,n);if(anim)now[anim.i]=undefined;
   if(vipPrev){const ch=[];now.forEach((c,i)=>{if(c>=GALAXY&&c<36&&vipPrev[i]!==c)ch.push(i)});if(ch.length<3)ch.forEach(i=>vipBorn[i]=performance.now())}
-  vipPrev=now;for(const i in vipBorn)if(+i<n)placeFx(+i);for(let i=0;i<n;i++){if(!(data[i]>=GALAXY)||data[i]>35||(anim&&anim.i===i)||falling.has(i))continue;const p=pos(i),k=Math.cos(rel(p.a));if(k<.35)continue;
+  vipPrev=now;for(const i in vipBorn)if(+i<n)placeFx(+i);for(let i=0;i<n;i++){if(!(data[i]>=GALAXY)||data[i]>35||isGold(i)||(anim&&anim.i===i)||falling.has(i))continue;const p=pos(i),k=Math.cos(rel(p.a));if(k<.35)continue;
   // محو شدن آرام: هر چه دید بالاتر برود، اسم‌های پایین‌تر محو می‌شوند
   const eye=(cy-BASE+ground-H*.45)/bh-1,al=Math.max(0,Math.min(1,(p.row-eye+3)/2));if(!al)continue;
   const[x,y]=Q(p.a,R,p.y),w=R*STEP*k*.92,h=bh*.55,bob=Math.sin(performance.now()/520+i*1.7)*h*.14;
@@ -893,11 +893,11 @@ function face0(i,c){const src=sprites[c][(i*7)%4];if(i>=data.length||!name)retur
   const d=Math.max(1,h*.035),put=(col,dy)=>{x.fillStyle=col;x.fillText(who,w/2,h*.5+dy,w*.82)};
   put('#ffffff80',d);put('#000000a0',-d);put(c===GALAXY?'#ffe9a8':FANCY[c]?FANCY[c].ink:COLORS[c],0);put('#00000055',0);
   m.set(who,img);return img}
-function brick(i,c,x,y,sx=1,sy=1){solid(x+bw*(1-sx)/2,y+bh*(1-sy),bw*sx,bh*sy,c);g.drawImage(face(i,c),x+bw*(1-sx)/2,y+bh*(1-sy),bw*sx,bh*sy)}
+function brick(i,c,x,y,sx=1,sy=1){solid(x+bw*(1-sx)/2,y+bh*(1-sy),bw*sx,bh*sy,goldSolid(i)?'G':c);g.drawImage(face(i,c),x+bw*(1-sx)/2,y+bh*(1-sy),bw*sx,bh*sy);if(isGold(i)&&(HELD||anim&&(anim.i===i||anim.i2===i)))heldTop(x+bw*(1-sx)/2,y+bh*(1-sy),bw*sx,bh*sy);if(!CACHING)goldFx(x+bw*(1-sx)/2,y+bh*(1-sy),bw*sx,bh*sy,i)}
 const rel=a=>Math.atan2(Math.sin(a-rot),Math.cos(a-rot));
 function wallBrick(i,c,a,y,sy=1){const r=rel(a),a0=Math.max(-1.5708,r-STEP/2),a1=Math.min(1.5708,r+STEP/2);if(a1<=a0)return;
-  const x=W/2+R*Math.sin(a0),w=R*(Math.sin(a1)-Math.sin(a0))+.6;g.drawImage(face(i,c),x,y+cy+bh*(1-sy),w,bh*sy);if(c>=GALAXY&&!CACHING)sparkle(x,y+cy+bh*(1-sy),w,bh*sy,i);
-  g.fillStyle=`rgba(25,10,35,${Math.min(.4,(1-Math.cos(r+.45))*.3)})`;g.fillRect(x,y+cy+bh*(1-sy),w,bh*sy);const e=Math.min(w*.3,bh*.16*Math.abs(Math.sin(r)));g.fillStyle=r>0?'#2a0d0590':'#ffe9c870';g.fillRect(r>0?x:x+w-e,y+cy+bh*(1-sy)+1,e,bh*sy-2)}
+  const x=W/2+R*Math.sin(a0),w=R*(Math.sin(a1)-Math.sin(a0))+.6;g.drawImage(face(i,c),x,y+cy+bh*(1-sy),w,bh*sy);if(c>=GALAXY&&!CACHING&&!isGold(i))sparkle(x,y+cy+bh*(1-sy),w,bh*sy,i);
+  g.fillStyle=`rgba(25,10,35,${Math.min(.4,(1-Math.cos(r+.45))*.3)})`;g.fillRect(x,y+cy+bh*(1-sy),w,bh*sy);const e=Math.min(w*.3,bh*.16*Math.abs(Math.sin(r)));g.fillStyle=r>0?'#2a0d0590':'#ffe9c870';g.fillRect(r>0?x:x+w-e,y+cy+bh*(1-sy)+1,e,bh*sy-2);if(!CACHING)goldFx(x,y+cy+bh*(1-sy),w,bh*sy,i)}
 function arch(a,y,w,h){const r=rel(a),k=Math.cos(r);if(k<.15)return;
   w*=1.35;h*=1.12;const q=w/2,sp=-(h-q),b=w*.24,st=['#e9dcc0','#cfbf9f','#bdac8c'];
   g.save();g.translate(W/2+R*Math.sin(r),y+cy);g.scale(k,1);
@@ -1091,7 +1091,7 @@ function cub(i,front){const n=data.length,p=pos(i),r=rel(p.a),c=Math.cos(r),K=R-
   const end=a=>quad([Q(a,K,h1),Q(a,R,h1),Q(a,R,h0),Q(a,K,h0)],img,'rgba(30,10,4,.38)');
   if(last&&i%RING===0&&Math.sin(a0)>0)end(a0);if(last&&i===n-1&&Math.sin(a1)<0)end(a1);
   if(c<0)side(a1,a0,K,`rgba(30,14,8,${.3+.2*Math.abs(Math.sin(r))})`);
-  if(top)quad([Q(a0,K,h1),Q(a1,K,h1),Q(a1,R,h1),Q(a0,R,h1)],tops[data[i]]?.[(i*7)%4]||img,'rgba(255,236,200,.14)');
+  if(top)quad([Q(a0,K,h1),Q(a1,K,h1),Q(a1,R,h1),Q(a0,R,h1)],(goldSolid(i)?goldTop():tops[data[i]]?.[(i*7)%4])||img,'rgba(255,236,200,.14)');
   if(front&&c>=0){side(a0,a1,R,`rgba(25,10,35,${Math.min(.46,(1-Math.cos(r+.5))*.34)})`);
     if(PIT>.002){const edge=(h,col,lw)=>{const p=Q(a0,R,h),q=Q(a1,R,h);g.strokeStyle=col;g.lineWidth=lw;g.beginPath();g.moveTo(p[0],p[1]);g.lineTo(q[0],q[1]);g.stroke()};edge(h1+1,'#ffe7c470',1.2);edge(h0-1.4,'#1a050066',1.8)}}}
 // تالارهای داخلی: هر ۵۰۰ آجر یک طراحی
@@ -1181,11 +1181,12 @@ function tower(n){const top=ground-BASE-Math.ceil(n/RING)*bh;
   if(PIT>.002)draw3d(n);
   else if(INSIDE)drawCut(n);
   else if(AUTO||Z>1.02||rot!==trot||(pan&&pan.moved))drawTower(n); // هنگام چرخاندن مستقیم
-  else{const x=W/2-R*1.6,y=top-bh*5,w=R*3.2,h=ground+bw-y,k=Math.min(D,Math.sqrt(5e6/(w*h))),key=[W,H,D,rot,anim?anim.i:-1,falling.size,name,craneMarks.size,NET.getItem('brickwall:hold'),NET.getItem('brickwall:owners'),NET.getItem('brickwall:fx'),Math.floor(Date.now()/30000),data.join()].join('|');
+  else{const x=W/2-R*1.6,y=top-bh*5,w=R*3.2,h=ground+bw-y,k=Math.min(D,Math.sqrt(5e6/(w*h))),key=[W,H,D,rot,anim?anim.i:-1,falling.size,name,craneMarks.size,NET.getItem('brickwall:hold'),NET.getItem('brickwall:owners'),NET.getItem('brickwall:fx'),END?END.n+ENDLV:'',GDDONE.size,Math.floor(Date.now()/30000),data.join()].join('|');
     if(key!==TK){TK=key;TC.width=w*k;TC.height=h*k;const main=g;g=TC.getContext('2d');g.setTransform(k,0,0,k,-x*k,-y*k);CACHING=true;try{drawTower(n)}finally{g=main;CACHING=false}}
     g.drawImage(TC,x,y,w,h);
     for(const i in {...rocks(),...splats()}){const p=pos(+i);splat(+i,p)}
-    for(let i=0;i<n;i++)if(data[i]>=GALAXY&&!(anim&&anim.i===i)){const p=pos(i),r=rel(p.a),a0=Math.max(-1.5708,r-STEP/2),a1=Math.min(1.5708,r+STEP/2);if(a1>a0)sparkle(W/2+R*Math.sin(a0),p.y,R*(Math.sin(a1)-Math.sin(a0)),bh,i)}}
+    for(let i=0;i<n;i++){if((anim&&anim.i===i)||falling.has(i)||holds()[i]||!isGold(i))continue;const p=pos(i),r=rel(p.a),a0=Math.max(-1.5708,r-STEP/2),a1=Math.min(1.5708,r+STEP/2);if(a1>a0)goldFx(W/2+R*Math.sin(a0),p.y+cy,R*(Math.sin(a1)-Math.sin(a0)),bh,i)}
+    for(let i=0;i<n;i++)if(data[i]>=GALAXY&&!isGold(i)&&!(anim&&anim.i===i)){const p=pos(i),r=rel(p.a),a0=Math.max(-1.5708,r-STEP/2),a1=Math.min(1.5708,r+STEP/2);if(a1>a0)sparkle(W/2+R*Math.sin(a0),p.y,R*(Math.sin(a1)-Math.sin(a0)),bh,i)}}
   laughFlush();
   if(n===TOTAL&&!INSIDE&&PIT<.3)capRoof(top);
   if(!INSIDE&&!CACHING)vipTags(n)}
@@ -1361,7 +1362,7 @@ function carry(i,x,y,o=0,a=0,alpha=1,brickToo=true,dx=0,dy=0){const k=bw/100,h=b
   const two=anim&&anim.i===i?anim.i2!=null:canTwo(),up=two?bh:0;
   const layer=fn=>{g.save();g.imageSmoothingQuality='high';g.globalAlpha=alpha;g.translate(x+dx,y+dy);g.rotate(a);g.translate(0,-bh/2-up);g.scale(k,k);fn(two?h*2:h,o);g.restore()};
   layer(backFingers);
-  if(brickToo){g.save();g.translate(x,y);g.rotate(a);brick(i,0,-bw/2,-bh/2);if(two)brick(anim&&anim.i===i?anim.i2:i+1,0,-bw/2,-bh*1.5);g.restore()}
+  if(brickToo){HELD=!!(drag||anim);g.save();g.translate(x,y);g.rotate(a);brick(i,0,-bw/2,-bh/2);if(two)brick(anim&&anim.i===i?anim.i2:i+1,0,-bw/2,-bh*1.5);g.restore();HELD=false}
   layer(frontHand)}
 // تاب طبیعی آجر مثل آونگ، بر اساس سرعت دست
 const SW={x:0,a:0,v:0,t:0};
@@ -1456,7 +1457,7 @@ function drawYard(){const full=yard.fund>=NEED;$('yard').hidden=false;
   $('give').textContent=done?'اهدا شد ✓':'اهدا '+fa(MAX)+' 🟡'}
 function refill(){if(truck||yard.stock>0||yard.fund<NEED)return;yard={stock:PACK,fund:0};saveYard();drawYard();truck={t:performance.now(),n:0};say('وانت آبی دارد آجر می‌آورد! 🚚');toon(180,320,.6,20)}
 $('yard').addEventListener('pointerdown',()=>showCount());
-$('give').onclick=()=>{if(gave()){drawYard();return}const want=Math.min(MAX,NEED-yard.fund),c=coins(),n=Math.min(want,c);if(want<=0)return;if(n<=0){noCoins(want);return}
+$('give').onclick=()=>{if(gave()){drawYard();return}const want=Math.min(MAX,NEED-yard.fund),c=Math.floor(coins()),n=Math.min(want,c);if(want<=0)return;if(n<=0){noCoins(want);return}
   bag.spent+=n;saveBag();yard.fund+=n;try{NET.setItem(key()+':give',JSON.stringify({day:today(),n}))}catch(e){}saveYard();sound(880,.2);drawYard();refill()};
 const hash2=(i,n)=>{const v=Math.sin(i*127.1+n*311.7)*43758.5453;return v-Math.floor(v)};
 const LAYERS=[16,13,10,7,4],PK=.82;
@@ -1704,7 +1705,7 @@ let bag={spent:0,own:[]};
 const coins=()=>{const b=(bag.mine||0)*5+(bag.bonus||0)+cupPrize()+leaguePrize()-bag.spent;return b-dirtyMine()*5}; // موجودی می‌تواند منفی شود
 // تا آجر گوجه‌خورده پاک نشود، هیچ خریدی ممکن نیست
 const buyCoins=()=>dirtyMine()?-Infinity:coins();
-const GOODS=[{id:9,t:'صورتی',p:20},{id:17,t:'مرجانی',p:25},{id:10,t:'قرمز آتشین',p:30},{id:11,t:'فیروزه‌ای',p:40},{id:18,t:'آبی آسمانی',p:45},{id:12,t:'سبز زمردی',p:60},{id:19,t:'سبز لیمویی',p:70},{id:13,t:'آبی یاقوتی',p:80},{id:20,t:'یاسی',p:90},{id:14,t:'بنفش سلطنتی',p:100},{id:21,t:'سرخابی',p:120},{id:15,t:'مشکی شیک',p:130},{id:22,t:'شرابی',p:160},{id:16,t:'رزگلد (کمیاب)',p:180},{id:23,t:'آبی کارائیب',p:220},{id:8,t:'طلایی (افسانه‌ای)',p:250},{id:25,t:'🌋 آتشفشانی (اسطوره‌ای)',p:320},{id:26,t:'❄️ یخ کریستالی (اسطوره‌ای)',p:350},{id:27,t:'🌌 شفق قطبی (اسطوره‌ای)',p:400},{id:28,t:'💎 الماس (اسطوره‌ای)',p:430},{id:29,t:'👑 طلای سلطنتی نگین‌دار (اسطوره‌ای)',p:470},{id:24,t:'✨ کهکشانی (اسطوره‌ای)',p:500},{id:30,t:'🕳️ سیاه‌چاله (افسانه‌ی برتر)',p:600},{id:31,t:'⚡ صاعقه (افسانه‌ی برتر)',p:700},{id:34,t:'🌌 دروازه‌ی کیهان (افسانه‌ی برتر)',p:800},{id:33,t:'🔥 ققنوس (افسانه‌ی برتر)',p:900},{id:32,t:'🐉 چشم اژدها (افسانه‌ی برتر)',p:1000},{id:35,t:'😂 آجر خندان (بی‌همتا)',p:1200},{id:37,t:'خاکستری',p:35},{id:38,t:'زیتونی',p:50},{id:39,t:'نعنایی (خاص)',p:140},{id:40,t:'بادمجانی (خاص)',p:200},{id:'now',t:'آجر بعدی، همین حالا',p:50}];
+const GOODS=[{id:9,t:'صورتی',p:20},{id:17,t:'مرجانی',p:25},{id:10,t:'قرمز آتشین',p:30},{id:11,t:'فیروزه‌ای',p:40},{id:18,t:'آبی آسمانی',p:45},{id:12,t:'سبز زمردی',p:60},{id:19,t:'سبز لیمویی',p:70},{id:13,t:'آبی یاقوتی',p:80},{id:20,t:'یاسی',p:90},{id:14,t:'بنفش سلطنتی',p:100},{id:21,t:'سرخابی',p:120},{id:15,t:'مشکی شیک',p:130},{id:22,t:'شرابی',p:160},{id:16,t:'رزگلد (کمیاب)',p:180},{id:23,t:'آبی کارائیب',p:220},{id:8,t:'طلایی (افسانه‌ای)',p:250},{id:25,t:'آتشفشانی (اسطوره‌ای)',p:320},{id:26,t:'یخ کریستالی (اسطوره‌ای)',p:350},{id:27,t:'شفق قطبی (اسطوره‌ای)',p:400},{id:28,t:'الماس (اسطوره‌ای)',p:430},{id:29,t:'طلای سلطنتی نگین‌دار (اسطوره‌ای)',p:470},{id:24,t:'کهکشانی (اسطوره‌ای)',p:500},{id:30,t:'سیاه‌چاله (افسانه‌ی برتر)',p:600},{id:31,t:'صاعقه (افسانه‌ی برتر)',p:700},{id:34,t:'دروازه‌ی کیهان (افسانه‌ی برتر)',p:800},{id:33,t:'ققنوس (افسانه‌ی برتر)',p:900},{id:32,t:'چشم اژدها (افسانه‌ی برتر)',p:1000},{id:35,t:'آجر خندان (بی‌همتا)',p:1200},{id:37,t:'خاکستری',p:35},{id:38,t:'زیتونی',p:50},{id:39,t:'نعنایی (خاص)',p:140},{id:40,t:'بادمجانی (خاص)',p:200},{id:'now',t:'آجر بعدی، همین حالا',p:50}];
 const nowPrice=()=>50+25*(bag.nows||0);
 function nowCard(){const i=$('items').querySelector('i.nowIcon');if(!i)return;const b=i.closest('button'),p=nowPrice();
   i.style.cssText='flex:none;width:58px;height:40px;border:0;border-radius:10px;box-shadow:none;background:#fff3df url('+sprites[0][0].toDataURL()+') center/50px no-repeat';
@@ -1897,7 +1898,7 @@ function birdTap(x,y){
   const v=eggPrize(),o=bag.bird,done=Math.floor((Date.now()-o.buy)/SIX);
   B.crack={t:performance.now(),v,x:B.x,y:B.y};B.m=.99;
   o.k=Math.max(o.k,done)+1;const over=o.k>4;if(over)bag.bird=null;
-  bag.bonus=(bag.bonus||0)+v;saveBag();sfx('put');sound(880,.4);
+  bag.bonus=(bag.bonus||0)+v;saveBag();magIncome(v);sfx('put');sound(880,.4);
   say('تخم شکست! '+fa(v)+' سکه گرفتی 🟡'+(over?' — کبوتر رفت؛ دوباره می‌توانی بخری':''));
   if(over)B.leave={t:performance.now(),x:B.x,y:B.y};
   return true}
@@ -2045,7 +2046,7 @@ function pay(n){if(buyCoins()<n){noCoins(n-coins());return false}bag.spent+=n;sa
 const reveal=who=>[['بگو کی بود ('+fa(REVEAL)+' 🟡)',()=>{if(pay(REVEAL))ask('گوجه را «'+who+'» پرت کرده بود.',[['باشه']])}],['لازم نیست']];
 function tomDown(e){const i=pick(e.clientX,e.clientY);if(i===null)return false;if(stoneDown(i,e))return true;const s=splats();
   if(aim){if(tomShut()){aim=false;tomShutSay();return true}const to=owners()[i];
-    if(to&&to!==name&&fxOn(to,'sh')){say('🛡️ این آجر سپر دارد');return true}
+    if(to&&to!==name&&fxOn(to,'sh')){shieldBlock();return true}
     if(!to||to===name){say('فقط آجر بازیکن دیگر');return true}
     if(s[i]){say('این آجر قبلاً گوجه خورده');return true}
     if(rocks()[i]){say('این آجر شکسته است');return true}
@@ -2206,7 +2207,7 @@ function open3d(){
     for(let i=0;i<16;i++){const t=i*Math.PI/8;paint([P(t,2.35,0),P(t+.1,2.6,0),P(t,2.9,0),P(t-.1,2.6,0)],'#f0dfb4')}
     // wall
     for(let i=0;i<n;i++){const row=Math.floor(i/RING),a=i*STEP+(row%2)*STEP/2;if(up&&(row<off||row>off+2))continue;if(cut&&Math.cos(a+yaw)>.35)continue;
-      prism(a-STEP/2,a+STEP/2,RI,RO,(row-off)*H3,(row-off+1)*H3,COLORS[data[i]]||COLORS[0],{img:face(i,data[i]),noTop:i+RING<n&&!(up&&row===off+2),noEnds:!(i+RING>=n||cut)})}
+      prism(a-STEP/2,a+STEP/2,RI,RO,(row-off)*H3,(row-off+1)*H3,COLORS[goldSolid(i)?'G':data[i]]||COLORS[0],{img:face(i,data[i]),noTop:i+RING<n&&!(up&&row===off+2),noEnds:!(i+RING>=n||cut)})}
     // spiral stairs
     const steps=Math.floor((up?3*H3:top)/.55);for(let k=0;k<steps;k++){const a=k*.22,y=(k+1)*.55;if(cut&&Math.cos(a+yaw)>.35)continue;
       prism(a,a+.22,6.2,RI-.05,y-.3,y,'#8a5a33');
@@ -2390,7 +2391,7 @@ function fly(e){const el=document.createElement('div');el.textContent='🪨';el.
 function stoneDown(i,e){const all=rocks(),x=all[i];
   if(stoneAim){if(quiet()){stoneAim=false;quietSay();return true}const to=ownerOf(i);
     if(!to||to===name||holds()[i]){say('فقط آجر بازیکن دیگر');return true}
-    if(fxOn(to,'sh')){say('🛡️ این آجر سپر دارد');return true}
+    if(fxOn(to,'sh')){shieldBlock();return true}
     if(x){say('این آجر قبلاً شکسته');return true}
     if(splats()[i]){say('این آجر گوجه خورده است');return true}
     if(hitFull('stone',to))return true;
@@ -2413,39 +2414,185 @@ setInterval(()=>{stoneBtn.hidden=!name||!!paint||!stoneAim;if(!name)return;stone
   if(dlg.hidden&&!stoneAim&&!quiet()&&grudges()[sKey(name)]&&!Object.values(rocks()).some(x=>x.to===name&&!gone(x)))stoneRevenge()},700);
 // تقویتی‌های تازه: سپر، آهنربا، آجر طلایی و جعبه‌ی شانسی
 const DAYMS=86400000,fxAll=()=>read('brickwall:fx',{}),fxOn=(n,k)=>((fxAll()[n]||{})[k]||0)>Date.now();
-const goldBrick=i=>{const n=ownerOf(i);return!!n&&fxOn(n,'gd')&&((fxAll()[n].gi)||[]).includes(i)};
-function fxAdd(k){const a=fxAll(),m=a[name]=a[name]||{};if(k==='gd'&&!(m.gd>Date.now()))m.gi=[];m[k]=Math.max(Date.now(),m[k]||0)+DAYMS;write('brickwall:fx',a)}
+const goldBrick=i=>{const n=ownerOf(i);if(!n)return false;const m=fxAll()[n];return!!m&&!!m.gd&&(m.gd>Date.now()||gdPending(n,m.gd))&&(m.gi||[]).includes(i)};
+// ───── پایان آجر طلایی: چشمک با سرعتِ روزافزون، صدا، و برگشت به حالت عادی ─────
+var END=null,ENDLV=1,GDDONE=new Set();
+const END_SEC=7,gdKey=(n,t)=>'gdEnd:'+n+':'+t;
+// تمام شده ولی هنوز انیمیشنش روی این گوشی پخش نشده (تا ۳ روز)
+function gdPending(n,t){const k=gdKey(n,t);if(Date.now()-t>3*DAYMS||GDDONE.has(k))return false;try{if(localStorage.getItem(k)){GDDONE.add(k);return false}}catch(e){}return true}
+function isEnding(i){return!!END&&i<data.length&&ownerOf(i)===END.n}
+function goldSolid(i){return isGold(i)&&!(isEnding(i)&&ENDLV<.5)}
+const tone=(f,dur,vol,delay=0,to=f)=>audio(()=>{const t=ac.currentTime+delay,o=ac.createOscillator(),v=ac.createGain();o.type='triangle';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(to,t+dur);v.gain.setValueAtTime(vol,t);v.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(v).connect(ac.destination);o.start(t);o.stop(t+dur+.02)});
+function endFinish(){const{n,t}=END,k=gdKey(n,t);GDDONE.add(k);try{localStorage.setItem(k,'1')}catch(e){}
+  for(const i of(fxAll()[n]?.gi||[])){if(i>=data.length||ownerOf(i)!==n)continue;const p=pos(i),r=rel(p.a);if(Math.cos(r)<.2)continue;const x=W/2+R*Math.sin(r),y=p.y+cy+bh/2;
+    for(let j=0;j<8;j++)parts.push({x,y,vx:(Math.random()-.5)*4,vy:-Math.random()*2.5,l:1,c:j%2?'#ffd21f':'#fff6bd'})}
+  [1568,1175,880,587].forEach((f,j)=>tone(f,.35,.25,j*.09,f*.7));tone(220,.7,.3,.36,70);END=null;ENDLV=1}
+setInterval(()=>{if(!name||document.hidden)return;
+  if(!END){if(typeof ac==='undefined'||!ac||ac.state!=='running')return; // تا اولین لمس صبر می‌کند که صدا پخش شود
+    const a=fxAll();for(const n in a){const t=a[n].gd;if(t&&t<=Date.now()&&gdPending(n,t)&&(a[n].gi||[]).some(i=>ownerOf(i)===n)){END={n,t,t0:performance.now(),beat:-1};break}}
+    if(!END)return}
+  const e=(performance.now()-END.t0)/1000;if(e>=END_SEC)return endFinish();
+  const ph=e+e*e*e/21,beat=Math.floor(ph);ENDLV=Math.round((.5+.5*Math.cos(ph*2*Math.PI))*8)/8;
+  if(beat!==END.beat){END.beat=beat;tone(660+e*130,Math.max(.06,.22-e*.022),.22);tone((660+e*130)*1.5,.08,.1,.03)}},40);
+function fxAdd(k){const a=fxAll(),m=a[name]=a[name]||{};if(k==='gd'&&!(m.gd>Date.now()))m.gi=[];if(k==='mg')m.mgLeft=(m.mg>Date.now()?m.mgLeft??100:0)+100;m[k]=Math.max(Date.now(),m[k]||0)+DAYMS;write('brickwall:fx',a)}
 const looks=new WeakMap();
-function face(i,c){const src=face0(i,c);if(i>=data.length||!name)return src;const gd=goldBrick(i),n=ownerOf(i),sh=!!n&&i<data.length&&fxOn(n,'sh');if(!gd&&!sh)return src;
-  let m=looks.get(src);if(!m)looks.set(src,m={});const k=(gd?'g':'')+(sh?'s':'');if(m[k])return m[k];
+// HELD: آجری که همین الان در دست است
+var HELD=false;COLORS.G='#d99a0b';
+function isGold(i){return!!name&&(HELD&&i>=data.length?fxOn(name,'gd'):i<data.length&&goldBrick(i))}
+function goldWho(i){return i<data.length?ownerOf(i):name}
+// آجر سپردار: روکش کامل فولاد آبی با قاب، میخ‌پرچ، نشان سپر و اسم
+function shieldFace(x,w,h,n,gd){x.save();x.globalCompositeOperation='source-atop';
+  const G=(st,vert)=>{const q=x.createLinearGradient(0,0,vert?0:w*.4,h);st.forEach((c,i)=>q.addColorStop(i/(st.length-1),c));return q};
+  if(!gd){x.fillStyle=G(['#d9f4ff','#5bb8f5','#2474c4','#5aa9e8','#123f7a']);x.fillRect(0,0,w,h);
+    x.strokeStyle='#ffffff22';x.lineWidth=1;for(let y=h*.2;y<h*.85;y+=h*.07){x.beginPath();x.moveTo(0,y);x.lineTo(w,y);x.stroke()}}
+  x.strokeStyle=G(['#ffffff','#8fa9c4','#e8f3ff','#52708f'],true);x.lineWidth=h*.14;x.strokeRect(h*.07,h*.07,w-h*.14,h-h*.14);
+  x.strokeStyle='#0d2c55';x.lineWidth=h*.025;x.strokeRect(h*.15,h*.15,w-h*.3,h-h*.3);
+  for(const[a,b]of[[.07,.07],[.93,.07],[.07,.93],[.93,.93]]){const px=a<.5?h*.08:w-h*.08,py=b*h;x.fillStyle='#46627f';x.beginPath();x.arc(px,py,h*.055,0,7);x.fill();x.fillStyle='#fff';x.beginPath();x.arc(px-h*.016,py-h*.018,h*.025,0,7);x.fill()}
+  const cx=h*.55,cy=h*.5,r=h*.29,path=new Path2D();path.moveTo(cx,cy-r);path.quadraticCurveTo(cx+r*.5,cy-r*.65,cx+r*.9,cy-r*.65);path.quadraticCurveTo(cx+r*.95,cy+r*.55,cx,cy+r*1.1);path.quadraticCurveTo(cx-r*.95,cy+r*.55,cx-r*.9,cy-r*.65);path.quadraticCurveTo(cx-r*.5,cy-r*.65,cx,cy-r);
+  x.fillStyle=G(['#fff6c0','#ffc21f','#b97400'],true);x.fill(path);x.strokeStyle='#5a3300';x.lineWidth=h*.04;x.stroke(path);
+  x.strokeStyle='#fff';x.lineWidth=h*.07;x.lineCap='round';x.beginPath();x.moveTo(cx-r*.4,cy);x.lineTo(cx-r*.08,cy+r*.35);x.lineTo(cx+r*.45,cy-r*.3);x.stroke();
+  if(!gd){x.direction='rtl';x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';x.font=`${h*.52}px Lalezar,Vazirmatn,Tahoma`;x.lineWidth=h*.1;x.strokeStyle='#0d2c55';x.strokeText(n,w*.57,h*.54,w*.6);x.fillStyle='#fff';x.fillText(n,w*.57,h*.54,w*.6)}
+  x.restore()}
+// برق متحرک روی آجر سپردار
+function shieldFx(x,y,w,h,i){const o=i<data.length&&ownerOf(i);if(!o||w<h*.6||splats()[i]||rocks()[i]||!fxOn(o,'sh'))return;
+  const t=performance.now()/1000+i*.41,u=(t*.45)%2;if(u>1)return;g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.globalCompositeOperation='lighter';
+  const sx=x-w*.4+u*w*1.6,l=g.createLinearGradient(sx,y,sx+w*.3,y+h*.5);l.addColorStop(0,'#fff0');l.addColorStop(.5,'#cfefffb0');l.addColorStop(1,'#fff0');g.fillStyle=l;g.fillRect(x,y,w,h);g.restore()}
+// خطای پرتاب به آجر سپردار
+function shieldBlock(){say('🛡️ این آجر سپر دارد');const e=$('err');e.textContent='🛡️ نمی‌شود! این آجر سپر دارد';clearTimeout(errT);e.hidden=false;errT=setTimeout(()=>e.hidden=true,2000);
+  tone(1400,500,0,.25,.25,'square');tone(220,90,.05,.35,.3);
+  const d=document.createElement('div');d.textContent='🛡️';d.style.cssText='position:fixed;left:50%;top:42%;margin:-60px;width:120px;height:120px;font-size:96px;line-height:120px;text-align:center;z-index:65;pointer-events:none;filter:drop-shadow(0 0 22px #5bd0ff)';document.body.append(d);
+  d.animate([{transform:'scale(.2)',opacity:0},{transform:'scale(1.3)',opacity:1,offset:.25},{transform:'scale(1) rotate(-9deg)',offset:.4},{transform:'rotate(9deg)',offset:.52},{transform:'none',opacity:1,offset:.75},{transform:'scale(1.1)',opacity:0}],{duration:1100,fill:'forwards'}).onfinish=()=>d.remove()}
+function faceG(i,c){const gd=isGold(i),src=gd?sprites[c][(i*7)%4]:face0(i,c);if(!name)return src;const n=gd?goldWho(i):ownerOf(i),sh=!!n&&i<data.length&&fxOn(n,'sh');if(!gd&&!sh)return src;
+  let m=looks.get(src);if(!m)looks.set(src,m={});const k=(gd?'g'+n:'')+(sh?'s'+n:'');if(m[k])return m[k];
   const o=document.createElement('canvas'),x=o.getContext('2d'),w=o.width=src.width,h=o.height=src.height;x.drawImage(src,0,0);
-  if(gd){const q=x.createLinearGradient(0,0,w,h);[[0,'#b8860bcc'],[.35,'#ffd700cc'],[.5,'#fffbe0ee'],[.65,'#ffd700cc'],[1,'#a87400cc']].forEach(v=>q.addColorStop(...v));x.fillStyle=q;x.fillRect(0,0,w,h);
-    x.shadowColor='#fff3a0';x.shadowBlur=h*.25;x.strokeStyle='#ffe55c';x.lineWidth=h*.1;x.strokeRect(0,0,w,h);x.shadowBlur=0}
-  if(sh){x.fillStyle='#4fc3ff55';x.fillRect(0,0,w,h);x.strokeStyle='#bdf0ff';x.lineWidth=h*.09;x.strokeRect(h*.06,h*.06,w-h*.12,h-h*.12);x.font=h*.4+'px sans-serif';x.textBaseline='top';x.fillText('🛡️',h*.1,h*.08)}
+  if(gd){const q=x.createLinearGradient(0,0,w*.35,h);[[0,'#fff3a8'],[.28,'#ffd21f'],[.5,'#fff6bd'],[.68,'#f2b705'],[1,'#a86f00']].forEach(v=>q.addColorStop(...v));x.fillStyle=q;x.fillRect(0,0,w,h);
+    x.strokeStyle='#fff08a';x.lineWidth=h*.1;x.strokeRect(h*.05,h*.05,w-h*.1,h-h*.1);
+    x.direction='rtl';x.textAlign='center';x.textBaseline='middle';x.font=`${h*.62}px Lalezar,Vazirmatn,Tahoma`;x.fillStyle='#5a3300';x.fillText(n,w/2,h*.54,w*.86)}
+  if(sh)shieldFace(x,w,h,n,gd);
   return m[k]=o}
+// سه سوراخِ رویه‌ی آجر طلایی: گودیِ سایه‌دار و لبه‌ی طلاییِ براق
+function goldHoles(x,w,h){for(let i=0;i<3;i++){const a=w*(.22+i*.28),q=new Path2D();q.roundRect(a-w*.085,h*.22,w*.17,h*.56,h*.22);
+  x.fillStyle='#5c3800';x.fill(q);x.save();x.clip(q);x.fillStyle='#1c0e00cc';x.fillRect(a-w*.1,h*.2,w*.2,h*.26);x.fillStyle='#ffcf3a66';x.fillRect(a-w*.1,h*.66,w*.2,h*.14);x.restore();
+  x.strokeStyle='#8a5a00';x.lineWidth=h*.13;x.stroke(q);x.strokeStyle='#fff3a0';x.lineWidth=h*.06;x.stroke(q)}}
+let GTOP=null;
+function goldTop(){if(GTOP)return GTOP;const o=document.createElement('canvas'),x=o.getContext('2d'),w=o.width=400,h=o.height=208,q=x.createLinearGradient(0,0,w*.6,h);
+  [[0,'#fff3a8'],[.3,'#ffd21f'],[.52,'#fffbd8'],[.72,'#f2b705'],[1,'#b87d00']].forEach(v=>q.addColorStop(...v));x.fillStyle=q;x.fillRect(0,0,w,h);
+  x.strokeStyle='#fff08a';x.lineWidth=h*.08;x.strokeRect(h*.04,h*.04,w-h*.08,h-h*.08);goldHoles(x,w,h);return GTOP=o}
+// رویه‌ی آجرِ در دست، تا سوراخ‌ها هنگام گذاشتن دیده شوند
+function heldTop(x,y,w,h){const d=h*.22,th=h*.46,img=goldTop();g.save();g.transform(w/img.width,0,-d/img.height,th/img.height,x+d,y-th);g.drawImage(img,0,0);g.restore()}
+// برقِ لبه‌ی سوراخ‌ها
+function holeGlint(x,y,w,h,t){for(let k=0;k<3;k++){const r=h*.17*Math.max(0,Math.sin(t*5-k*1.4));if(r<=0)continue;const a=x+w*(.24+k*.28),b=y-h*.28;g.fillStyle='#fff';g.beginPath();g.moveTo(a,b-r);for(const[p,q]of[[r,0],[0,r],[-r,0],[0,-r]])g.quadraticCurveTo(a,b,a+p,b+q);g.fill()}}
+const fades=new WeakMap();
+function face(i,c){const f=faceG(i,c);if(!isEnding(i)||!isGold(i)||ENDLV>=1)return f;
+  let m=fades.get(f);if(!m)fades.set(f,m={});if(m[ENDLV])return m[ENDLV];
+  const o=document.createElement('canvas'),x=o.getContext('2d');o.width=f.width;o.height=f.height;x.drawImage(face0(i,c),0,0,o.width,o.height);x.globalAlpha=ENDLV;x.drawImage(f,0,0);return m[ENDLV]=o}
+// برق متحرک، ستاره‌ی چشمک‌زن و اسم برق‌دار روی آجر طلایی
+function goldFx(x,y,w,h,i){if(!isGold(i))return shieldFx(x,y,w,h,i);if(w<h*.6||(i<data.length&&(splats()[i]||rocks()[i]))||!goldSolid(i))return;
+  const t=performance.now()/1000+i*.37,who=goldWho(i),pulse=.5+.5*Math.sin(t*5);
+  holeGlint(x,y,w,h,t);
+  g.save();if(isEnding(i))g.globalAlpha=ENDLV;g.beginPath();g.rect(x,y,w,h);g.clip();g.globalCompositeOperation='lighter';
+  const sx=x-w+((t*.6)%1.4)*w*2,l=g.createLinearGradient(sx,y,sx+w*.4,y+h*.5);l.addColorStop(0,'#fff0');l.addColorStop(.5,'#ffffffd0');l.addColorStop(1,'#fff0');g.fillStyle=l;g.fillRect(x,y,w,h);
+  g.globalCompositeOperation='source-over';g.direction='rtl';g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.font=`${h*.62}px Lalezar,Vazirmatn,Tahoma`;
+  const tx=x+w/2,ty=y+h*.54,mw=w*.86;g.lineWidth=h*.14;g.strokeStyle='#5a3300';g.strokeText(who,tx,ty,mw);
+  g.shadowColor='#fff';g.shadowBlur=4+pulse*12;g.fillStyle=pulse>.8?'#ffffff':'#fff7b0';g.fillText(who,tx,ty,mw);
+  // جرقه‌ی برق دو طرف اسم
+  if((t*3)%1<.45){g.strokeStyle='#fff';g.lineWidth=1.3;for(const u of[.1,.9]){const a=x+w*u;g.beginPath();g.moveTo(a+h*.1,y+h*.12);g.lineTo(a-h*.1,y+h*.46);g.lineTo(a+h*.08,y+h*.48);g.lineTo(a-h*.12,y+h*.9);g.stroke()}}
+  [[.14,.22],[.86,.74],[.68,.16]].forEach(([u,v],k)=>{const r=h*.28*Math.max(0,Math.sin(t*4+k*2.1)),a=x+u*w,b=y+v*h;g.fillStyle='#fff';g.beginPath();g.moveTo(a,b-r);for(const[p,q]of[[r,0],[0,r],[-r,0],[0,-r]])g.quadraticCurveTo(a,b,a+p,b+q);g.fill()});
+  g.restore()}
 function fxPlace(ids,n){const a=fxAll();let ch=false;
-  for(const o in a)if(o!==name&&a[o].mg>Date.now()){a[o].owe=(a[o].owe||0)+n;ch=true}
-  const m=a[name];if(m&&m.gd>Date.now()){m.gi=(m.gi||[]).concat(ids);bag.bonus=(bag.bonus||0)+5*ids.length;ch=true}
+  // آهنربا: ۵۰٪ سکه‌ی آجر (هر آجر ۲٫۵)، صاحبش آنلاین باشد یا آفلاین
+  ch=magShare(a,2.5*ids.length);
+  const m=a[name];if(m&&m.gd>Date.now()){m.gi=(m.gi||[]).concat(ids);bag.bonus=(bag.bonus||0)+5*ids.length;magShare(a,5*ids.length*.5);ch=true}
   if(ch)write('brickwall:fx',a)}
-setInterval(()=>{if(!name)return;const a=fxAll(),m=a[name];if(m&&m.owe){bag.bonus=(bag.bonus||0)+m.owe;delete m.owe;write('brickwall:fx',a);saveBag()}},2000);
+setInterval(()=>{if(!name)return;const a=fxAll(),m=a[name];const k=Math.floor((m&&m.owe||0)*2+1e-6)/2;if(k>0){bag.bonus=(bag.bonus||0)+k;m.owe-=k;write('brickwall:fx',a);saveBag();magnetCatch(k)}},2000);
 function useTemp(c){if(bag.own.includes(c)||!(bag.temp&&bag.temp[c]))return;if(!--bag.temp[c])delete bag.temp[c];saveBag();showColors()}
+// ───── آهنربای سکه ─────
+function isOnline(o){return NET.others.some(p=>p.name===o&&Date.now()-p.at<75000)}
+const MAGNET='<svg viewBox="0 0 48 48" width="100%" height="100%" aria-hidden="true" fill="none"><circle cx="24" cy="5" r="4" stroke="#d7dee8" stroke-width="2.5"/><path d="M11 42V24a13 13 0 0 1 26 0V42" stroke="#4a0710" stroke-width="14"/><path d="M11 42V24a13 13 0 0 1 26 0V42" stroke="#d71f2d" stroke-width="11"/><path d="M8 38V24a16 16 0 0 1 16-16" stroke="#ff7b72" stroke-width="3" stroke-linecap="round"/><path d="M11 33V42M37 33V42" stroke="#c9d2de" stroke-width="11"/><path d="M8 33V42M34 33V42" stroke="#fff" stroke-width="3"/><path d="M5 33H17M31 33H43" stroke="#4a0710" stroke-width="1.5"/></svg>';
+// آهنربای چسبیده به کیف پول؛ فقط خود خریدار می‌بیند
+let magSeen=false,magKick=()=>{};
+function magnetSound(){tone(90,320,0,.45,.16,'sawtooth');tone(2100,1500,.45,.12,.22,'square');tone(140,60,.45,.16,.3)}
+function hangMagnet(w){const m=document.createElement('i');m.id='wMag';w.style.position='relative';
+  m.style.cssText='position:absolute;left:50%;top:100%;margin:-4px 0 0 -23px;width:46px;pointer-events:none;transform-origin:50% 0;z-index:3';
+  m.innerHTML='<i style="display:block;width:3px;height:14px;margin:auto;background:repeating-linear-gradient(#f4f6fa 0 3px,#6d7686 3px 5px)"></i><i style="display:block;width:46px;height:46px;margin-top:-3px;filter:drop-shadow(0 3px 3px #0009)">'+MAGNET+'</i>';w.append(m);
+  // آونگ واقعی: جاذبه، میرایی، نسیم ملایم و ضربه هنگام خوردن سکه
+  let a=0,v=0,last;magKick=k=>{v+=k};
+  if(!magSeen){magSeen=true;a=.9;magnetSound()}
+  requestAnimationFrame(function step(now){if(!m.isConnected)return;const dt=Math.min(.033,(now-(last??now))/1000);last=now;
+    v+=(-38*Math.sin(a)-1.3*v+Math.sin(now/730)*.9+Math.sin(now/1900)*.6)*dt;a+=v*dt;m.style.transform='rotate('+a+'rad)';requestAnimationFrame(step)})}
+// آهنربای آویزان از کیف پول؛ فقط خود خریدار می‌بیند
+setInterval(()=>{const w=$('wallet');if(!w)return;const m=$('wMag');
+  if(!name||!fxOn(name,'mg')){m&&m.remove();magSeen=false;return}if(!m)hangMagnet(w)},700);
+// سکه‌ها از اطراف به آهنربای آویزان می‌چسبند
+function magnetCatch(count){const m=$('wMag')||$('wallet');if(!m)return;const r=m.getBoundingClientRect(),x=r.left+r.width/2,y=r.bottom-8,n=Math.min(count,6);
+  for(let k=0;k<n;k++){const c=new Image(),side=k%2?1:-1,sx=x+side*(80+k*14),sy=y+110+(k%3)*30,at=(a,b,s)=>'translate('+(a-14)+'px,'+(b-14)+'px) scale('+s+')';
+    c.src=COIN_SRC;c.style.cssText='position:fixed;left:0;top:0;width:28px;height:28px;z-index:60;pointer-events:none;filter:drop-shadow(0 0 6px #ffd21f)';document.body.append(c);
+    c.animate([{transform:at(sx,sy,.4),opacity:0},{transform:at(sx-side*8,sy-6,1),opacity:1,offset:.3},{transform:at(x,y,.6),opacity:1}],{duration:800,delay:k*160,easing:'cubic-bezier(.55,0,.9,.5)',fill:'both'}).onfinish=()=>{c.remove();magKick(side*1.6);tone(1500+k*120,2300+k*120,0,.12,.2,'triangle')}}
+  const l=document.createElement('div');l.textContent='+'+fa(count)+' سکه';l.style.cssText='position:fixed;z-index:60;pointer-events:none;left:'+(x-60)+'px;top:'+(y+16)+'px;width:120px;text-align:center;direction:rtl;font:800 18px Vazirmatn,Tahoma;color:#ffe45c;text-shadow:0 0 4px #000,0 0 4px #000';document.body.append(l);
+  l.animate([{opacity:0},{opacity:1,offset:.3},{opacity:1,offset:.75},{opacity:0,transform:'translateY(18px)'}],{duration:2200,delay:500,fill:'both'}).onfinish=()=>l.remove()}
+// سهم آهنربادارهای دیگر؛ از کسی چیزی کم نمی‌شود
+function magShare(a,v){let ch=false;for(const o in a)if(o!==name&&a[o].mg>Date.now()){const m=a[o],left=m.mgLeft??100,add=Math.min(v,left);m.owe=(m.owe||0)+add;m.mgLeft=left-add;if(m.mgLeft<1e-6)m.mg=0;ch=true}return ch}
+function magIncome(v){const a=fxAll();if(magShare(a,v*.5))write('brickwall:fx',a)}
 // [کلید، درصد شانس، توضیح]
-const BOX=[['color',28,'🎨 رنگ معمولی (۵ بار استفاده)'],['sh',20,'🛡️ سپر آجری'],['mg',17,'🧲 آهنربای سکه'],['now',14,'🧱 آجر بعدی، همین حالا'],['gd',10,'✨ آجر طلایی'],['bird',6,'🕊️ کبوتر بی‌باک'],['time',4,'⚡ تسریع زمان'],['rare',1,'💎 رنگ ویژه (۵ بار استفاده)']];
-const BOX_PRICE=100,FXB=[['sh','🛡️','سپر آجری (۱ روز)',30,'سنگ و گوجه به آجرهایت نمی‌خورد.'],['mg','🧲','آهنربای سکه (۱ روز)',40,'هر آجری که بازیکنان دیگر بگذارند، ۱ سکه می‌گیری.'],['gd','✨','آجر طلایی (۱ روز)',60,'آجرهایی که می‌گذاری طلایی می‌شوند و دو برابر سکه می‌دهند.']];
-function openBox(){let r=Math.random()*100,k='color';for(const[key,p]of BOX)if((r-=p)<0){k=key;break}
+const BOX=[['color',28,'🎨 رنگ معمولی (دائمی)'],['sh',20,'🛡️ سپر آجری'],['mg',17,'🧲 آهنربای سکه'],['now',14,'🧱 آجر بعدی، همین حالا'],['gd',10,'✨ آجر طلایی'],['bird',6,'🕊️ کبوتر بی‌باک'],['time',4,'⚡ تسریع زمان'],['rare',1,'💎 رنگ ویژه (دائمی)']];
+const BOX_PRICE=100,FXB=[['sh','🛡️','سپر آجری (۱ روز)',30,'سنگ و گوجه به آجرهایت نمی‌خورد.'],['mg','🧲','آهنربای سکه (۱ روز)',60,'آنلاین یا آفلاین: ۵۰٪ درآمد دیگران، مثلاً از هر آجر ۲٫۵ سکه (جز جایزه‌ی روزانه، قلک و لیگ). تا سقف ۱۰۰ سکه؛ از کسی کم نمی‌شود.'],['gd','✨','آجر طلایی (۱ روز)',60,'آجرهایی که می‌گذاری طلایی می‌شوند و دو برابر سکه می‌دهند.']];
+const boxColors=k=>GOODS.filter(g=>g.id!=='now'&&!bag.own.includes(g.id)&&(k==='rare')===(g.p>=250));
+// رنگ‌هایی که همه‌شان را داری از قرعه بیرون می‌روند و شانسشان بین بقیه تقسیم می‌شود
+function boxOdds(){const l=BOX.filter(v=>(v[0]!=='color'&&v[0]!=='rare')||boxColors(v[0]).length),t=l.reduce((n,v)=>n+v[1],0);return l.map(v=>[v[0],v[1]*100/t,v[2]])}
+let bxN=0;
+const boxSvg=()=>{const n='bx'+(++bxN),G=(i,stops,v)=>'<linearGradient id="'+n+i+'" x1="0" y1="0" x2="'+(v?0:1)+'" y2="'+(v?1:0)+'">'+stops.map((c,k)=>'<stop offset="'+k/(stops.length-1)+'" stop-color="'+c+'"/>').join('')+'</linearGradient>',u=i=>'url(#'+n+i+')';
+  const gems=[[30,72],[36,100],[87,76],[92,98]].map(([x,y])=>'<path d="M'+x+' '+(y-5)+'Q'+x+' '+y+' '+(x+5)+' '+y+'Q'+x+' '+y+' '+x+' '+(y+5)+'Q'+x+' '+y+' '+(x-5)+' '+y+'Q'+x+' '+y+' '+x+' '+(y-5)+'Z" fill="#e9d2ff"/>').join('');
+  return '<svg viewBox="0 0 120 120" width="100%" height="100%" overflow="visible"><defs>'+G('p',['#4a148c','#9b4dea','#7a2fd0','#3d0f75'])+G('l',['#d8a8ff','#8a3fdc','#55199e'],1)+G('g',['#b97400','#ffe680','#ffc21f','#fff6b8','#c98300'])+'</defs>'
+  +'<ellipse cx="60" cy="115" rx="50" ry="6" fill="#0006"/><g class="bxBase"><path d="M17 54H103L99 106Q98 113 90 113H30Q22 113 21 106Z" fill="'+u('p')+'" stroke="#2a0850" stroke-width="2.5"/>'+gems+'<path d="M18 55H102L101 66H19Z" fill="#1c043866"/><rect x="49" y="55" width="22" height="58" fill="'+u('g')+'" stroke="#7a4a00" stroke-width="1.5"/><path d="M22 106Q60 112 98 106" fill="none" stroke="'+u('g')+'" stroke-width="4"/><circle cx="60" cy="84" r="21" fill="'+u('g')+'" stroke="#7a4a00" stroke-width="1.5"/><image href="'+COIN_SRC+'" x="42" y="66" width="36" height="36"/></g>'
+  +'<g class="bxLid"><rect x="11" y="36" width="98" height="21" rx="7" fill="'+u('l')+'" stroke="#2a0850" stroke-width="2.5"/><path d="M16 41H46M74 41H104" stroke="#fff9" stroke-width="2.5" stroke-linecap="round"/><rect x="48" y="36" width="24" height="21" fill="'+u('g')+'" stroke="#7a4a00" stroke-width="1.5"/><rect x="11" y="53" width="98" height="4" rx="2" fill="'+u('g')+'"/>'
+  +'<path d="M56 34L40 52L47 50L49 56L62 37ZM64 34L80 52L73 50L71 56L58 37Z" fill="'+u('g')+'" stroke="#7a4a00" stroke-width="1.5"/><path d="M60 35C50 6 22 10 30 27Q38 40 60 35C70 6 98 10 90 27Q82 40 60 35Z" fill="'+u('g')+'" stroke="#7a4a00" stroke-width="2.5" stroke-linejoin="round"/><path d="M53 31Q40 30 35 22Q45 16 53 31ZM67 31Q80 30 85 22Q75 16 67 31Z" fill="#a86400"/><rect x="52" y="27" width="16" height="15" rx="6" fill="'+u('g')+'" stroke="#7a4a00" stroke-width="2"/></g></svg>'};
+function brickArt(id,gold){let c=sprites[id][0];if(gold){const o=document.createElement('canvas'),x=o.getContext('2d'),w=o.width=c.width,h=o.height=c.height,q=x.createLinearGradient(0,0,w*.5,h);
+    [[0,'#fff3a8'],[.3,'#ffd21f'],[.5,'#fffbd8'],[.72,'#f2b705'],[1,'#a86f00']].forEach(v=>q.addColorStop(...v));x.fillStyle=q;x.fillRect(0,0,w,h);goldHoles(x,w,h);c=o}
+  return '<img alt="" src="'+c.toDataURL()+'" style="width:150px;border-radius:6px;box-shadow:0 8px 0 #0006,0 0 24px '+(gold?'#ffd21f':'#fff8')+'">'}
+function boxShow(art,title,note){
+  const o=document.createElement('div');o.id='bxShow';o.style.cssText='position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;align-items:center;justify-content:center;direction:rtl;background:radial-gradient(circle,#4a1d86f2,#140629f7);overflow:hidden;color:#fff;font-family:Vazirmatn,Tahoma;text-align:center';
+  o.innerHTML='<i class="bxRay" style="position:absolute;width:520px;height:520px;border-radius:50%;background:repeating-conic-gradient(#ffe27a55 0 10deg,#0000 10deg 30deg);-webkit-mask:radial-gradient(#000,#0000 68%);mask:radial-gradient(#000,#0000 68%);opacity:0"></i><div class="bxPrize" style="position:relative;height:150px;display:flex;align-items:center;justify-content:center;opacity:0">'+art+'</div><div class="bxBox" style="position:relative;width:180px;height:180px">'+boxSvg()+'</div><div class="bxName" style="position:relative;opacity:0;min-height:70px"><b style="font:28px Lalezar,Vazirmatn,Tahoma;display:block"></b><span></span></div><button type="button" style="position:relative;visibility:hidden;width:auto;margin-top:14px;padding:10px 44px;border:0;border-radius:14px;background:#ffc62e;color:#3a1d00;font:800 18px Vazirmatn,Tahoma">ایول!</button>';
+  document.body.append(o);const $q=c=>o.querySelector(c),btn=$q('button');$q('b').textContent=title;$q('.bxName span').textContent=note;btn.onclick=()=>o.remove();
+  const go=(e,k,op)=>e.animate(k,{fill:'forwards',...op}),box=$q('.bxBox');
+  box.style.transformOrigin='50% 95%';
+  const T=(y,x,z,r=0)=>'translateY('+y+'px) rotate('+r+'deg) scale('+x+','+z+')';
+  go(box,[{transform:T(-460,.85,1.2),easing:'ease-in'},{transform:T(0,1.28,.72),offset:.5},{transform:T(-46,.9,1.14),offset:.68},{transform:T(0,1.12,.88),offset:.84},{transform:T(0,1,1)}],{duration:750});
+  go(box,[[0,1,1],[-5,1.04,.96],[6,.97,1.03],[-9,1.08,.93],[10,.95,1.06],[-13,1.13,.89],[14,.93,1.1],[0,1.24,.74]].map(([r,x,z])=>({transform:T(0,x,z,r)})),{duration:850,delay:800});
+  const glow=document.createElement('i');glow.style.cssText='position:absolute;left:12px;top:64px;width:156px;height:18px;border-radius:50%;background:#fff6b0;filter:blur(9px);opacity:0;mix-blend-mode:screen';box.append(glow);
+  glow.animate([{opacity:0,transform:'scale(.3)'},{opacity:1,transform:'scale(1.2,1.6)'}],{duration:850,delay:800,fill:'both'});
+  const burst=(css,k,d,delay=0)=>{const e=document.createElement('i');e.style.cssText='position:absolute;left:50%;top:50%;pointer-events:none;'+css;o.append(e);e.animate(k,{duration:d,delay,fill:'both',easing:'cubic-bezier(.15,.7,.4,1)'}).onfinish=()=>e.remove()};
+  setTimeout(()=>{for(let i=0;i<14;i++){const d=(i%2?1:-1)*(50+i*8);burst('width:14px;height:14px;margin:80px 0 0 -7px;border-radius:50%;background:#d9c2ff88',[{transform:'none',opacity:1},{transform:'translate('+d+'px,'+(-i%4*8)+'px) scale(2.2)',opacity:0}],600)}},370);
+  setTimeout(()=>{if(!o.isConnected)return;
+    go($q('.bxLid'),[{transform:'none',opacity:1},{transform:'translate(30px,-110px) rotate(35deg)',opacity:1,offset:.4},{transform:'translate(190px,-170px) rotate(260deg)',opacity:0}],{duration:900,easing:'ease-out'});
+    go(glow,[{opacity:1},{opacity:0}],{duration:500});go(box,[{transform:T(0,1.24,.74)},{transform:T(-24,.88,1.18),offset:.3},{transform:T(0,.82,.82)}],{duration:700});
+    burst('inset:0;left:0;top:0;width:100%;height:100%;background:#fff',[{opacity:.85},{opacity:0}],380);
+    [0,140].forEach(w=>burst('width:120px;height:120px;margin:-60px;border-radius:50%;border:5px solid #ffe88a',[{transform:'scale(.2)',opacity:1},{transform:'scale(4)',opacity:0}],750,w));
+    for(let i=0;i<18;i++){const a=-Math.PI*(.08+.84*i/17),d=120+i%3*45,coin=i%2;
+      burst('width:26px;height:26px;margin:20px -13px;'+(coin?'background:url('+COIN_SRC+') center/contain':'background:#fff7c2;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)'),
+        [{transform:'scale(.2)',opacity:1},{transform:'translate('+Math.cos(a)*d+'px,'+Math.sin(a)*d*1.4+'px) rotateY(540deg) scale(1.1)',opacity:1,offset:.6},{transform:'translate('+Math.cos(a)*d*1.2+'px,'+(Math.sin(a)*d+110)+'px) rotateY(900deg) scale(.5)',opacity:0}],1200,i%5*30)}
+    go($q('.bxRay'),[{opacity:0,transform:'rotate(0) scale(.2)'},{opacity:1,transform:'rotate(60deg) scale(1)'}],{duration:800});
+    $q('.bxRay').animate([{rotate:'0deg'},{rotate:'360deg'}],{duration:9000,iterations:Infinity});
+    go($q('.bxPrize'),[{opacity:0,transform:'translateY(130px) scale(.2)'},{opacity:1,transform:'translateY(-14px) scale(1.2)',offset:.7},{opacity:1,transform:'none'}],{duration:700});$q('.bxPrize').animate([{translate:'0 0'},{translate:'0 -9px'}],{duration:1200,delay:700,direction:'alternate',iterations:Infinity,easing:'ease-in-out'});
+    go($q('.bxName'),[{opacity:0,transform:'scale(.5)'},{opacity:1,transform:'none'}],{duration:400,delay:350});
+    for(let i=0;i<34;i++){const c=document.createElement('i'),a=Math.random()*6.28,d=90+Math.random()*150;c.style.cssText='position:absolute;left:50%;top:50%;width:8px;height:12px;background:'+['#ffd21f','#ff5a8a','#5bd0ff','#8fe06a'][i%4];o.append(c);
+      c.animate([{transform:'none'},{transform:'translate('+Math.cos(a)*d+'px,'+(Math.sin(a)*d-70)+'px) rotate(300deg)',offset:.5},{transform:'translate('+Math.cos(a)*d*1.2+'px,'+(Math.sin(a)*d+190)+'px) rotate(700deg)',opacity:0}],{duration:1500,fill:'forwards'}).onfinish=()=>c.remove()}
+    setTimeout(()=>btn.style.visibility='visible',600)},1650)}
+function openBox(){const odds=boxOdds();let r=Math.random()*100,k=odds[0][0];for(const[key,p]of odds)if((r-=p)<0){k=key;break}
   if(k==='bird'&&bag.bird||k==='now'&&craneOn())k='sh';
-  let text=BOX.find(v=>v[0]===k)[2];
-  if(k==='color'||k==='rare'){const l=GOODS.filter(g=>g.id!=='now'&&!bag.own.includes(g.id)&&(k==='rare')===(g.p>=250));
-    if(l.length){const g=l[Math.floor(Math.random()*l.length)];bag.temp=bag.temp||{};bag.temp[g.id]=(bag.temp[g.id]||0)+5;text+=': '+g.t;showColors()}else{bag.bonus=(bag.bonus||0)+50;text='🟡 ۵۰ سکه (همه‌ی این رنگ‌ها را داری)'}}
-  else if(k==='now'){bag.instant=true;last=0;try{NET.setItem(key()+':t',0)}catch(e){}}
-  else if(k==='time')bag.boost=Math.max(Date.now(),bag.boost||0)+BOOST_TIME;
-  else if(k==='bird')buyBird();else fxAdd(k);
-  saveBag();sound(880,.4);$('shop').hidden=true;ask('🎁 از جعبه درآمد:\n'+text,[['باشه']])}
+  const em=e=>'<i style="display:flex;width:132px;height:132px;border-radius:50%;align-items:center;justify-content:center;font:normal 76px sans-serif;background:radial-gradient(circle at 35% 30%,#fff,#ffd76a 55%,#c77f00);border:5px solid #fff3b0;box-shadow:0 0 30px #ffd21f">'+e+'</i>';
+  const name2={sh:['🛡️','سپر آجری','۱ روز'],mg:['<i style="width:92px;height:92px">'+MAGNET+'</i>','آهنربای سکه','تا سقف ۱۰۰ سکه'],bird:['🕊️','کبوتر بی‌باک',''],time:['⚡','تسریع زمان',''],now:['','آجر بعدی، همین حالا',''],gd:['','آجر طلایی','۱ روز']}[k];
+  let art,title,note;
+  if(k==='color'||k==='rare'){const l=boxColors(k),g=l[Math.floor(Math.random()*l.length)];bag.own.push(g.id);showColors();art=brickArt(g.id);title=(k==='rare'?'💎 آجر ویژه‌ی ':'آجر ')+g.t;note='برای همیشه مال توست'}
+  else{[,title,note]=name2;art=k==='now'?brickArt(0):k==='gd'?brickArt(0,true):em(name2[0]);
+    if(k==='now'){bag.instant=true;last=0;try{NET.setItem(key()+':t',0)}catch(e){}}
+    else if(k==='time')bag.boost=Math.max(Date.now(),bag.boost||0)+BOOST_TIME;
+    else if(k==='bird')buyBird();else fxAdd(k)}
+  saveBag();$('shop').hidden=true;boxShow(art,title,note)}
 function fxShop(){const mk=(id,icon,title,p,desc,off,fn)=>{const b=document.createElement('button');b.type='button';b.dataset.k=id;b.disabled=off;if(!off&&buyCoins()<p)b.className='poor';
     b.innerHTML=`<i style="background:none">${icon}</i><span>${title}<small style="display:block">${desc}</small></span><em>${off?'فعال ✓':fa(p)+' 🟡'}</em>`;
     b.onclick=()=>{if(buyCoins()<p){noCoins(p-coins());return}bag.spent+=p;saveBag();fn()};$('items').append(b);return b};
-  return[...FXB.map(([k,i,t,p,d])=>mk(k,i,t,p,d,fxOn(name,k),()=>{fxAdd(k);window.pigBoost&&pigBoost(DAYMS);sound(880,.3);say(i+' '+t+' فعال شد');drawShop()})),
-    mk('box','🎁','جعبه‌ی شانسی',BOX_PRICE,'داخلش یکی از این‌هاست:<br>'+BOX.map(v=>v[2]+' — '+fa(v[1])+'٪').join('<br>'),false,openBox)]}
+  return[...FXB.map(([k,i,t,p,d])=>mk(k,i,t,p,d,fxOn(name,k),()=>{fxAdd(k);window.pigBoost&&pigBoost(DAYMS);sound(880,.3);say(t+' فعال شد');drawShop()})),
+    mk('box','<span style="display:block;width:46px;height:46px">'+boxSvg()+'</span>','جعبه‌ی شانسی',BOX_PRICE,'داخلش یکی از این‌هاست:<br>'+boxOdds().map(v=>v[2]+' — '+fa(Math.round(v[1]*10)/10)+'٪').join('<br>')+'<br><b>✨ اگر همه‌ی رنگ‌ها را بگیری، شانس آیتم‌های دیگر بیشتر می‌شود!</b>',false,openBox)]}
 // دسته‌بندی فروشگاه
 function bossCard(){const b=document.createElement('button'),have=boss();b.type='button';b.className='bosscard'+(!have&&buyCoins()<BOSS_PRICE?' poor':'');b.disabled=have;
   b.innerHTML=`<span><strong>👷 اوستا بنا</strong><small>اونقدری تجربه کسب کردی که به این مهارت برسی!<br>با پرداخت ۱۰۰۰ سکه میتونی هر یک ساعت بجای یک آجر، دو آجر بگذاری! و بجای ۵ سکه، ۱۰ سکه هر ۱ ساعت بگیری!</small><small class="warn">⚠️ هشدار: اگر اینو بخری ممکنه زیاد جایزه روزانه و لیگ رو بگیری و باعث بشه از شدت برنده شدن از بازی زده بشی!</small></span><em>${have?'خریدی ✓':(buyCoins()<BOSS_PRICE?'🔒 ':'')+fa(BOSS_PRICE)+' 🟡'}</em>`;
@@ -2454,8 +2601,10 @@ function sortShop(){const box=$('items'),q=s=>box.querySelector(s);
   const st=document.createElement('button');st.type='button';st.dataset.k='stone';if(buyCoins()<STONE)st.className='poor';
   st.innerHTML=`<i style="background:none">🪨</i><span>سنگ<small style="display:block">آجر بازیکن دیگر را بشکن؛ سکه وقتی کم می‌شود که سنگ بخورد.</small></span><em>${fa(STONE)} 🟡</em>`;
   st.onclick=()=>{if(quiet()){$('shop').hidden=true;quietSay();return}if(buyCoins()<STONE){noCoins(STONE-coins());return}$('shop').hidden=true;stoneAim=true;stoneRv=false;aim=false;say('روی آجر یک بازیکن دیگر بزن 🪨')};
-  for(const[title,list]of[['ویژه‌ها (اسمت بالای آن است)',[...box.querySelectorAll('button[data-color]')]],['تلنگر زدن',[q('[data-k=tom]'),st]],['کبوتر',[q('.birdcard')]],['تقویتی‌ها',[q('[data-k=boost]'),q('[data-k=rent]'),q('[data-k=now]'),q('.cranecard'),q('.batcard'),...fxShop()]],['دائمی‌ها',[bossCard()]]]){
-    const h=document.createElement('h3');h.className='cat';h.textContent=title;box.append(h,...(title==='تلنگر زدن'?[stoneClock()]:[]),...list.filter(Boolean))}}
+  const fx=fxShop();
+  for(const[title,list]of[['ویژه‌ها (اسمت بالای آن است)',[...box.querySelectorAll('button[data-color]')]],['تلنگر زدن',[q('[data-k=tom]'),st]],['تقویتی‌ها',[q('[data-k=boost]'),q('[data-k=rent]'),q('[data-k=now]'),q('.birdcard'),...fx.filter(b=>b.dataset.k!=='box')]],['دائمی‌ها',[q('.cranecard'),q('.batcard'),bossCard()]]]){
+    const h=document.createElement('h3');h.className='cat';h.textContent=title;box.append(h,...(title==='تلنگر زدن'?[stoneClock()]:[]),...list.filter(Boolean))}
+  const lucky=fx.find(b=>b.dataset.k==='box');lucky.style.cssText+=';grid-column:1/-1;margin-top:18px';box.append(lucky)}
 // ساعت ایران در فروشگاه: باز یا بسته بودن سنگ‌اندازی
 function stoneClock(){const d=document.createElement('div');d.style.cssText='grid-column:1/-1;width:100%;box-sizing:border-box;text-align:center;padding:10px;margin:4px 0;border-radius:14px;color:#fff3df;font:14px Vazirmatn,Tahoma;line-height:1.7';
   const draw=()=>{const t=new Intl.DateTimeFormat('fa-IR',{timeZone:'Asia/Tehran',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(Date.now()),q=quiet();d.style.background=q?'#2b2f5e':'#3f6b35';
@@ -2464,7 +2613,7 @@ function stoneClock(){const d=document.createElement('div');d.style.cssText='gri
 // راهنمای بازی
 function helpText(){const odds=a=>a.map(([v,c])=>'• '+fa(v)+' سکه: '+fa(c)+'٪').join('\n');return[
 ['🧱 ساختن برجک','• هدف: '+fa(TOTAL)+' آجر، با همکاری همه.\n• هر ساعت یک آجر: از توده بکش و روی جای روشن بگذار.\n• هر آجر ۵ سکه دارد.\n• انبار '+fa(PACK)+' آجر دارد. برای آوردن بار تازه '+fa(NEED)+' سکه لازم است؛ هر نفر روزی تا '+fa(MAX)+' سکه اهدا می‌کند.'],
-['🐷 قلک','هر بازیکن قلک خودش را دارد و جمعه‌شب آن را می‌گیرد.\n\n💰 پر شدن\n• فقط از دوشنبه ۰۰:۰۰ تا جمعه ۲۴:۰۰ (پنج روز). بقیه‌ی هفته آیکون قلک کم‌رنگ می‌شود و خوک خواب است.\n• فقط آجری که با دست خودت بگذاری، ۱۰ سکه داخل قلکت می‌ریزد و از سکه‌ات کم نمی‌شود.\n• حداکثر هر یک ساعت یک آجر حساب می‌شود.\n• آجر جرثقیل داخل قلک سکه نمی‌ریزد.\n• از آجر اجاره‌ای و اوستا بنا فقط همان یک آجری که با دست می‌گذاری حساب می‌شود.\n• آجر رایگانِ جای آجر نابودشده هم حساب می‌شود.\n• گوجه و سنگ از موجودی قلک چیزی کم نمی‌کنند.\n\n💥 شکستن\n• هر جمعه ساعت ۲۴:۰۰ می‌شکند.\n• اگر آن لحظه کسی در بازی نباشد، با ورود اولین نفر می‌شکند.\n• سهمت خودکار به سکه‌هایت اضافه می‌شود؛ اگر آن موقع نباشی، دفعه‌ی بعد که وارد شوی.\n\n🎁 جایزه\n• سکه‌ی اضافه فقط بدون تقویتی کامل است. تقویتی‌ها (تسریع زمان، جرثقیل، آجر اجاره‌ای و خرید آجر) در هر هفته‌ی قلک: اولی ۵۰٪، دومی ۳۰٪، سومی ۱۵٪ و چهارمی ۱۰٪ را حذف می‌کند.\n• بعد از اولی بیشترین جایزه ۳۰٪ (در ۷۵٪ نوار) است، بعد از دومی ۱۵٪، بعد از سومی ۱۰٪ و بعد از چهارمی هیچ.\n• ظرفیت هر قلک ۵۰۰ سکه است (۵۰ آجر).\n• وقتی قلک می‌شکند، سکه‌ی قلک به‌اضافه‌ی جایزه را می‌گیری:\n• کمتر از ۱۳۰ سکه: همان مقدار.\n• از ۱۳ آجر: ۱۰٪ اضافه (۱۳۰ ← ۱۴۳).\n• از ۲۵ آجر: ۱۵٪ اضافه (۲۵۰ ← ۲۸۸).\n• از ۳۸ آجر: ۳۰٪ اضافه (۳۸۰ ← ۴۹۴).\n• ۵۰ آجر: ۵۰٪ اضافه (۵۰۰ ← ۷۵۰).\n\n👆 آیکون قلک\n• زیر دکمه‌ی گفتگو است؛ موجودی را نشان می‌دهد و هر سکه‌ی تازه همان لحظه داخلش می‌افتد.\n• با زدن روی آن، موجودی، زمان تا شکستن، آجرهای این هفته و سهمت را می‌بینی.\n• با رسیدن قلکت به هر علامت، سهمت بیشتر می‌شود.\n• اگر روی خوکِ داخل پنجره بزنی، صدا می‌دهد و تکان می‌خورد.\n\n😴 خواب قلک\n• بعد از شکستن، خوک می‌خوابد و خروپف می‌کند؛ با اولین سکه‌ی تازه بیدار می‌شود.'],
+['🐷 قلک','هر بازیکن قلک خودش را دارد و جمعه‌شب آن را می‌گیرد.\n\n🟡 پر شدن\n• فقط از دوشنبه ۰۰:۰۰ تا جمعه ۲۴:۰۰ (پنج روز). بقیه‌ی هفته آیکون قلک کم‌رنگ می‌شود و خوک خواب است.\n• فقط آجری که با دست خودت بگذاری، ۱۰ سکه داخل قلکت می‌ریزد و از سکه‌ات کم نمی‌شود.\n• حداکثر هر یک ساعت یک آجر حساب می‌شود.\n• آجر جرثقیل داخل قلک سکه نمی‌ریزد.\n• از آجر اجاره‌ای و اوستا بنا فقط همان یک آجری که با دست می‌گذاری حساب می‌شود.\n• آجر رایگانِ جای آجر نابودشده هم حساب می‌شود.\n• گوجه و سنگ از موجودی قلک چیزی کم نمی‌کنند.\n\n💥 شکستن\n• هر جمعه ساعت ۲۴:۰۰ می‌شکند.\n• اگر آن لحظه کسی در بازی نباشد، با ورود اولین نفر می‌شکند.\n• سهمت خودکار به سکه‌هایت اضافه می‌شود؛ اگر آن موقع نباشی، دفعه‌ی بعد که وارد شوی.\n\n🎁 جایزه\n• سکه‌ی اضافه فقط بدون تقویتی کامل است. تقویتی‌ها (تسریع زمان، جرثقیل، آجر اجاره‌ای و خرید آجر) در هر هفته‌ی قلک: اولی ۵۰٪، دومی ۳۰٪، سومی ۱۵٪ و چهارمی ۱۰٪ را حذف می‌کند.\n• بعد از اولی بیشترین جایزه ۳۰٪ (در ۷۵٪ نوار) است، بعد از دومی ۱۵٪، بعد از سومی ۱۰٪ و بعد از چهارمی هیچ.\n• ظرفیت هر قلک ۵۰۰ سکه است (۵۰ آجر).\n• وقتی قلک می‌شکند، سکه‌ی قلک به‌اضافه‌ی جایزه را می‌گیری:\n• کمتر از ۱۳۰ سکه: همان مقدار.\n• از ۱۳ آجر: ۱۰٪ اضافه (۱۳۰ ← ۱۴۳).\n• از ۲۵ آجر: ۱۵٪ اضافه (۲۵۰ ← ۲۸۸).\n• از ۳۸ آجر: ۳۰٪ اضافه (۳۸۰ ← ۴۹۴).\n• ۵۰ آجر: ۵۰٪ اضافه (۵۰۰ ← ۷۵۰).\n\n👆 آیکون قلک\n• زیر دکمه‌ی گفتگو است؛ موجودی را نشان می‌دهد و هر سکه‌ی تازه همان لحظه داخلش می‌افتد.\n• با زدن روی آن، موجودی، زمان تا شکستن، آجرهای این هفته و سهمت را می‌بینی.\n• با رسیدن قلکت به هر علامت، سهمت بیشتر می‌شود.\n• اگر روی خوکِ داخل پنجره بزنی، صدا می‌دهد و تکان می‌خورد.\n\n😴 خواب قلک\n• بعد از شکستن، خوک می‌خوابد و خروپف می‌کند؛ با اولین سکه‌ی تازه بیدار می‌شود.'],
 ['🎨 رنگ و اجاره','• رنگ‌های ویژه را از فروشگاه بخر و آجرت را رنگ کن.\n• اجاره‌ی آجر: تا ۴ آجر اضافه، هر کدام '+fa(RENT)+' سکه. فقط آجر اول سکه دارد.\n• به آجر اجاره‌ای سنگ نمی‌خورد.\n• آجرِ جرثقیل رنگ نمی‌شود.\n• «آجر بعدی، همین حالا»: ۵۰ سکه، بدون انتظار.'],
 ['👆 تلنگر زدن','🍅 گوجه ('+fa(TOM)+' سکه)\nتا صاحب آجر پاکش نکند، ۵ سکه کم می‌شود و آن آجر حساب نمی‌شود؛ با پاک کردن، هم سکه و هم آجر برمی‌گردد.\nهر بازیکن روزی حداکثر ۳ گوجه و ۳ سنگ می‌خورد.\n⏰ گوجه‌زنی فقط از ۰۰:۰۱ تا ۲۳:۵۰ به وقت ایران باز است. او می‌تواند انتقام بگیرد، معذرت‌خواهی بخواهد ('+fa(SORRY)+' سکه از حساب پرتاب‌کننده) یا با سکه بفهمد کار کی بوده.\n\n🪨 سنگ ('+fa(STONE)+' سکه)\nآجر می‌شکند و از شمارش امروز صاحبش در جام کم می‌شود. او ۶ ساعت وقت دارد رایگان ترمیمش کند؛ وگرنه سنگ‌انداز همان‌جا آجر رایگان می‌گذارد. انتقام دارد (بخش «انتقام» را ببین). نام سنگ‌انداز پنهان است و فقط می‌شود ۲ حدس خرید (هر حدس '+fa(GUESS)+' سکه).'],
 ['🍅 انتقام (گوجه و سنگ)','• فایده‌ی انتقام: ارزان‌تر از فروشگاه می‌خری!\n• گوجه (فروشگاه '+fa(TOM)+' سکه): بار اول رایگان، بار دوم '+fa(TOM*.2)+' سکه، بار سوم '+fa(TOM*.5)+' سکه، بار چهارم '+fa(TOM*.8)+' سکه.\n• سنگ (فروشگاه '+fa(STONE)+' سکه): بار اول رایگان، بار دوم '+fa(STONE*.2)+' سکه، بار سوم '+fa(STONE*.5)+' سکه، بار چهارم '+fa(STONE*.8)+' سکه.\n• هر کدام در کل بازی فقط ۴ بار. بعد از آن دکمه‌ی انتقام کم‌رنگ می‌شود و باید از فروشگاه بخری.\n• انتقام سنگ بعد از ترمیم یا نابود شدن آجرت پیشنهاد می‌شود.'],
@@ -2476,7 +2625,7 @@ function helpText(){const odds=a=>a.map(([v,c])=>'• '+fa(v)+' سکه: '+fa(c)+
 ['💬 استیکر و چهره','• هر استیکر '+fa(25)+' سکه است؛ یک بار بخر و برای همیشه رایگان بفرست.\n• برای خرید دو بار روی استیکر بزن.\n• چند چهره رایگان است؛ بقیه هر کدام '+fa(100)+' سکه، یک بار و برای همیشه.'],
 ['📜 خاطرات برجک','• با گذاشته شدن هر '+fa(PER)+' آجر باز می‌شود.\n• خاطره‌ای از رفیقان یا همکاری‌تان بنویس و نامه‌اش را روی یکی از آجرهای درخشان بچسبان.'],
 ['🕊️ کبوتر','۸۰ سکه، ۲۴ ساعت\nهر ۶ ساعت تخم می‌گذارد، تا ۴ تخم. روی تخم بزن.'],
-['⚡ تقویتی‌ها','تسریع زمان، جرثقیل (هر باتری)، آجر اجاره‌ای و خرید «آجر بعدی» سکه‌ی اضافه‌ی قلک را کم می‌کنند.\n\n🛡️ سپر (۳۰): جلوی سنگ و گوجه. 🧲 آهنربا (۴۰): ۱ سکه از هر آجر دیگران. ✨ آجر طلایی (۶۰): سکه‌ی دو برابر. هرکدام ۱ روز.\n🎁 جعبه‌ی شانسی (۱۰۰): درصدها در فروشگاه نوشته شده.\n\n⚡ تسریع زمان ('+fa(BOOST_PRICE)+' سکه)\n۲۴ ساعت، هر نیم ساعت یک آجر.'],
+['⚡ تقویتی‌ها','تسریع زمان، جرثقیل (هر باتری)، آجر اجاره‌ای و خرید «آجر بعدی» سکه‌ی اضافه‌ی قلک را کم می‌کنند.\n\n🛡️ سپر (۳۰): جلوی سنگ و گوجه. 🧲 آهنربا (۶۰، تا سقف ۱۰۰ سکه): آنلاین یا آفلاین، ۵۰٪ درآمد دیگران، مثلاً از هر آجر ۲٫۵ سکه (جز جایزه‌ی روزانه، قلک و لیگ)؛ از کسی کم نمی‌شود. ✨ آجر طلایی (۶۰): سکه‌ی دو برابر. هرکدام ۱ روز.\n🎁 جعبه‌ی شانسی (۱۰۰): درصدها در فروشگاه نوشته شده.\n\n⚡ تسریع زمان ('+fa(BOOST_PRICE)+' سکه)\n۲۴ ساعت، هر نیم ساعت یک آجر.'],
 ['🥚 شانس تخم کبوتر',odds(EGGS)],
 ['🏗️ دائمی: جرثقیل','• '+fa(CRANE_PRICE)+' سکه، برای همیشه.\n• باتری‌ها: '+BAT_PRICE.map(v=>fa(v)).join('، ')+' سکه؛ هر باتری ۱ روز.\n• هر ساعت یک آجر می‌گذارد.\n• سکه‌ی هر آجر با ۱، ۲ و ۳ باتری: ۶، ۷ و ۸.\n• تا جرثقیل روشن است خودت آجر نمی‌گذاری.'],
 ['🏆 جام روزانه','• بیشترین آجر تا ۱۲ شب (وقت ایران): '+fa(CUP_PRIZE)+' سکه.\n• در تساوی، کسی که زودتر به آن تعداد رسیده برنده است.\n• بعد از ۱۲ شب شمارش از صفر شروع می‌شود.'],
@@ -2778,9 +2927,30 @@ setInterval(()=>{const q=whBtn.getBoundingClientRect();btn.hidden=!name||!q.widt
 </script>
 <script>
 (()=>{
-const swap=n=>{if(n.nodeType===3){if(!n.data.includes('🟡')||/SCRIPT|STYLE/.test(n.parentNode?.nodeName))return;const w=document.createElement('x-c');
-  n.data.split('🟡').forEach((t,i)=>{if(i){const m=new Image();m.src=COIN_SRC;m.className='coin';m.alt='سکه';w.append(m)}w.append(t)});n.replaceWith(w)}
-  else if(n.nodeType===1)[...n.childNodes].forEach(swap)};
+const O='stroke="#3a2414" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"',svg=b=>'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" '+O+'>'+b+'</svg>',P=(d,f)=>'<path d="'+d+'" fill="'+f+'"/>',C=(x,y,r,f)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+f+'"/>',
+  brick=(x,y,f)=>'<rect x="'+x+'" y="'+y+'" width="20" height="11" rx="2" fill="'+f+'"/><path d="M'+(x+4)+' '+(y+3)+'h9" stroke="#fff8" stroke-width="2"/>';
+const ART={'⚡':P('M27 3L9 27h12l-4 18 22-27H26l6-15Z','#ffc62e'),
+  '🧱':brick(3,28,'#c4532f')+brick(25,28,'#d9662f')+brick(14,14,'#e0763a'),
+  '🍅':C(24,28,17,'#e23b2e')+P('M24 13l-10-3 7 8M24 13l10-3-7 8M24 13V4','#4f9a3a')+P('M13 25q2-7 8-8','none'),
+  '🪨':P('M5 34l5-18 13-10 15 6 6 18-9 12H14Z','#8d93a0')+P('M10 16l13 5 15-9M23 21l-4 21','none'),
+  '🛡':P('M24 3l18 7q0 25-18 35Q6 35 6 10Z','#3f8fe0')+P('M24 10l11 4q0 16-11 24-11-8-11-24Z','#ffc62e'),
+  '🏗':P('M12 44V6h6v38ZM6 44h18v-4H6Z','#ffc62e')+P('M8 12h36V6H12Z','#ffc62e')+P('M38 12v14','none')+brick(28,26,'#c4532f'),
+  '👷':P('M7 32q0-22 17-22t17 22Z','#ffc62e')+P('M20 11V6h8v5v14h-8Z','#ffe27a')+P('M3 32h42v8H3Z','#e0a100'),
+  '🔄':P('M40 24a16 16 0 1 1-6-12.5','none').replace('fill="none"','fill="none" style="stroke-width:11"')+'<path d="M40 24a16 16 0 1 1-6-12.5" fill="none" style="stroke:#ffc62e;stroke-width:5"/>'+P('M29 3l15 8-13 11Z','#ffc62e'),
+  '🕊':P('M4 20q14-2 18 8 2-18 20-22-1 20-12 25l8 3q-14 14-26 4L3 40l6-12Z','#f2f6fc')+C(35,14,1.5,'#3a2414'),
+  '✨':P('M22 4q3 17 18 20-15 3-18 20-3-17-18-20Q19 21 22 4Z','#ffd84a')+P('M39 4q1 6 6 7-5 1-6 7-1-6-6-7 5-1 6-7Z','#fff6b0'),
+  '💎':P('M12 7h24l9 12-21 24L3 19Z','#4fd0f0')+P('M3 19h42M16 19l8 24 8-24-8-12Z','none'),
+  '🎨':P('M24 4C-2 6-2 44 24 44q8 0 5-8 0-5 6-4 11 0 9-11C42 10 34 4 24 4Z','#e0a85c')+C(14,18,4,'#e23b2e')+C(25,12,4,'#3f8fe0')+C(35,19,4,'#4f9a3a')+C(15,31,4,'#ffc62e'),
+  '🔒':P('M14 22v-7a10 10 0 0 1 20 0v7','none')+'<rect x="8" y="21" width="32" height="23" rx="5" fill="#ffc62e"/>'+C(24,32,3,'#3a2414'),
+  '🕒':C(24,24,20,'#fff3df')+P('M24 12v12l9 6','none'),
+  '🎁':P('M8 22h32v22H8ZM5 14h38v9H5Z','#8a45da')+P('M20 14h8v30h-8Z','#ffc62e')+P('M24 14Q8 1 13 12q3 4 11 2 16-13 11-2-3 4-11 2','#ffd84a')};
+const ICON={};for(const k in ART)ICON[k]='data:image/svg+xml,'+encodeURIComponent(svg(ART[k]));
+ICON['🧲']='data:image/svg+xml,'+encodeURIComponent(MAGNET.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" '));
+ICON['🟡']=COIN_SRC;
+const RX=new RegExp('('+Object.keys(ICON).join('|')+')\\uFE0F?','u');
+const swap=n=>{if(n.nodeType===3){if(!RX.test(n.data)||/SCRIPT|STYLE|OPTION|TEXTAREA/i.test(n.parentNode?.nodeName))return;const w=document.createElement('x-c');
+  n.data.split(new RegExp(RX,'gu')).forEach((t,i)=>{if(i%2){const m=new Image();m.src=ICON[t];m.className='coin';m.alt=t==='🟡'?'سکه':'';w.append(m)}else w.append(t)});n.replaceWith(w)}
+  else if(n.nodeType===1&&n.namespaceURI==='http://www.w3.org/1999/xhtml')[...n.childNodes].forEach(swap)};
 swap(document.body);
 new MutationObserver(ms=>{for(const m of ms)m.type==='characterData'?swap(m.target):m.addedNodes.forEach(swap)}).observe(document.body,{subtree:true,childList:true,characterData:true});
 })();
@@ -3073,7 +3243,7 @@ function pigLimb(x,y,ang,len,w,far,d,kick){const R=n=>+n.toFixed(2),h=w*.78,ln='
     +P('M'+R(len-4)+' '+R(-h)+'L'+R(len)+' '+R(-h)+'Q'+R(len+5)+' '+R(-h)+' '+R(len+5)+' 0Q'+R(len+5)+' '+R(h)+' '+R(len)+' '+R(h)+'L'+R(len-4)+' '+R(h)+'Q'+R(len-1)+' 0 '+R(len-4)+' '+R(-h)+'Z','#a8325f')
     +S('M'+R(len+5)+' 0h-5','#6d1a3c',2)
     +S('M'+R(len*.45)+' '+R(-h*.5)+'L'+R(len-8)+' '+R(-h*.45),'#ffc4da',2.4,'opacity=".6"')+'</g></g>'}
-let SVG='<svg viewBox="0 0 120 100"><ellipse cx="60" cy="93" rx="44" ry="5" fill="#000" opacity=".28"/>'+pigLimb(51,74,92,15,7,1)+pigLimb(90,71,84,17,6.5,1)+pigLimb(34,74,96,19,8.5,0)+pigLimb(73,76,86,17,8,0)+'<path d="M15 52C2 54 1 38 11 40s4 13-5 6" fill="none" stroke="#e0628f" stroke-width="3.5" stroke-linecap="round"/><ellipse cx="58" cy="55" rx="45" ry="34" fill="url(#pgBody)" stroke="#8e2450" stroke-width="2.2" stroke-linejoin="round"/><g transform="translate(69.5 22.5) rotate(2)"><path d="M-10 1C-13-9-9-19-3-23C6-19 11-10 10 1Q3 11-10 1Z" fill="url(#pgEar)"/><path d="M-10 1C-13-9-9-19-3-23C6-19 11-10 10 1" fill="none" stroke="#8e2450" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M-5.5 0C-7-7-6-13-3-17C2-13 6-7 5.5 0Q0 3-5.5 0Z" fill="#c23a6c"/></g><g transform="translate(90.5 31.5) rotate(43) scale(-1 1)"><path d="M-10 1C-13-9-9-19-3-23C6-19 11-10 10 1Q3 11-10 1Z" fill="url(#pgEar)"/><path d="M-10 1C-13-9-9-19-3-23C6-19 11-10 10 1" fill="none" stroke="#8e2450" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M-5.5 0C-7-7-6-13-3-17C2-13 6-7 5.5 0Q0 3-5.5 0Z" fill="#c23a6c"/></g><ellipse cx="99" cy="59" rx="16" ry="14" fill="url(#pgNose)" stroke="#8e2450" stroke-width="2.2" stroke-linejoin="round"/><ellipse cx="94" cy="59" rx="3" ry="5" fill="#8e2450"/><ellipse cx="104" cy="59" rx="3" ry="5" fill="#8e2450"/><ellipse cx="82" cy="46" rx="5.5" ry="7" fill="#fff"/><circle cx="83.5" cy="47" r="4" fill="#3a1020"/><circle cx="85" cy="45" r="1.5" fill="#fff"/><g class="brows" fill="#7a1d44" stroke="#7a1d44" stroke-width=".8" stroke-linejoin="round"><path d="M74.5 37.5Q78.5 31 88.5 33.2Q89.8 34.6 88 35.4Q80.5 33.8 74.5 37.5Z"/><path d="M91.5 33.6Q95 30.2 100 32.6Q100.8 33.9 99.4 34.5Q95.5 32.8 91.5 33.6Z"/></g><ellipse cx="73" cy="63" rx="7" ry="4.5" fill="#ff4f7f" opacity=".45"/><path d="M82 73q8 5 15-1" stroke="#8e2450" stroke-width="2.2" fill="none" stroke-linecap="round"/><ellipse cx="36" cy="40" rx="13" ry="7" fill="#fff" opacity=".45" transform="rotate(-28 36 40)"/><circle cx="25" cy="53" r="3" fill="#fff" opacity=".4"/><path d="M33.5 31.6Q44 26.4 57 27" fill="none" stroke="#b83a6e" stroke-width="8.5" stroke-linecap="round"/><path d="M33.5 31.6Q44 26.4 57 27" fill="none" stroke="#4a1028" stroke-width="5" stroke-linecap="round"/><circle cx="54" cy="12" r="11" fill="url(#pgGold)" stroke="#a86d00" stroke-width="2"/><circle cx="54" cy="12" r="6.5" fill="none" stroke="#fff3a8" stroke-width="1.6"/></svg>';
+let SVG='<svg viewBox="0 0 120 100"><ellipse cx="60" cy="93" rx="44" ry="5" fill="#000" opacity=".28"/>'+pigLimb(51,74,92,15,7,1)+pigLimb(90,71,84,17,6.5,1)+pigLimb(34,74,96,19,8.5,0)+pigLimb(73,76,86,17,8,0)+'<path d="M15 52C2 54 1 38 11 40s4 13-5 6" fill="none" stroke="#e0628f" stroke-width="3.5" stroke-linecap="round"/><ellipse cx="58" cy="55" rx="45" ry="34" fill="url(#pgBody)" stroke="#8e2450" stroke-width="2.2" stroke-linejoin="round"/><g transform="translate(69.5 22.5) rotate(2)"><path d="M-10 1C-13-9-9-19-3-23C6-19 11-10 10 1Q3 11-10 1Z" fill="url(#pgEar)"/><path d="M-10 1C-13-9-9-19-3-23C6-19 11-10 10 1" fill="none" stroke="#8e2450" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M-5.5 0C-7-7-6-13-3-17C2-13 6-7 5.5 0Q0 3-5.5 0Z" fill="#c23a6c"/></g><g transform="translate(90.5 31.5) rotate(43) scale(-1 1)"><path d="M-10 1C-13-9-9-19-3-23C6-19 11-10 10 1Q3 11-10 1Z" fill="url(#pgEar)"/><path d="M-10 1C-13-9-9-19-3-23C6-19 11-10 10 1" fill="none" stroke="#8e2450" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M-5.5 0C-7-7-6-13-3-17C2-13 6-7 5.5 0Q0 3-5.5 0Z" fill="#c23a6c"/></g><ellipse cx="99" cy="59" rx="16" ry="14" fill="url(#pgNose)" stroke="#8e2450" stroke-width="2.2" stroke-linejoin="round"/><ellipse cx="94" cy="59" rx="3" ry="5" fill="#8e2450"/><ellipse cx="104" cy="59" rx="3" ry="5" fill="#8e2450"/><ellipse cx="82" cy="46" rx="5.5" ry="7" fill="#fff"/><circle cx="83.5" cy="47" r="4" fill="#3a1020"/><circle cx="85" cy="45" r="1.5" fill="#fff"/><g class="brows" fill="#7a1d44" stroke="#7a1d44" stroke-width=".8" stroke-linejoin="round"><path d="M74.5 37.5Q78.5 31 88.5 33.2Q89.8 34.6 88 35.4Q80.5 33.8 74.5 37.5Z"/><path d="M91.5 33.6Q95 30.2 100 32.6Q100.8 33.9 99.4 34.5Q95.5 32.8 91.5 33.6Z"/></g><ellipse cx="73" cy="63" rx="7" ry="4.5" fill="#ff4f7f" opacity=".45"/><path d="M82 73q8 5 15-1" stroke="#8e2450" stroke-width="2.2" fill="none" stroke-linecap="round"/><ellipse cx="36" cy="40" rx="13" ry="7" fill="#fff" opacity=".45" transform="rotate(-28 36 40)"/><circle cx="25" cy="53" r="3" fill="#fff" opacity=".4"/><path d="M33.5 31.6Q44 26.4 57 27" fill="none" stroke="#b83a6e" stroke-width="8.5" stroke-linecap="round"/><path d="M33.5 31.6Q44 26.4 57 27" fill="none" stroke="#4a1028" stroke-width="5" stroke-linecap="round"/><image x="42" y="0" width="24" height="24" href="'+COIN_SRC+'"/></svg>';
 document.body.insertAdjacentHTML('beforeend','<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><radialGradient id="pgBody" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffd3e2"/><stop offset=".55" stop-color="#ff86ad"/><stop offset="1" stop-color="#d9487c"/></radialGradient><radialGradient id="pgEar" gradientUnits="userSpaceOnUse" cx=".35" cy=".3" r=".8" gradientTransform="translate(13 21) scale(90 68)"><stop offset="0" stop-color="#ffd3e2"/><stop offset=".55" stop-color="#ff86ad"/><stop offset="1" stop-color="#d9487c"/></radialGradient><radialGradient id="pgNose" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffe0ea"/><stop offset=".55" stop-color="#ffa6c3"/><stop offset="1" stop-color="#e56693"/></radialGradient><radialGradient id="pgGold" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff6b0"/><stop offset=".55" stop-color="#ffd21f"/><stop offset="1" stop-color="#d98e00"/></radialGradient></defs></svg>');
 // صدای خوک: «خُرخُر» با دندانه‌ای، دو فیلتر و لرزش
 function grunt(at,f0,f1,d,vol){const t=ac.currentTime+at,o=ac.createOscillator(),l=ac.createOscillator(),lg=ac.createGain(),am=ac.createGain(),v=ac.createGain();
@@ -3152,12 +3322,12 @@ function pigArt(f){
     +S('M82 73q8 5 15-1','#8e2450',2.2)+(q>.5?P('M88 75.5q1 8 5 8t4-8.5q-4 2-9 .5Z','#ff6f95','stroke="#8e2450" stroke-width="1.4"'):''),1+f*.06+q*.06);
   // سکه‌ها از شکاف بالا می‌آیند
   const kx=R(cx-rx*.286),ky=R(cy-(ry-6)*.958);
-  const flat=(x,y,a)=>'<g transform="translate('+R(x)+' '+R(y)+') rotate('+a+')">'+E(0,2.2,9,5.5,'#a96a00')+E(0,0,9,5.5,'url(#p2Gold)','stroke="#9a6200" stroke-width="1"')+E(0,0,5.8,3.4,'none','stroke="#fff3a8" stroke-width="1"')+'</g>';
-  const round=E(0,0,8,8,'url(#p2Gold)','stroke="#9a6200" stroke-width="1.4"')+E(0,0,5,5,'none','stroke="#fff3a8" stroke-width="1.3"')+S('M0-2.5v5','#b87900',1.8);
+  const flat=(x,y,a)=>'<g transform="translate('+R(x)+' '+R(y)+') rotate('+a+')">'+'<use href="#gameCoin" transform="scale(9)"/></g>';
+const round='<use href="#gameCoin" transform="scale(8.8)"/>';
   // شکاف چسبیده به بدن: خمیده و هم‌راستا با انحنای پشت خوک
   let sd='';for(let i=0;i<=8;i++){const d=-.55+i*.066;sd+=(i?'L':'M')+R(cx+d*rx)+' '+R(cy-(ry-6)*Math.sqrt(1-d*d))}
   const slot=S(sd,'#b83a6e',8.5,'stroke-linejoin="round"')+S(sd,'#4a1028',5,'stroke-linejoin="round"');
-  const peek=f>=.9?'<path d="M'+R(kx-8)+' '+ky+'a8 9 0 0 1 16 0Z" fill="url(#p2Gold)" stroke="#9a6200" stroke-width="1.3"/>'+S('M'+R(kx-4.5)+' '+R(ky-1)+'a4.5 5 0 0 1 9 0','#fff3a8',1.1):'';
+  const peek=f>=.9?'<svg x="'+R(kx-9)+'" y="'+R(ky-9)+'" width="18" height="9" viewBox="-1 -1 2 1"><use href="#gameCoin"/></svg>':'';
   let pile='';[[-9,-2,-18,1.8],[9,-2,16,1.8],[0,-6,3,2.6],[-6,-10,-12,2.6],[7,-11,14,2.9],[-15,0,-30,3.5],[15,0,28,3.5],[1,-15,-6,3.6],[-9,-17,20,3.9],[9,-18,-22,3.9],[0,-23,8,4]].forEach(([x,y,a,from])=>{if(f>=from)pile+=flat(kx+x,ky+y,a)});
   let spill='';if(f>3.9){for(let i=0;i<8;i++)spill+='<g transform="translate('+kx+' '+R(ky-22)+')"><g class="p2-pop '+(i%2?'r':'l')+'" style="animation-delay:'+-i*.22+'s">'+round+'</g></g>';
     spill+='<g class="p2-twinkle">'+P('M'+(kx-24)+' '+(ky-14)+'l2 5 5 2-5 2-2 5-2-5-5-2 5-2ZM'+(kx+25)+' '+(ky-24)+'l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5Z','#fff6b0')+'</g>'}
@@ -3188,7 +3358,8 @@ document.body.insertAdjacentHTML('beforeend','<svg width="0" height="0" style="p
   ['p2Blush','.5','.5','.5',[[0,'#ff3f74',.7],[.55,'#ff4f7f',.4],[1,'#ff4f7f',0]]],
   ['p2Glow','.5','.5','.5',[[0,'#fff',.85],[.55,'#fff',.35],[1,'#fff',0]]]
  ].map(([id,x,y,r,st])=>'<radialGradient id="'+id+'" cx="'+x+'" cy="'+y+'" r="'+r+'">'+st.map(([o,c,a=1])=>'<stop offset="'+o+'" stop-color="'+c+'" stop-opacity="'+a+'"/>').join('')+'</radialGradient>').join('')+
- '<linearGradient id="p2Shade" x1="0" y1="0" x2="0" y2="1"><stop offset=".55" stop-color="#8e1c4c" stop-opacity="0"/><stop offset="1" stop-color="#8e1c4c" stop-opacity=".38"/></linearGradient>'+
+ '<image id="gameCoin" x="-1" y="-1" width="2" height="2" href="'+COIN_SRC+'"/>'+
+'<linearGradient id="p2Shade" x1="0" y1="0" x2="0" y2="1"><stop offset=".55" stop-color="#8e1c4c" stop-opacity="0"/><stop offset="1" stop-color="#8e1c4c" stop-opacity=".38"/></linearGradient>'+
  '<linearGradient id="p2LegFade" x1="0" y1="0" x2="0" y2="1"><stop offset=".12" stop-color="#ee6f9f" stop-opacity="0"/><stop offset=".5" stop-color="#e8679a"/><stop offset="1" stop-color="#d4548a"/></linearGradient></defs></svg>');
 // جرینگِ سکه
 const ding=(at,f)=>audio(()=>{const t=ac.currentTime+at;[[f,.22],[f*1.5,.14],[f*2.76,.06]].forEach(([hz,vol])=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=hz;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+.35);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.37)})});
