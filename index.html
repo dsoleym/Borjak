@@ -295,7 +295,7 @@ const NET=window.NET;
     const out={},set=(k,v)=>{const t=JSON.stringify(v);if(t!==s[k])out[k]=t};
     const edit=(k,fn)=>{let v;try{v=JSON.parse(s[k])}catch(e){return}if(v&&typeof v==='object')set(k,fn(v))};
     const drop=(o,test)=>{for(const k in o)if(test(o[k],k))delete o[k];return o};
-    const shared=['tower','owners','hold','yard','tom','mail','grudge','fleet','marks','cup','stones','league','chat','admin','mem','seen','memseen'];
+    const shared=['tower','owners','hold','yard','tom','mail','grudge','fleet','marks','cup','stones','league','chat','admin','mem','seen','memseen','fx'];
     for(const k in s){
       const own=!shared.includes(who)&&(k==='brickwall:'+who||k.startsWith('brickwall:'+who+':'));
       if(own||['mem','seen','memseen'].some(p=>k==='brickwall:'+p+':'+who))out[k]='';
@@ -875,7 +875,7 @@ const nextI=()=>{const m=myHold();return m.length?m[0]:data.length};
 function ghost(i,p){const r=rel(p.a),a0=Math.max(-1.5708,r-STEP/2),a1=Math.min(1.5708,r+STEP/2);if(a1<=a0)return;
   const x=W/2+R*Math.sin(a0),w=R*(Math.sin(a1)-Math.sin(a0)),mine=holds()[i]===name;g.save();g.fillStyle=mine?'#fff08a66':'#ffffff40';g.fillRect(x+1,p.y+cy+1,w-2,bh-2);
   g.setLineDash([5,3]);g.strokeStyle='#fff';g.lineWidth=2;g.strokeRect(x+1,p.y+cy+1,w-2,bh-2);g.fillStyle='#fff';g.font=(bh*.45)+'px Lalezar,Vazirmatn,Tahoma';g.textAlign='center';g.textBaseline='middle';g.direction='rtl';g.fillText(holds()[i],x+w/2,p.y+cy+bh/2,w-6);g.restore()}
-function rentShop(){const b=document.createElement('button'),mine=myHold().length,off=mine>0||craneOn();b.type='button';b.disabled=off;
+function rentShop(){const b=document.createElement('button'),mine=myHold().length,off=mine>0||craneOn();b.type='button';b.dataset.k='rent';b.disabled=off;
   b.innerHTML=`<i style="background:none">🧱</i><span>اجاره‌ی آجر (تا ۴ تا اضافه)<small style="display:block">جا برایت رزرو می‌شود و اولی را خودت می‌گذاری و بقیه از بالا می‌افتند؛ فقط آجر اول سکه دارد. (اجاره‌ی آجر کمک می‌کند آجرهای زیادی بگذاری و شانس برنده شدنت در جایزه‌ی روزانه و لیگ (هر ۵۰۰ آجر) را زیاد می‌کند)</small></span><em>${mine?'اجاره داری ✓':'هر آجر '+fa(RENT)+' 🟡'}</em>`;
   b.onclick=()=>{$('shop').hidden=true;ask('چند آجر اضافه اجاره می‌کنی؟',[...[1,2,3,4].map(n=>[fa(n)+' آجر ('+fa(n*RENT)+' 🟡)',()=>rent(n)]),['بی‌خیال']])};$('items').append(b)}
 function rent(n){if(myHold().length||craneOn())return;
@@ -884,8 +884,8 @@ function rent(n){if(myHold().length||craneOn())return;
   if(dirtyMine()){noCoins(0);return}if(buyCoins()<n*RENT){say('سکه کافی نداری! '+fa(n*RENT-coins())+' سکه‌ی دیگر لازم است');return}
   bag.spent+=n*RENT;saveBag();yard.stock-=n;saveYard();const h={...holds()};
   for(let k=0;k<=n;k++){h[data.length]=name;own(data.length,name);data.push(0)}
-  write('brickwall:hold',h);save();hud();follow();sound(880,.3);say(fa(n+1)+' جا برایت رزرو شد؛ آجر را بکش و بگذار')}
-function face(i,c){const src=sprites[c][(i*7)%4];if(i>=data.length||!name)return src;
+  write('brickwall:hold',h);window.pigBoost&&pigBoost();save();hud();follow();sound(880,.3);say(fa(n+1)+' جا برایت رزرو شد؛ آجر را بکش و بگذار')}
+function face0(i,c){const src=sprites[c][(i*7)%4];if(i>=data.length||!name)return src;
   const who=ownerOf(i);if(!who||(c>=GALAXY&&c<36&&!INSIDE))return src; // ویژه‌ها: اسم بالای آجر
   let m=carved.get(src);if(!m)carved.set(src,m=new Map());if(m.has(who))return m.get(who);
   const img=document.createElement('canvas'),x=img.getContext('2d'),w=img.width=src.width,h=img.height=src.height;x.drawImage(src,0,0);
@@ -1181,7 +1181,7 @@ function tower(n){const top=ground-BASE-Math.ceil(n/RING)*bh;
   if(PIT>.002)draw3d(n);
   else if(INSIDE)drawCut(n);
   else if(AUTO||Z>1.02||rot!==trot||(pan&&pan.moved))drawTower(n); // هنگام چرخاندن مستقیم
-  else{const x=W/2-R*1.6,y=top-bh*5,w=R*3.2,h=ground+bw-y,k=Math.min(D,Math.sqrt(5e6/(w*h))),key=[W,H,D,rot,anim?anim.i:-1,falling.size,name,craneMarks.size,NET.getItem('brickwall:hold'),NET.getItem('brickwall:owners'),data.join()].join('|');
+  else{const x=W/2-R*1.6,y=top-bh*5,w=R*3.2,h=ground+bw-y,k=Math.min(D,Math.sqrt(5e6/(w*h))),key=[W,H,D,rot,anim?anim.i:-1,falling.size,name,craneMarks.size,NET.getItem('brickwall:hold'),NET.getItem('brickwall:owners'),NET.getItem('brickwall:fx'),Math.floor(Date.now()/30000),data.join()].join('|');
     if(key!==TK){TK=key;TC.width=w*k;TC.height=h*k;const main=g;g=TC.getContext('2d');g.setTransform(k,0,0,k,-x*k,-y*k);CACHING=true;try{drawTower(n)}finally{g=main;CACHING=false}}
     g.drawImage(TC,x,y,w,h);
     for(const i in {...rocks(),...splats()}){const p=pos(+i);splat(+i,p)}
@@ -1242,7 +1242,7 @@ function brushImage(c,q){const k=comp.getContext('2d');k.clearRect(0,0,720,1120)
     if(w<1){const r=20+700*e,gr=k.createRadialGradient(476,348,Math.max(0,r-130),476,348,r);gr.addColorStop(0,'#000');gr.addColorStop(1,'#0000');k.globalCompositeOperation='destination-in';k.fillStyle=gr;k.fillRect(0,0,720,1120)}}
   k.globalCompositeOperation='destination-over';k.imageSmoothingQuality='high';k.drawImage(baseBrush(),0,0,720,1120);k.globalCompositeOperation='source-over';return comp}
 function big(){const w=Math.min(W*.8,340),h=w*.52;return{x:(W-w)/2,y:Math.max(190,H*.46-h/2),w,h}}
-function startPaint(c){if(ownerOf(target_i())!==name){say('فقط آجر خودت را می‌توانی رنگ کنی');return}if(craneMarks.has(target_i())){say('آجر جرثقیل رنگ نمی‌شود');return}const b=big(),m=document.createElement('canvas'),o=document.createElement('canvas');m.width=o.width=400;m.height=o.height=208;
+function startPaint(c){if(ownerOf(target_i())!==name){say('فقط آجر خودت را می‌توانی رنگ کنی');return}if(craneMarks.has(target_i())){say('آجر جرثقیل رنگ نمی‌شود');return}if(goldBrick(target_i())){say('آجر طلایی را بعد از پایان تقویتی رنگ کن');return}const b=big(),m=document.createElement('canvas'),o=document.createElement('canvas');m.width=o.width=400;m.height=o.height=208;
   paint={i:target_i(),c,t:performance.now(),m,o,cells:new Set(),x:W/2+35,y:b.y+b.h+100,down:false,done:0,bend:0,press:0,tb:0,tp:0,moved:0};
   drag=pan=null;$('pal').hidden=true;$('msg').hidden=true;$('quit').hidden=false;sound(520,.5)}
 function endPaint(){if(paint&&!paint.done)$('pal').hidden=false;if(hiss)hiss.gain.value=0;paint=null;$('quit').hidden=true}
@@ -1254,7 +1254,7 @@ function rub(x,y){const p=paint,b=big();const ox=p.x,oy=p.y;p.x=x;p.y=y-45;if(pe
   for(let s=1;s<=steps;s++){const u=(ox+(p.x-ox)*s/steps-b.x)/b.w,v=(oy+(p.y-oy)*s/steps-b.y)/b.h;
     m.beginPath();m.arc(u*400,v*208,rad/b.w*400,0,7);m.fill();
     for(let i=0;i<10;i++)for(let j=0;j<5;j++)if(Math.hypot(((i+.5)/10-u)*b.w,((j+.5)/5-v)*b.h)<rad)p.cells.add(i*5+j)}
-  if(p.cells.size>=49){p.done=performance.now();data[p.i]=p.c;save();sound(880,.4);say('آجر کامل رنگ شد! 🎨');setTimeout(()=>{if(paint===p)endPaint()},900)}}
+  if(p.cells.size>=49){p.done=performance.now();data[p.i]=p.c;save();useTemp(p.c);sound(880,.4);say('آجر کامل رنگ شد! 🎨');setTimeout(()=>{if(paint===p)endPaint()},900)}}
 function drawPaint(t){const p=paint,b=big(),v=(p.i*7)%4,q=Math.max(0,Math.min(1,(t-p.t)/POUR));
   g.fillStyle='#000a';g.fillRect(0,0,W,H);
   g.drawImage(face(p.i,data[p.i]),b.x,b.y,b.w,b.h);
@@ -1669,7 +1669,7 @@ const pigOpen=()=>[4,5,6,0,1].includes(Math.floor((Date.now()+12600000)/86400000
 function place(){
   sel=null;
   endPaint();
-  const dbl=canTwo(),mine=myHold(),first=mine.length?mine[0]:data.length;if(mine.length){const h={...holds()};mine.forEach(i=>delete h[i]);write('brickwall:hold',h)}else{own(data.length,name);data.push(0)}let i2=null;if(dbl){i2=data.length;own(i2,name);data.push(0);falling.set(i2,performance.now()+1e7)}bag.mine=(bag.mine||0)+(dbl?2:1);delete bag.instant;if(Date.now()-(bag.pigAt||0)>=3590000){bag.pigAt=Date.now();pigAdd(1,name)}saveBag();cupAdd(name,(mine.length||1)+(dbl?1:0));yard.stock-=dbl?2:1;saveYard();lastMine=first;setTimeout(refill,1600);last=Date.now();try{NET.setItem(key()+':t',last)}catch(e){}const n=data.length;anim={i:first,i2,t:performance.now()};const extra=mine.slice(1),wait4=extra.length?extra.length*FALL_GAP+FALL_TIME:0;extra.forEach((i,k)=>falling.set(i,performance.now()+1500+k*FALL_GAP));save();hud();$('pal').hidden=true;setTimeout(()=>{if(data.length<TOTAL&&!drag&&!paint)$('pal').hidden=false},1700+wait4);
+  const dbl=canTwo(),mine=myHold(),first=mine.length?mine[0]:data.length;if(mine.length){const h={...holds()};mine.forEach(i=>delete h[i]);write('brickwall:hold',h)}else{own(data.length,name);data.push(0)}let i2=null;if(dbl){i2=data.length;own(i2,name);data.push(0);falling.set(i2,performance.now()+1e7)}bag.mine=(bag.mine||0)+(dbl?2:1);delete bag.instant;if(Date.now()-(bag.pigAt||0)>=3590000){bag.pigAt=Date.now();pigAdd(1,name)}saveBag();cupAdd(name,(mine.length||1)+(dbl?1:0));yard.stock-=dbl?2:1;saveYard();lastMine=first;fxPlace(i2===null?[first]:[first,i2],(mine.length||1)+(dbl?1:0));saveBag();setTimeout(refill,1600);last=Date.now();try{NET.setItem(key()+':t',last)}catch(e){}const n=data.length;anim={i:first,i2,t:performance.now()};const extra=mine.slice(1),wait4=extra.length?extra.length*FALL_GAP+FALL_TIME:0;extra.forEach((i,k)=>falling.set(i,performance.now()+1500+k*FALL_GAP));save();hud();$('pal').hidden=true;setTimeout(()=>{if(data.length<TOTAL&&!drag&&!paint)$('pal').hidden=false},1700+wait4);
   setTimeout(follow,1550+wait4);
   if(n===TOTAL){roofT=performance.now()+1800;roofHit=false;$('pal').hidden=true;$('msg').hidden=true}
   else if(Math.floor(n/PER)>Math.floor((n-(dbl?2:1))/PER)){say('بخش '+fa(n/PER)+' برجک ساخته شد! 🎉');sound(660,.5);
@@ -1704,7 +1704,7 @@ let bag={spent:0,own:[]};
 const coins=()=>{const b=(bag.mine||0)*5+(bag.bonus||0)+cupPrize()+leaguePrize()-bag.spent;return b-dirtyMine()*5}; // موجودی می‌تواند منفی شود
 // تا آجر گوجه‌خورده پاک نشود، هیچ خریدی ممکن نیست
 const buyCoins=()=>dirtyMine()?-Infinity:coins();
-const GOODS=[{id:9,t:'صورتی',p:20},{id:17,t:'مرجانی',p:25},{id:10,t:'قرمز آتشین',p:30},{id:11,t:'فیروزه‌ای',p:40},{id:18,t:'آبی آسمانی',p:45},{id:12,t:'سبز زمردی',p:60},{id:19,t:'سبز لیمویی',p:70},{id:13,t:'آبی یاقوتی',p:80},{id:20,t:'یاسی',p:90},{id:14,t:'بنفش سلطنتی',p:100},{id:21,t:'سرخابی',p:120},{id:15,t:'مشکی شیک',p:130},{id:22,t:'شرابی',p:160},{id:16,t:'رزگلد (کمیاب)',p:180},{id:23,t:'آبی کارائیب',p:220},{id:8,t:'طلایی (افسانه‌ای)',p:250},{id:25,t:'🌋 آتشفشانی (اسطوره‌ای)',p:320},{id:26,t:'❄️ یخ کریستالی (اسطوره‌ای)',p:350},{id:27,t:'🌌 شفق قطبی (اسطوره‌ای)',p:400},{id:28,t:'💎 الماس (اسطوره‌ای)',p:430},{id:29,t:'👑 طلای سلطنتی نگین‌دار (اسطوره‌ای)',p:470},{id:24,t:'✨ کهکشانی (اسطوره‌ای)',p:500},{id:30,t:'🕳️ سیاه‌چاله (افسانه‌ی برتر)',p:600},{id:31,t:'⚡ صاعقه (افسانه‌ی برتر)',p:700},{id:34,t:'🌌 دروازه‌ی کیهان (افسانه‌ی برتر)',p:800},{id:33,t:'🔥 ققنوس (افسانه‌ی برتر)',p:900},{id:32,t:'🐉 چشم اژدها (بی‌همتا)',p:1000},{id:35,t:'😂 آجر خندان (افسانه‌ی برتر)',p:1200},{id:37,t:'خاکستری',p:35},{id:38,t:'زیتونی',p:50},{id:39,t:'نعنایی (خاص)',p:140},{id:40,t:'بادمجانی (خاص)',p:200},{id:'now',t:'آجر بعدی، همین حالا',p:50}];
+const GOODS=[{id:9,t:'صورتی',p:20},{id:17,t:'مرجانی',p:25},{id:10,t:'قرمز آتشین',p:30},{id:11,t:'فیروزه‌ای',p:40},{id:18,t:'آبی آسمانی',p:45},{id:12,t:'سبز زمردی',p:60},{id:19,t:'سبز لیمویی',p:70},{id:13,t:'آبی یاقوتی',p:80},{id:20,t:'یاسی',p:90},{id:14,t:'بنفش سلطنتی',p:100},{id:21,t:'سرخابی',p:120},{id:15,t:'مشکی شیک',p:130},{id:22,t:'شرابی',p:160},{id:16,t:'رزگلد (کمیاب)',p:180},{id:23,t:'آبی کارائیب',p:220},{id:8,t:'طلایی (افسانه‌ای)',p:250},{id:25,t:'🌋 آتشفشانی (اسطوره‌ای)',p:320},{id:26,t:'❄️ یخ کریستالی (اسطوره‌ای)',p:350},{id:27,t:'🌌 شفق قطبی (اسطوره‌ای)',p:400},{id:28,t:'💎 الماس (اسطوره‌ای)',p:430},{id:29,t:'👑 طلای سلطنتی نگین‌دار (اسطوره‌ای)',p:470},{id:24,t:'✨ کهکشانی (اسطوره‌ای)',p:500},{id:30,t:'🕳️ سیاه‌چاله (افسانه‌ی برتر)',p:600},{id:31,t:'⚡ صاعقه (افسانه‌ی برتر)',p:700},{id:34,t:'🌌 دروازه‌ی کیهان (افسانه‌ی برتر)',p:800},{id:33,t:'🔥 ققنوس (افسانه‌ی برتر)',p:900},{id:32,t:'🐉 چشم اژدها (افسانه‌ی برتر)',p:1000},{id:35,t:'😂 آجر خندان (بی‌همتا)',p:1200},{id:37,t:'خاکستری',p:35},{id:38,t:'زیتونی',p:50},{id:39,t:'نعنایی (خاص)',p:140},{id:40,t:'بادمجانی (خاص)',p:200},{id:'now',t:'آجر بعدی، همین حالا',p:50}];
 const nowPrice=()=>50+25*(bag.nows||0);
 function nowCard(){const i=$('items').querySelector('i.nowIcon');if(!i)return;const b=i.closest('button'),p=nowPrice();
   i.style.cssText='flex:none;width:58px;height:40px;border:0;border-radius:10px;box-shadow:none;background:#fff3df url('+sprites[0][0].toDataURL()+') center/50px no-repeat';
@@ -1712,7 +1712,7 @@ function nowCard(){const i=$('items').querySelector('i.nowIcon');if(!i)return;co
 function fancyIcons(){for(const b of $('items').querySelectorAll('button')){const it=b.dataset.color;if(!it)continue;const i=b.querySelector('i');
   i.style.cssText='flex:none;width:58px;height:32px;border:0;border-radius:4px;box-shadow:0 0 8px #0008;background:url('+sprites[it][0].toDataURL()+') center/100% 100% no-repeat';i.style.setProperty('background','url('+sprites[it][0].toDataURL()+') center/100% 100% no-repeat','important')}}
 function loadShop(){bag={spent:0,own:[]};try{bag=JSON.parse(NET.getItem(key()+':shop'))||bag}catch(e){}if(bag.mine===undefined){let o='';try{o=NET.getItem(key())||''}catch(e){}bag.mine=o.length;saveBag()}showColors()}
-function showColors(){[...$('pal').querySelector('div').children].forEach((b,i)=>b.hidden=i!==36&&(i===0||i>7&&!bag.own.includes(i)))}
+function showColors(){[...$('pal').querySelector('div').children].forEach((b,i)=>b.hidden=i!==36&&(i===0||i>7&&!bag.own.includes(i)&&!(bag.temp&&bag.temp[i])))}
 const BIRD_ICON=`<svg viewBox="0 0 120 100" aria-hidden="true">
 <defs><radialGradient id="pgB" cx=".6" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".65" stop-color="#eef0f6"/><stop offset="1" stop-color="#b9c1d3"/></radialGradient>
 <linearGradient id="pgN" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7fd8c0"/><stop offset=".5" stop-color="#b79be8"/><stop offset="1" stop-color="#f0b7d0"/></linearGradient></defs>
@@ -1732,7 +1732,7 @@ function drawShop(){$('coins').textContent=fa(coins());$('items').replaceChildre
   if(it.id==='now')it.p=nowPrice();if(it.id>=GALAXY&&it.id<36)b.dataset.color=it.id;
   b.innerHTML=`<i class="${it.id==='now'?'nowIcon':''}" style="background:${it.id===GALAXY?GALAXY_CSS:it.id==='bird'?'#fff':COLORS[it.id]||'#b4472a'}"></i><span>${it.t}</span><em>${have?'خریدی ✓':useless?'آماده است':(buyCoins()<it.p?'🔒 ':'')+fa(it.p)+' 🟡'}</em>`;
   b.disabled=have||useless;const poor=!b.disabled&&buyCoins()<it.p;if(it.id==='bird'){b.className='birdcard';b.querySelector('i').outerHTML=BIRD_ICON;b.querySelector('span').insertAdjacentHTML('afterend','<small>هر ۶ ساعت روی برجک می‌نشیند و تخم می‌گذارد. روی تخم بزن تا ۲۰ تا ۵۰ سکه بگیری! در ۲۴ ساعت، تا ۴ تخم.</small>')}if(it.id===GALAXY)b.className='galaxy';else if(FANCY[it.id]){b.className='fancy';b.style.setProperty('--fx',FANCY[it.id].css)}else if(it.id!=='now'&&it.id!=='bird'){b.className='lit';b.style.setProperty('--c',COLORS[it.id])}
-  if(poor)b.classList.add('poor');b.onclick=()=>{if(buyCoins()<it.p){noCoins(it.p-coins());return}bag.spent+=it.p;if(it.id==='now'){bag.nows=(bag.nows||0)+1;bag.instant=true;saveBag();last=0;try{NET.setItem(key()+':t',0)}catch(e){}}else if(it.id==='bird')buyBird();else bag.own.push(it.id);
+  if(poor)b.classList.add('poor');if(it.id==='now')b.dataset.k='now';b.onclick=()=>{if(buyCoins()<it.p){noCoins(it.p-coins());return}bag.spent+=it.p;if(it.id==='now'){bag.nows=(bag.nows||0)+1;bag.instant=true;saveBag();window.pigBoost&&pigBoost();last=0;try{NET.setItem(key()+':t',0)}catch(e){}}else if(it.id==='bird')buyBird();else bag.own.push(it.id);
     saveBag();sound(880,.3);showColors();drawShop()};
   return b}));craneShop();sortShop();nowCard();fancyIcons()}
 // جرثقیل: یک بار خریده می‌شود و می‌ماند؛ فقط با باتری کار می‌کند (هر باتری یک روز، هر ساعت یک آجر)
@@ -1876,7 +1876,7 @@ function boostTimer(){const ms=(bag.boost||0)-Date.now();if(ms<=0)return;const n
   g.save();g.font='800 15px Vazirmatn,Tahoma';g.direction='rtl';g.textAlign='center';g.textBaseline='middle';const w=g.measureText(txt).width+28;g.fillStyle='#0d2b16e6';g.beginPath();g.roundRect(W/2-w/2,76,w,32,16);g.fill();g.strokeStyle='#4dff88';g.lineWidth=2;g.stroke();g.fillStyle='#4dff88';g.fillText(txt,W/2,93);g.restore()}
 function boostShop(){const b=document.createElement('button');b.dataset.k='boost';const on=boostOn(),off=on||craneOn()||data.length>=TOTAL,m=Math.ceil(((bag.boost||0)-Date.now())/60000);b.type='button';b.disabled=off;if(!off&&buyCoins()<BOOST_PRICE)b.className='poor';
   b.innerHTML=`<i style="background:none">⚡</i><span>تسریع زمان (۱ روز)<small style="display:block">${on?'فعال است؛ '+fa(Math.floor(m/60))+' ساعت و '+fa(m%60)+' دقیقه مانده':'تا ۲۴ ساعت، هر نیم ساعت یک آجر'}</small></span><em>${on?'فعال ✓':(buyCoins()<BOOST_PRICE?'🔒 ':'')+fa(BOOST_PRICE)+' 🟡'}</em>`;
-  b.onclick=()=>{if(boostOn()||!pay(BOOST_PRICE))return;bag.boost=Date.now()+BOOST_TIME;saveBag();sound(880,.3);say('⚡ تسریع فعال شد! تا ۲۴ ساعت هر نیم ساعت یک آجر');drawShop()};$('items').append(b)}
+  b.onclick=()=>{if(boostOn()||!pay(BOOST_PRICE))return;bag.boost=Date.now()+BOOST_TIME;saveBag();window.pigBoost&&pigBoost(BOOST_TIME);sound(880,.3);say('⚡ تسریع فعال شد! تا ۲۴ ساعت هر نیم ساعت یک آجر');drawShop()};$('items').append(b)}
 function craneShop(){boostShop();rentShop();tomShop();
   const box=$('items'),mk=(cls,html,off,fn)=>{const b=document.createElement('button');b.type='button';b.className=cls;b.innerHTML=html;b.disabled=off;b.onclick=fn;box.append(b)};
   const pay=p=>{if(buyCoins()<p){noCoins(p-coins());return false}bag.spent+=p;sound(880,.3);return true};
@@ -1884,7 +1884,7 @@ function craneShop(){boostShop();rentShop();tomShop();
   mk('cranecard',`<b>🏗️ جرثقیل</b><small style="display:block;text-align:right;direction:rtl">• قیمت ۵۰۰ سکه؛ یک بار می‌خری و برای همیشه مال توست.<br>• با هر خرید یک گیره روی بازو اضافه می‌شود (تا ۱۰ نفر).<br>• بدون باتری کار نمی‌کند.<br>• سه باتری: ۱۰۰، ۱۵۰ و ۳۰۰ سکه.<br>• هر باتری جرثقیل را ۱ روز روشن می‌کند؛ با ۳ باتری (سقف) ۳ روز.<br>• هر ساعت یک آجر می‌گذارد.<br>• سکه‌ی هر آجر با ۱، ۲ و ۳ باتری: ۶، ۷ و ۸ سکه.<br>• تا جرثقیل روشن است، خودت آجر نمی‌گذاری.<br>• اگر آجر انبار تمام شود، منتظر می‌ماند و بعد جبران می‌کند.<br>• اگر نوبت دو نفر در یک دقیقه باشد، خریدار زودتر اول می‌گذارد.<br>• روی جرثقیل بزن تا ۵ ثانیه اسم‌ها و باتری‌ها را ببینی.<br>• بعد از تمام شدن زمان، باتری‌ها خالی می‌شوند؛ جرثقیل می‌ماند و دوباره باتری می‌خری.<br></small><em>${cr.own?'خریدی ✓':fleet.length>=10?'هر ۱۰ گیره پر است':price(CRANE_PRICE)}</em>`,cr.own||fleet.length>=10,()=>{
     loadFleet();if(fleet.length>=10||!pay(CRANE_PRICE))return;cr.own=true;cr.at=Date.now();saveCrane();saveBag();syncMe();say('🏗️ جرثقیلت آمد! برای کار کردن باتری بخر');drawShop()});
   mk('batcard',`<span>${[0,1,2].map(i=>`<u class="${i<have?'full':''}"></u>`).join('')}</span><small>${on?'در حال کار: '+left(cr.start+have*DAY*CHOUR-Date.now())+' · هر آجر '+fa(5+have)+' سکه':'هر باتری ۱ روز (تا ۳ باتری، ۳ روز)؛ هر ساعت یک آجر. در این مدت خودت آجر نمی‌گذاری و آجرهای جرثقیل رنگ نمی‌شوند.'}</small><em>${have>=3?'پر است ✓':!cr.own?'اول جرثقیل':'باتری '+['اول','دوم','سوم'][have]+' '+price(BAT_PRICE[have])}</em>`,have>=3||!cr.own||data.length>=TOTAL,()=>{
-    if(!pay(BAT_PRICE[have]))return;if(!cr.start){cr.start=Date.now();cr.done=0;sel=null;$('pal').hidden=true;follow()}bag.cb=have+1;saveCrane();saveBag();syncMe();toon(200,400,.5,10);drawShop()})}
+    if(!pay(BAT_PRICE[have]))return;if(!cr.start){cr.start=Date.now();cr.done=0;sel=null;$('pal').hidden=true;follow()}bag.cb=have+1;window.pigBoost&&pigBoost(cr.start+bag.cb*DAY*CHOUR-Date.now());saveCrane();saveBag();syncMe();toon(200,400,.5,10);drawShop()})}
 // کبوتر بی‌باک
 const SIX=6*3600000,EGGS=[[20,30],[25,24],[30,18],[35,12],[40,8],[45,5],[50,3]];
 let B={m:0,in:1,crack:null,x:-999,y:-999};
@@ -2045,6 +2045,7 @@ function pay(n){if(buyCoins()<n){noCoins(n-coins());return false}bag.spent+=n;sa
 const reveal=who=>[['بگو کی بود ('+fa(REVEAL)+' 🟡)',()=>{if(pay(REVEAL))ask('گوجه را «'+who+'» پرت کرده بود.',[['باشه']])}],['لازم نیست']];
 function tomDown(e){const i=pick(e.clientX,e.clientY);if(i===null)return false;if(stoneDown(i,e))return true;const s=splats();
   if(aim){if(tomShut()){aim=false;tomShutSay();return true}const to=owners()[i];
+    if(to&&to!==name&&fxOn(to,'sh')){say('🛡️ این آجر سپر دارد');return true}
     if(!to||to===name){say('فقط آجر بازیکن دیگر');return true}
     if(s[i]){say('این آجر قبلاً گوجه خورده');return true}
     if(rocks()[i]){say('این آجر شکسته است');return true}
@@ -2389,6 +2390,7 @@ function fly(e){const el=document.createElement('div');el.textContent='🪨';el.
 function stoneDown(i,e){const all=rocks(),x=all[i];
   if(stoneAim){if(quiet()){stoneAim=false;quietSay();return true}const to=ownerOf(i);
     if(!to||to===name||holds()[i]){say('فقط آجر بازیکن دیگر');return true}
+    if(fxOn(to,'sh')){say('🛡️ این آجر سپر دارد');return true}
     if(x){say('این آجر قبلاً شکسته');return true}
     if(splats()[i]){say('این آجر گوجه خورده است');return true}
     if(hitFull('stone',to))return true;
@@ -2409,6 +2411,41 @@ setInterval(()=>{stoneBtn.hidden=!name||!!paint||!stoneAim;if(!name)return;stone
   if(!dlg.hidden||paint||drag||wipe||flights||[cupWin,cupNews,whWin].some(w=>!w.hidden))return;
   for(const[i,x]of Object.entries(rocks())){const k=i+':'+x.t;if(x.to===name&&!gone(x)&&!stoneSeen.has(k)){stoneSeen.add(k);const p=pos(+i);trot=p.a;tcy=Math.max(0,BASE+(p.row+1)*bh-(ground-H*.45));sound(120,.4);stoneMenu(+i);break}}
   if(dlg.hidden&&!stoneAim&&!quiet()&&grudges()[sKey(name)]&&!Object.values(rocks()).some(x=>x.to===name&&!gone(x)))stoneRevenge()},700);
+// تقویتی‌های تازه: سپر، آهنربا، آجر طلایی و جعبه‌ی شانسی
+const DAYMS=86400000,fxAll=()=>read('brickwall:fx',{}),fxOn=(n,k)=>((fxAll()[n]||{})[k]||0)>Date.now();
+const goldBrick=i=>{const n=ownerOf(i);return!!n&&fxOn(n,'gd')&&((fxAll()[n].gi)||[]).includes(i)};
+function fxAdd(k){const a=fxAll(),m=a[name]=a[name]||{};if(k==='gd'&&!(m.gd>Date.now()))m.gi=[];m[k]=Math.max(Date.now(),m[k]||0)+DAYMS;write('brickwall:fx',a)}
+const looks=new WeakMap();
+function face(i,c){const src=face0(i,c);if(i>=data.length||!name)return src;const gd=goldBrick(i),n=ownerOf(i),sh=!!n&&i<data.length&&fxOn(n,'sh');if(!gd&&!sh)return src;
+  let m=looks.get(src);if(!m)looks.set(src,m={});const k=(gd?'g':'')+(sh?'s':'');if(m[k])return m[k];
+  const o=document.createElement('canvas'),x=o.getContext('2d'),w=o.width=src.width,h=o.height=src.height;x.drawImage(src,0,0);
+  if(gd){const q=x.createLinearGradient(0,0,w,h);[[0,'#b8860bcc'],[.35,'#ffd700cc'],[.5,'#fffbe0ee'],[.65,'#ffd700cc'],[1,'#a87400cc']].forEach(v=>q.addColorStop(...v));x.fillStyle=q;x.fillRect(0,0,w,h);
+    x.shadowColor='#fff3a0';x.shadowBlur=h*.25;x.strokeStyle='#ffe55c';x.lineWidth=h*.1;x.strokeRect(0,0,w,h);x.shadowBlur=0}
+  if(sh){x.fillStyle='#4fc3ff55';x.fillRect(0,0,w,h);x.strokeStyle='#bdf0ff';x.lineWidth=h*.09;x.strokeRect(h*.06,h*.06,w-h*.12,h-h*.12);x.font=h*.4+'px sans-serif';x.textBaseline='top';x.fillText('🛡️',h*.1,h*.08)}
+  return m[k]=o}
+function fxPlace(ids,n){const a=fxAll();let ch=false;
+  for(const o in a)if(o!==name&&a[o].mg>Date.now()){a[o].owe=(a[o].owe||0)+n;ch=true}
+  const m=a[name];if(m&&m.gd>Date.now()){m.gi=(m.gi||[]).concat(ids);bag.bonus=(bag.bonus||0)+5*ids.length;ch=true}
+  if(ch)write('brickwall:fx',a)}
+setInterval(()=>{if(!name)return;const a=fxAll(),m=a[name];if(m&&m.owe){bag.bonus=(bag.bonus||0)+m.owe;delete m.owe;write('brickwall:fx',a);saveBag()}},2000);
+function useTemp(c){if(bag.own.includes(c)||!(bag.temp&&bag.temp[c]))return;if(!--bag.temp[c])delete bag.temp[c];saveBag();showColors()}
+// [کلید، درصد شانس، توضیح]
+const BOX=[['color',28,'🎨 رنگ معمولی (۵ بار استفاده)'],['sh',20,'🛡️ سپر آجری'],['mg',17,'🧲 آهنربای سکه'],['now',14,'🧱 آجر بعدی، همین حالا'],['gd',10,'✨ آجر طلایی'],['bird',6,'🕊️ کبوتر بی‌باک'],['time',4,'⚡ تسریع زمان'],['rare',1,'💎 رنگ ویژه (۵ بار استفاده)']];
+const BOX_PRICE=100,FXB=[['sh','🛡️','سپر آجری (۱ روز)',30,'سنگ و گوجه به آجرهایت نمی‌خورد.'],['mg','🧲','آهنربای سکه (۱ روز)',40,'هر آجری که بازیکنان دیگر بگذارند، ۱ سکه می‌گیری.'],['gd','✨','آجر طلایی (۱ روز)',60,'آجرهایی که می‌گذاری طلایی می‌شوند و دو برابر سکه می‌دهند.']];
+function openBox(){let r=Math.random()*100,k='color';for(const[key,p]of BOX)if((r-=p)<0){k=key;break}
+  if(k==='bird'&&bag.bird||k==='now'&&craneOn())k='sh';
+  let text=BOX.find(v=>v[0]===k)[2];
+  if(k==='color'||k==='rare'){const l=GOODS.filter(g=>g.id!=='now'&&!bag.own.includes(g.id)&&(k==='rare')===(g.p>=250));
+    if(l.length){const g=l[Math.floor(Math.random()*l.length)];bag.temp=bag.temp||{};bag.temp[g.id]=(bag.temp[g.id]||0)+5;text+=': '+g.t;showColors()}else{bag.bonus=(bag.bonus||0)+50;text='🟡 ۵۰ سکه (همه‌ی این رنگ‌ها را داری)'}}
+  else if(k==='now'){bag.instant=true;last=0;try{NET.setItem(key()+':t',0)}catch(e){}}
+  else if(k==='time')bag.boost=Math.max(Date.now(),bag.boost||0)+BOOST_TIME;
+  else if(k==='bird')buyBird();else fxAdd(k);
+  saveBag();sound(880,.4);$('shop').hidden=true;ask('🎁 از جعبه درآمد:\n'+text,[['باشه']])}
+function fxShop(){const mk=(id,icon,title,p,desc,off,fn)=>{const b=document.createElement('button');b.type='button';b.dataset.k=id;b.disabled=off;if(!off&&buyCoins()<p)b.className='poor';
+    b.innerHTML=`<i style="background:none">${icon}</i><span>${title}<small style="display:block">${desc}</small></span><em>${off?'فعال ✓':fa(p)+' 🟡'}</em>`;
+    b.onclick=()=>{if(buyCoins()<p){noCoins(p-coins());return}bag.spent+=p;saveBag();fn()};$('items').append(b);return b};
+  return[...FXB.map(([k,i,t,p,d])=>mk(k,i,t,p,d,fxOn(name,k),()=>{fxAdd(k);window.pigBoost&&pigBoost(DAYMS);sound(880,.3);say(i+' '+t+' فعال شد');drawShop()})),
+    mk('box','🎁','جعبه‌ی شانسی',BOX_PRICE,'داخلش یکی از این‌هاست:<br>'+BOX.map(v=>v[2]+' — '+fa(v[1])+'٪').join('<br>'),false,openBox)]}
 // دسته‌بندی فروشگاه
 function bossCard(){const b=document.createElement('button'),have=boss();b.type='button';b.className='bosscard'+(!have&&buyCoins()<BOSS_PRICE?' poor':'');b.disabled=have;
   b.innerHTML=`<span><strong>👷 اوستا بنا</strong><small>اونقدری تجربه کسب کردی که به این مهارت برسی!<br>با پرداخت ۱۰۰۰ سکه میتونی هر یک ساعت بجای یک آجر، دو آجر بگذاری! و بجای ۵ سکه، ۱۰ سکه هر ۱ ساعت بگیری!</small><small class="warn">⚠️ هشدار: اگر اینو بخری ممکنه زیاد جایزه روزانه و لیگ رو بگیری و باعث بشه از شدت برنده شدن از بازی زده بشی!</small></span><em>${have?'خریدی ✓':(buyCoins()<BOSS_PRICE?'🔒 ':'')+fa(BOSS_PRICE)+' 🟡'}</em>`;
@@ -2417,7 +2454,7 @@ function sortShop(){const box=$('items'),q=s=>box.querySelector(s);
   const st=document.createElement('button');st.type='button';st.dataset.k='stone';if(buyCoins()<STONE)st.className='poor';
   st.innerHTML=`<i style="background:none">🪨</i><span>سنگ<small style="display:block">آجر بازیکن دیگر را بشکن؛ سکه وقتی کم می‌شود که سنگ بخورد.</small></span><em>${fa(STONE)} 🟡</em>`;
   st.onclick=()=>{if(quiet()){$('shop').hidden=true;quietSay();return}if(buyCoins()<STONE){noCoins(STONE-coins());return}$('shop').hidden=true;stoneAim=true;stoneRv=false;aim=false;say('روی آجر یک بازیکن دیگر بزن 🪨')};
-  for(const[title,list]of[['ویژه‌ها (اسمت بالای آن است)',[...box.querySelectorAll('button[data-color]')]],['تلنگر زدن',[q('[data-k=tom]'),st]],['تقویتی‌ها',[q('.birdcard'),q('[data-k=boost]')]],['دائمی‌ها',[q('.cranecard'),q('.batcard'),bossCard()]]]){
+  for(const[title,list]of[['ویژه‌ها (اسمت بالای آن است)',[...box.querySelectorAll('button[data-color]')]],['تلنگر زدن',[q('[data-k=tom]'),st]],['کبوتر',[q('.birdcard')]],['تقویتی‌ها',[q('[data-k=boost]'),q('[data-k=rent]'),q('[data-k=now]'),q('.cranecard'),q('.batcard'),...fxShop()]],['دائمی‌ها',[bossCard()]]]){
     const h=document.createElement('h3');h.className='cat';h.textContent=title;box.append(h,...(title==='تلنگر زدن'?[stoneClock()]:[]),...list.filter(Boolean))}}
 // ساعت ایران در فروشگاه: باز یا بسته بودن سنگ‌اندازی
 function stoneClock(){const d=document.createElement('div');d.style.cssText='grid-column:1/-1;width:100%;box-sizing:border-box;text-align:center;padding:10px;margin:4px 0;border-radius:14px;color:#fff3df;font:14px Vazirmatn,Tahoma;line-height:1.7';
@@ -2427,7 +2464,7 @@ function stoneClock(){const d=document.createElement('div');d.style.cssText='gri
 // راهنمای بازی
 function helpText(){const odds=a=>a.map(([v,c])=>'• '+fa(v)+' سکه: '+fa(c)+'٪').join('\n');return[
 ['🧱 ساختن برجک','• هدف: '+fa(TOTAL)+' آجر، با همکاری همه.\n• هر ساعت یک آجر: از توده بکش و روی جای روشن بگذار.\n• هر آجر ۵ سکه دارد.\n• انبار '+fa(PACK)+' آجر دارد. برای آوردن بار تازه '+fa(NEED)+' سکه لازم است؛ هر نفر روزی تا '+fa(MAX)+' سکه اهدا می‌کند.'],
-['🐷 قلک','هر بازیکن قلک خودش را دارد و جمعه‌شب آن را می‌گیرد.\n\n💰 پر شدن\n• فقط از دوشنبه ۰۰:۰۰ تا جمعه ۲۴:۰۰ (پنج روز). بقیه‌ی هفته آیکون قلک کم‌رنگ می‌شود و خوک خواب است.\n• فقط آجری که با دست خودت بگذاری، ۱۰ سکه داخل قلکت می‌ریزد و از سکه‌ات کم نمی‌شود.\n• حداکثر هر یک ساعت یک آجر حساب می‌شود.\n• جرثقیل، تسریع زمان و آجر فوری روی قلک اثری ندارند.\n• از آجر اجاره‌ای و اوستا بنا فقط همان یک آجری که با دست می‌گذاری حساب می‌شود.\n• آجر رایگانِ جای آجر نابودشده هم حساب می‌شود.\n• گوجه و سنگ از موجودی قلک چیزی کم نمی‌کنند.\n\n💥 شکستن\n• هر جمعه ساعت ۲۴:۰۰ می‌شکند.\n• اگر آن لحظه کسی در بازی نباشد، با ورود اولین نفر می‌شکند.\n• سهمت خودکار به سکه‌هایت اضافه می‌شود؛ اگر آن موقع نباشی، دفعه‌ی بعد که وارد شوی.\n\n🎁 جایزه\n• ظرفیت هر قلک ۵۰۰ سکه است (۵۰ آجر).\n• وقتی قلک می‌شکند، سکه‌ی قلک به‌اضافه‌ی جایزه را می‌گیری:\n• کمتر از ۱۳۰ سکه: همان مقدار.\n• از ۱۳ آجر: ۲۵٪ اضافه (۱۳۰ ← ۱۶۳).\n• از ۲۵ آجر: ۵۰٪ اضافه (۲۵۰ ← ۳۷۵).\n• از ۳۸ آجر: ۷۵٪ اضافه (۳۸۰ ← ۶۶۵).\n• ۵۰ آجر: ۱۰۰٪ اضافه (۵۰۰ ← ۱۰۰۰).\n\n👆 آیکون قلک\n• زیر دکمه‌ی گفتگو است؛ موجودی را نشان می‌دهد و هر سکه‌ی تازه همان لحظه داخلش می‌افتد.\n• با زدن روی آن، موجودی، زمان تا شکستن، آجرهای این هفته و سهمت را می‌بینی.\n• با رسیدن قلکت به هر علامت، سهمت بیشتر می‌شود.\n• اگر روی خوکِ داخل پنجره بزنی، صدا می‌دهد و تکان می‌خورد.\n\n😴 خواب قلک\n• بعد از شکستن، خوک می‌خوابد و خروپف می‌کند؛ با اولین سکه‌ی تازه بیدار می‌شود.'],
+['🐷 قلک','هر بازیکن قلک خودش را دارد و جمعه‌شب آن را می‌گیرد.\n\n💰 پر شدن\n• فقط از دوشنبه ۰۰:۰۰ تا جمعه ۲۴:۰۰ (پنج روز). بقیه‌ی هفته آیکون قلک کم‌رنگ می‌شود و خوک خواب است.\n• فقط آجری که با دست خودت بگذاری، ۱۰ سکه داخل قلکت می‌ریزد و از سکه‌ات کم نمی‌شود.\n• حداکثر هر یک ساعت یک آجر حساب می‌شود.\n• آجر جرثقیل داخل قلک سکه نمی‌ریزد.\n• از آجر اجاره‌ای و اوستا بنا فقط همان یک آجری که با دست می‌گذاری حساب می‌شود.\n• آجر رایگانِ جای آجر نابودشده هم حساب می‌شود.\n• گوجه و سنگ از موجودی قلک چیزی کم نمی‌کنند.\n\n💥 شکستن\n• هر جمعه ساعت ۲۴:۰۰ می‌شکند.\n• اگر آن لحظه کسی در بازی نباشد، با ورود اولین نفر می‌شکند.\n• سهمت خودکار به سکه‌هایت اضافه می‌شود؛ اگر آن موقع نباشی، دفعه‌ی بعد که وارد شوی.\n\n🎁 جایزه\n• سکه‌ی اضافه فقط بدون تقویتی کامل است. تقویتی‌ها (تسریع زمان، جرثقیل، آجر اجاره‌ای و خرید آجر) در هر هفته‌ی قلک: اولی ۵۰٪، دومی ۳۰٪، سومی ۱۵٪ و چهارمی ۱۰٪ را حذف می‌کند.\n• بعد از اولی بیشترین جایزه ۳۰٪ (در ۷۵٪ نوار) است، بعد از دومی ۱۵٪، بعد از سومی ۱۰٪ و بعد از چهارمی هیچ.\n• ظرفیت هر قلک ۵۰۰ سکه است (۵۰ آجر).\n• وقتی قلک می‌شکند، سکه‌ی قلک به‌اضافه‌ی جایزه را می‌گیری:\n• کمتر از ۱۳۰ سکه: همان مقدار.\n• از ۱۳ آجر: ۱۰٪ اضافه (۱۳۰ ← ۱۴۳).\n• از ۲۵ آجر: ۱۵٪ اضافه (۲۵۰ ← ۲۸۸).\n• از ۳۸ آجر: ۳۰٪ اضافه (۳۸۰ ← ۴۹۴).\n• ۵۰ آجر: ۵۰٪ اضافه (۵۰۰ ← ۷۵۰).\n\n👆 آیکون قلک\n• زیر دکمه‌ی گفتگو است؛ موجودی را نشان می‌دهد و هر سکه‌ی تازه همان لحظه داخلش می‌افتد.\n• با زدن روی آن، موجودی، زمان تا شکستن، آجرهای این هفته و سهمت را می‌بینی.\n• با رسیدن قلکت به هر علامت، سهمت بیشتر می‌شود.\n• اگر روی خوکِ داخل پنجره بزنی، صدا می‌دهد و تکان می‌خورد.\n\n😴 خواب قلک\n• بعد از شکستن، خوک می‌خوابد و خروپف می‌کند؛ با اولین سکه‌ی تازه بیدار می‌شود.'],
 ['🎨 رنگ و اجاره','• رنگ‌های ویژه را از فروشگاه بخر و آجرت را رنگ کن.\n• اجاره‌ی آجر: تا ۴ آجر اضافه، هر کدام '+fa(RENT)+' سکه. فقط آجر اول سکه دارد.\n• به آجر اجاره‌ای سنگ نمی‌خورد.\n• آجرِ جرثقیل رنگ نمی‌شود.\n• «آجر بعدی، همین حالا»: ۵۰ سکه، بدون انتظار.'],
 ['👆 تلنگر زدن','🍅 گوجه ('+fa(TOM)+' سکه)\nتا صاحب آجر پاکش نکند، ۵ سکه کم می‌شود و آن آجر حساب نمی‌شود؛ با پاک کردن، هم سکه و هم آجر برمی‌گردد.\nهر بازیکن روزی حداکثر ۳ گوجه و ۳ سنگ می‌خورد.\n⏰ گوجه‌زنی فقط از ۰۰:۰۱ تا ۲۳:۵۰ به وقت ایران باز است. او می‌تواند انتقام بگیرد، معذرت‌خواهی بخواهد ('+fa(SORRY)+' سکه از حساب پرتاب‌کننده) یا با سکه بفهمد کار کی بوده.\n\n🪨 سنگ ('+fa(STONE)+' سکه)\nآجر می‌شکند و از شمارش امروز صاحبش در جام کم می‌شود. او ۶ ساعت وقت دارد رایگان ترمیمش کند؛ وگرنه سنگ‌انداز همان‌جا آجر رایگان می‌گذارد. انتقام دارد (بخش «انتقام» را ببین). نام سنگ‌انداز پنهان است و فقط می‌شود ۲ حدس خرید (هر حدس '+fa(GUESS)+' سکه).'],
 ['🍅 انتقام (گوجه و سنگ)','• فایده‌ی انتقام: ارزان‌تر از فروشگاه می‌خری!\n• گوجه (فروشگاه '+fa(TOM)+' سکه): بار اول رایگان، بار دوم '+fa(TOM*.2)+' سکه، بار سوم '+fa(TOM*.5)+' سکه، بار چهارم '+fa(TOM*.8)+' سکه.\n• سنگ (فروشگاه '+fa(STONE)+' سکه): بار اول رایگان، بار دوم '+fa(STONE*.2)+' سکه، بار سوم '+fa(STONE*.5)+' سکه، بار چهارم '+fa(STONE*.8)+' سکه.\n• هر کدام در کل بازی فقط ۴ بار. بعد از آن دکمه‌ی انتقام کم‌رنگ می‌شود و باید از فروشگاه بخری.\n• انتقام سنگ بعد از ترمیم یا نابود شدن آجرت پیشنهاد می‌شود.'],
@@ -2438,7 +2475,8 @@ function helpText(){const odds=a=>a.map(([v,c])=>'• '+fa(v)+' سکه: '+fa(c)+
 ['🔄 دیدن برجک','• با کشیدن دست برجک را بچرخان.\n• با دو انگشت زوم کن (بزرگ یا کوچک). فقط با زوم سه دکمه‌ی زیر ظاهر می‌شوند و بعد از ۵ ثانیه محو می‌شوند؛ وسط چرخش ۳۶۰ درجه می‌مانند.\n• «چرخش ۳۶۰°»: به چپ، راست، بالا و پایین بچرخان.\n• «دیدن طبقه‌ی دیگر»: بعد از '+fa(PER)+' آجر.\n• «چرخش صاف» را می‌توانی روشن یا خاموش کنی.'],
 ['💬 استیکر و چهره','• هر استیکر '+fa(25)+' سکه است؛ یک بار بخر و برای همیشه رایگان بفرست.\n• برای خرید دو بار روی استیکر بزن.\n• چند چهره رایگان است؛ بقیه هر کدام '+fa(100)+' سکه، یک بار و برای همیشه.'],
 ['📜 خاطرات برجک','• با گذاشته شدن هر '+fa(PER)+' آجر باز می‌شود.\n• خاطره‌ای از رفیقان یا همکاری‌تان بنویس و نامه‌اش را روی یکی از آجرهای درخشان بچسبان.'],
-['⚡ تقویتی‌ها','🕊️ کبوتر (۸۰ سکه، ۲۴ ساعت)\nهر ۶ ساعت تخم می‌گذارد، تا ۴ تخم. روی تخم بزن.\n\n⚡ تسریع زمان ('+fa(BOOST_PRICE)+' سکه)\n۲۴ ساعت، هر نیم ساعت یک آجر.'],
+['🕊️ کبوتر','۸۰ سکه، ۲۴ ساعت\nهر ۶ ساعت تخم می‌گذارد، تا ۴ تخم. روی تخم بزن.'],
+['⚡ تقویتی‌ها','تسریع زمان، جرثقیل (هر باتری)، آجر اجاره‌ای و خرید «آجر بعدی» سکه‌ی اضافه‌ی قلک را کم می‌کنند.\n\n🛡️ سپر (۳۰): جلوی سنگ و گوجه. 🧲 آهنربا (۴۰): ۱ سکه از هر آجر دیگران. ✨ آجر طلایی (۶۰): سکه‌ی دو برابر. هرکدام ۱ روز.\n🎁 جعبه‌ی شانسی (۱۰۰): درصدها در فروشگاه نوشته شده.\n\n⚡ تسریع زمان ('+fa(BOOST_PRICE)+' سکه)\n۲۴ ساعت، هر نیم ساعت یک آجر.'],
 ['🥚 شانس تخم کبوتر',odds(EGGS)],
 ['🏗️ دائمی: جرثقیل','• '+fa(CRANE_PRICE)+' سکه، برای همیشه.\n• باتری‌ها: '+BAT_PRICE.map(v=>fa(v)).join('، ')+' سکه؛ هر باتری ۱ روز.\n• هر ساعت یک آجر می‌گذارد.\n• سکه‌ی هر آجر با ۱، ۲ و ۳ باتری: ۶، ۷ و ۸.\n• تا جرثقیل روشن است خودت آجر نمی‌گذاری.'],
 ['🏆 جام روزانه','• بیشترین آجر تا ۱۲ شب (وقت ایران): '+fa(CUP_PRIZE)+' سکه.\n• در تساوی، کسی که زودتر به آن تعداد رسیده برنده است.\n• بعد از ۱۲ شب شمارش از صفر شروع می‌شود.'],
@@ -3023,8 +3061,10 @@ setInterval(()=>{const open=!$('pal').hidden;document.querySelectorAll('.mini,#r
 (()=>{
 const KEY='brickwall:piggy',WEEK=7*86400000,CAP=500,BRICKS=50;
 const mineOf=p=>Math.min((p.wk||{})[name]||0,BRICKS)*10;
-const bonus=t=>Math.min(4,Math.floor(t/125))*25;
-const bar=t=>'<div id="pigBar"><i style="width:'+Math.min(100,t/CAP*100)+'%"></i><s style="left:25%"></s><s style="left:50%"></s><s style="left:75%"></s><s style="left:calc(100% - 3px)"></s></div><div class="pigMarks"><span>۰</span><span>۱۲۵<br>+۲۵٪</span><span>۲۵۰<br>+۵۰٪</span><span>۳۷۵<br>+۷۵٪</span><span>۵۰۰<br>+۱۰۰٪</span></div>';
+const PCT=[0,10,15,30,50],usesOf=(p,n)=>Math.min(4,(p.use||{})[n]||0);
+// هر تقویتی بالاترین پله‌ی باقی‌مانده را حذف می‌کند
+const bonus=(t,u=0)=>PCT[Math.min(4-u,Math.floor(t/125))];
+const bar=(t,u=0)=>'<div id="pigBar"><i style="width:'+Math.min(100,t/CAP*100)+'%"></i><s style="left:25%"></s><s style="left:50%"></s><s style="left:75%"></s><s style="left:calc(100% - 3px)"></s></div><div class="pigMarks"><span>۰</span>'+[1,2,3,4].map(i=>'<span data-k="'+i+'">'+fa(i*125)+'<br>'+(i>4-u?'<s style="opacity:.55;color:#ff6b6b">+'+fa(PCT[i])+'٪</s> 💥':'+'+fa(PCT[i])+'٪')+'</span>').join('')+'</div>';
 // شکل مشترک پا برای همه‌ی حالت‌های خوک: یک تکه، با ریشه‌ی پنهان داخل بدن
 function pigLimb(x,y,ang,len,w,far,d,kick){const R=n=>+n.toFixed(2),h=w*.78,ln='stroke="#8e2450" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"';
   const P=(p,c)=>'<path d="'+p+'" fill="'+c+'" '+ln+'/>',S=(p,c,sw,more='')=>'<path d="'+p+'" fill="none" stroke="'+c+'" stroke-width="'+sw+'" stroke-linecap="round" '+more+'/>';
@@ -3033,7 +3073,7 @@ function pigLimb(x,y,ang,len,w,far,d,kick){const R=n=>+n.toFixed(2),h=w*.78,ln='
     +P('M'+R(len-4)+' '+R(-h)+'L'+R(len)+' '+R(-h)+'Q'+R(len+5)+' '+R(-h)+' '+R(len+5)+' 0Q'+R(len+5)+' '+R(h)+' '+R(len)+' '+R(h)+'L'+R(len-4)+' '+R(h)+'Q'+R(len-1)+' 0 '+R(len-4)+' '+R(-h)+'Z','#a8325f')
     +S('M'+R(len+5)+' 0h-5','#6d1a3c',2)
     +S('M'+R(len*.45)+' '+R(-h*.5)+'L'+R(len-8)+' '+R(-h*.45),'#ffc4da',2.4,'opacity=".6"')+'</g></g>'}
-let SVG='<svg viewBox="0 0 120 100"><ellipse cx="60" cy="93" rx="44" ry="5" fill="#000" opacity=".28"/>'+pigLimb(51,74,92,15,7,1)+pigLimb(90,71,84,17,6.5,1)+pigLimb(34,74,96,19,8.5,0)+pigLimb(73,76,86,17,8,0)+'<path d="M15 52C2 54 1 38 11 40s4 13-5 6" fill="none" stroke="#e0628f" stroke-width="3.5" stroke-linecap="round"/><ellipse cx="58" cy="55" rx="45" ry="34" fill="url(#pgBody)" stroke="#8e2450" stroke-width="2.2" stroke-linejoin="round"/><g transform="translate(69.5 22.5) rotate(2)"><path d="M-10 1C-13-9-9-19-3-23C6-19 11-10 10 1Q3 11-10 1Z" fill="url(#pgEar)"/><path d="M-10 1C-13-9-9-19-3-23C6-19 11-10 10 1" fill="none" stroke="#8e2450" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M-5.5 0C-7-7-6-13-3-17C2-13 6-7 5.5 0Q0 3-5.5 0Z" fill="#c23a6c"/></g><g transform="translate(90.5 31.5) rotate(43) scale(-1 1)"><path d="M-10 1C-13-9-9-19-3-23C6-19 11-10 10 1Q3 11-10 1Z" fill="url(#pgEar)"/><path d="M-10 1C-13-9-9-19-3-23C6-19 11-10 10 1" fill="none" stroke="#8e2450" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M-5.5 0C-7-7-6-13-3-17C2-13 6-7 5.5 0Q0 3-5.5 0Z" fill="#c23a6c"/></g><ellipse cx="99" cy="59" rx="16" ry="14" fill="url(#pgNose)" stroke="#8e2450" stroke-width="2.2" stroke-linejoin="round"/><ellipse cx="94" cy="59" rx="3" ry="5" fill="#8e2450"/><ellipse cx="104" cy="59" rx="3" ry="5" fill="#8e2450"/><ellipse cx="82" cy="46" rx="5.5" ry="7" fill="#fff"/><circle cx="83.5" cy="47" r="4" fill="#3a1020"/><circle cx="85" cy="45" r="1.5" fill="#fff"/><g class="brows" fill="#7a1d44" stroke="#7a1d44" stroke-width=".8" stroke-linejoin="round"><path d="M74.5 37.5Q78.5 31 88.5 33.2Q89.8 34.6 88 35.4Q80.5 33.8 74.5 37.5Z"/><path d="M91.5 33.6Q95 30.2 100 32.6Q100.8 33.9 99.4 34.5Q95.5 32.8 91.5 33.6Z"/></g><ellipse cx="73" cy="63" rx="7" ry="4.5" fill="#ff4f7f" opacity=".45"/><path d="M82 73q8 5 15-1" stroke="#8e2450" stroke-width="2.2" fill="none" stroke-linecap="round"/><ellipse cx="36" cy="40" rx="13" ry="7" fill="#fff" opacity=".45" transform="rotate(-28 36 40)"/><circle cx="25" cy="53" r="3" fill="#fff" opacity=".4"/><rect x="30" y="23" width="30" height="7" rx="3.5" fill="#4a1028" stroke="url(#pgGold)" stroke-width="2"/><circle cx="54" cy="12" r="11" fill="url(#pgGold)" stroke="#a86d00" stroke-width="2"/><circle cx="54" cy="12" r="6.5" fill="none" stroke="#fff3a8" stroke-width="1.6"/></svg>';
+let SVG='<svg viewBox="0 0 120 100"><ellipse cx="60" cy="93" rx="44" ry="5" fill="#000" opacity=".28"/>'+pigLimb(51,74,92,15,7,1)+pigLimb(90,71,84,17,6.5,1)+pigLimb(34,74,96,19,8.5,0)+pigLimb(73,76,86,17,8,0)+'<path d="M15 52C2 54 1 38 11 40s4 13-5 6" fill="none" stroke="#e0628f" stroke-width="3.5" stroke-linecap="round"/><ellipse cx="58" cy="55" rx="45" ry="34" fill="url(#pgBody)" stroke="#8e2450" stroke-width="2.2" stroke-linejoin="round"/><g transform="translate(69.5 22.5) rotate(2)"><path d="M-10 1C-13-9-9-19-3-23C6-19 11-10 10 1Q3 11-10 1Z" fill="url(#pgEar)"/><path d="M-10 1C-13-9-9-19-3-23C6-19 11-10 10 1" fill="none" stroke="#8e2450" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M-5.5 0C-7-7-6-13-3-17C2-13 6-7 5.5 0Q0 3-5.5 0Z" fill="#c23a6c"/></g><g transform="translate(90.5 31.5) rotate(43) scale(-1 1)"><path d="M-10 1C-13-9-9-19-3-23C6-19 11-10 10 1Q3 11-10 1Z" fill="url(#pgEar)"/><path d="M-10 1C-13-9-9-19-3-23C6-19 11-10 10 1" fill="none" stroke="#8e2450" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M-5.5 0C-7-7-6-13-3-17C2-13 6-7 5.5 0Q0 3-5.5 0Z" fill="#c23a6c"/></g><ellipse cx="99" cy="59" rx="16" ry="14" fill="url(#pgNose)" stroke="#8e2450" stroke-width="2.2" stroke-linejoin="round"/><ellipse cx="94" cy="59" rx="3" ry="5" fill="#8e2450"/><ellipse cx="104" cy="59" rx="3" ry="5" fill="#8e2450"/><ellipse cx="82" cy="46" rx="5.5" ry="7" fill="#fff"/><circle cx="83.5" cy="47" r="4" fill="#3a1020"/><circle cx="85" cy="45" r="1.5" fill="#fff"/><g class="brows" fill="#7a1d44" stroke="#7a1d44" stroke-width=".8" stroke-linejoin="round"><path d="M74.5 37.5Q78.5 31 88.5 33.2Q89.8 34.6 88 35.4Q80.5 33.8 74.5 37.5Z"/><path d="M91.5 33.6Q95 30.2 100 32.6Q100.8 33.9 99.4 34.5Q95.5 32.8 91.5 33.6Z"/></g><ellipse cx="73" cy="63" rx="7" ry="4.5" fill="#ff4f7f" opacity=".45"/><path d="M82 73q8 5 15-1" stroke="#8e2450" stroke-width="2.2" fill="none" stroke-linecap="round"/><ellipse cx="36" cy="40" rx="13" ry="7" fill="#fff" opacity=".45" transform="rotate(-28 36 40)"/><circle cx="25" cy="53" r="3" fill="#fff" opacity=".4"/><path d="M33.5 31.6Q44 26.4 57 27" fill="none" stroke="#b83a6e" stroke-width="8.5" stroke-linecap="round"/><path d="M33.5 31.6Q44 26.4 57 27" fill="none" stroke="#4a1028" stroke-width="5" stroke-linecap="round"/><circle cx="54" cy="12" r="11" fill="url(#pgGold)" stroke="#a86d00" stroke-width="2"/><circle cx="54" cy="12" r="6.5" fill="none" stroke="#fff3a8" stroke-width="1.6"/></svg>';
 document.body.insertAdjacentHTML('beforeend','<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><radialGradient id="pgBody" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffd3e2"/><stop offset=".55" stop-color="#ff86ad"/><stop offset="1" stop-color="#d9487c"/></radialGradient><radialGradient id="pgEar" gradientUnits="userSpaceOnUse" cx=".35" cy=".3" r=".8" gradientTransform="translate(13 21) scale(90 68)"><stop offset="0" stop-color="#ffd3e2"/><stop offset=".55" stop-color="#ff86ad"/><stop offset="1" stop-color="#d9487c"/></radialGradient><radialGradient id="pgNose" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffe0ea"/><stop offset=".55" stop-color="#ffa6c3"/><stop offset="1" stop-color="#e56693"/></radialGradient><radialGradient id="pgGold" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff6b0"/><stop offset=".55" stop-color="#ffd21f"/><stop offset="1" stop-color="#d98e00"/></radialGradient></defs></svg>');
 // صدای خوک: «خُرخُر» با دندانه‌ای، دو فیلتر و لرزش
 function grunt(at,f0,f1,d,vol){const t=ac.currentTime+at,o=ac.createOscillator(),l=ac.createOscillator(),lg=ac.createGain(),am=ac.createGain(),v=ac.createGain();
@@ -3111,10 +3151,12 @@ function pigArt(f){
   const snout=pin(95,64,E(97.5,60.5,16,14,'#c94474',ln)+anim('p2-nose',99,59,E(99,59,16,14,'url(#p2Nose)',ln)+E(97,51.5,8,3.4,'url(#p2Glow)')+E(94,59,3,5,'url(#p2Hole)')+E(104,59,3,5,'url(#p2Hole)')+S('M91.5 63q2 2.5 4.5 .5M101.5 63.5q2.5 2 4.5-.5','#ffb9d0',1))
     +S('M82 73q8 5 15-1','#8e2450',2.2)+(q>.5?P('M88 75.5q1 8 5 8t4-8.5q-4 2-9 .5Z','#ff6f95','stroke="#8e2450" stroke-width="1.4"'):''),1+f*.06+q*.06);
   // سکه‌ها از شکاف بالا می‌آیند
-  const[kx,ky]=at(45,26.5);
+  const kx=R(cx-rx*.286),ky=R(cy-(ry-6)*.958);
   const flat=(x,y,a)=>'<g transform="translate('+R(x)+' '+R(y)+') rotate('+a+')">'+E(0,2.2,9,5.5,'#a96a00')+E(0,0,9,5.5,'url(#p2Gold)','stroke="#9a6200" stroke-width="1"')+E(0,0,5.8,3.4,'none','stroke="#fff3a8" stroke-width="1"')+'</g>';
   const round=E(0,0,8,8,'url(#p2Gold)','stroke="#9a6200" stroke-width="1.4"')+E(0,0,5,5,'none','stroke="#fff3a8" stroke-width="1.3"')+S('M0-2.5v5','#b87900',1.8);
-  const slot='<rect x="'+(kx-15)+'" y="'+R(ky-3.5)+'" width="30" height="7" rx="3.5" fill="#4a1028" stroke="url(#p2Gold)" stroke-width="2"/>';
+  // شکاف چسبیده به بدن: خمیده و هم‌راستا با انحنای پشت خوک
+  let sd='';for(let i=0;i<=8;i++){const d=-.55+i*.066;sd+=(i?'L':'M')+R(cx+d*rx)+' '+R(cy-(ry-6)*Math.sqrt(1-d*d))}
+  const slot=S(sd,'#b83a6e',8.5,'stroke-linejoin="round"')+S(sd,'#4a1028',5,'stroke-linejoin="round"');
   const peek=f>=.9?'<path d="M'+R(kx-8)+' '+ky+'a8 9 0 0 1 16 0Z" fill="url(#p2Gold)" stroke="#9a6200" stroke-width="1.3"/>'+S('M'+R(kx-4.5)+' '+R(ky-1)+'a4.5 5 0 0 1 9 0','#fff3a8',1.1):'';
   let pile='';[[-9,-2,-18,1.8],[9,-2,16,1.8],[0,-6,3,2.6],[-6,-10,-12,2.6],[7,-11,14,2.9],[-15,0,-30,3.5],[15,0,28,3.5],[1,-15,-6,3.6],[-9,-17,20,3.9],[9,-18,-22,3.9],[0,-23,8,4]].forEach(([x,y,a,from])=>{if(f>=from)pile+=flat(kx+x,ky+y,a)});
   let spill='';if(f>3.9){for(let i=0;i<8;i++)spill+='<g transform="translate('+kx+' '+R(ky-22)+')"><g class="p2-pop '+(i%2?'r':'l')+'" style="animation-delay:'+-i*.22+'s">'+round+'</g></g>';
@@ -3163,7 +3205,7 @@ function checkMark(total){const l=fatLvl(total);let old=0;try{old=+localStorage.
   if(l>old){idleAt=Date.now();const host=box.hidden?btn:box.querySelector('.pigCard');if(host){cheer(host.querySelector('svg'),l);dropCoins(l*2,host)}}}
 let seen=null;
 // بروزرسانی زنده: آجر هر بازیکنی که برسد، همان لحظه سکه داخل قلک می‌افتد (روی آیکون یا داخل پنجره‌ی باز)
-function live(){if(!name||btn.hidden)return;const p=load(),t=mineOf(p),zz=sleeping(p),key=t+(zz?'z':''),card=box.hidden?null:box.querySelector('#pigT')&&box.querySelector('.pigCard');
+function live(){if(!name||btn.hidden)return;const p=load(),t=mineOf(p),zz=sleeping(p),key=t+(zz?'z':'')+'-'+usesOf(p,name),card=box.hidden?null:box.querySelector('#pigT')&&box.querySelector('.pigCard');
   if(card)rank(p);
   if(card&&!zz&&card.querySelector(':scope>svg').dataset.l!=fatLvl(t)){open();return}
   const n=seen!==null&&t>seen?Math.min(5,Math.ceil((t-seen)/5)):0;seen=t;
@@ -3185,10 +3227,10 @@ const dayNo=t=>Math.floor((t+12600000)/86400000);
 // روز صفر پنج‌شنبه بود: باقی‌مانده بر ۷ ← ۶=چهارشنبه، ۰=پنج‌شنبه، ۱=جمعه، ۲=شنبه
 const startOf=w=>{let d=dayNo(Date.now())+1;while(d%7!==w)d++;return d*86400000-12600000}; // ۰۰:۰۰ بعدی به وقت ایران
 // تقسیم: فقط بر اساس آجرهای همین هفته
-function shares(p){return Object.entries(p.wk||{}).filter(([,k])=>k>0).map(([n,k])=>{const t=Math.min(k,BRICKS)*10;return{n,t,s:Math.round(t*(100+bonus(t))/100)}})}
+function shares(p){return Object.entries(p.wk||{}).filter(([,k])=>k>0).map(([n,k])=>{const t=Math.min(k,BRICKS)*10;return{n,t,s:Math.round(t*(100+bonus(t,usesOf(p,n)))/100)}})}
 function split(p){const now=Date.now(),list=shares(p);
   if(list.length){list.forEach(x=>p.owed[x.n]=(p.owed[x.n]||0)+x.s);p.last={id:now,list:list.map(x=>[x.n,x.s,x.t])}}
-  delete p.total;delete p.bal;p.wk={};while(p.next<=now)p.next+=WEEK}
+  delete p.total;delete p.bal;p.wk={};p.use={};while(p.next<=now)p.next+=WEEK}
 // رقابت قلک‌ها: فقط وقتی چیزی عوض شود دوباره ساخته می‌شود تا انیمیشن‌ها نپرند
 function rank(p){const host=box.querySelector('#pigRank');if(!host)return;
   const list=Object.keys(p.wk||{}).filter(n=>n!==name).concat(name).map(n=>({n,t:Math.min(p.wk[n]||0,BRICKS)*10})).sort((a,b)=>b.t-a.t||a.n.localeCompare(b.n,'fa'));
@@ -3198,8 +3240,8 @@ function rank(p){const host=box.querySelector('#pigRank');if(!host)return;
     row.className='pigRow'+(x.n===name?' me':'');row.innerHTML=!pigOpen()||p.last&&!x.t?SLEEP:fatPig(x.t);
     who.textContent=fa(i+1)+'. '+x.n;sum.textContent=fa(x.t)+' سکه';row.append(who,sum);return row}))}
 function open(){const p=load(),me=shares(p).find(x=>x.n===name),t=mineOf(p);
-  box.innerHTML='<div class="pigCard">'+(sleeping(p)?SLEEP:fatPig(t))+'<b>قلک تو: <span id="pigT">'+fa(t)+'</span> از '+fa(CAP)+' سکه</b>'+bar(t)+(pigOpen()?'⏳ تا شکستن: '+left(p.next):'😴 قلک خواب است؛ تا بیدار شدن: '+left(startOf(4)))+'<br>🧱 آجرهای حساب‌شده‌ی این هفته: <span id="pigB">'+fa((p.wk||{})[name]||0)+'</span> از '+fa(BRICKS)+'<br>🎁 سهم تو تا الان: <span id="pigS">'+fa(me?me.s:0)+'</span> سکه'+
-  '<div id="pigRank"></div><small style="display:block">هر کس قلک خودش را دارد؛ دوشنبه تا جمعه ساعت ۲۴:۰۰ پر می‌شود. فقط آجری که با دست خودت بگذاری ۱۰ سکه در قلک می‌ریزد، حداکثر هر ساعت یکی. جرثقیل و تسریع زمان و آجر فوری اثری ندارند.<br>💥 وقتی قلک بشکند این‌قدر می‌گیری:<br>• کمتر از ۱۳۰: همان مقدار<br>• ۱۳۰ سکه ← ۱۶۳<br>• ۲۵۰ سکه ← ۳۷۵<br>• ۳۸۰ سکه ← ۶۶۵<br>• ۵۰۰ سکه (۵۰ آجر) ← ۱۰۰۰</small><button type="button" id="pigX">بستن</button></div>';
+  box.innerHTML='<div class="pigCard">'+(sleeping(p)?SLEEP:fatPig(t))+'<b>قلک تو: <span id="pigT">'+fa(t)+'</span> از '+fa(CAP)+' سکه</b>'+bar(t,usesOf(p,name))+(pigOpen()?'⏳ تا شکستن: '+left(p.next):'😴 قلک خواب است؛ تا بیدار شدن: '+left(startOf(4)))+'<br>🧱 آجرهای حساب‌شده‌ی این هفته: <span id="pigB">'+fa((p.wk||{})[name]||0)+'</span> از '+fa(BRICKS)+'<br>🎁 سهم تو تا الان: <span id="pigS">'+fa(me?me.s:0)+'</span> سکه'+
+  '<p style="margin:8px 0;font-weight:800;color:#ffd21f">⚠️ سکه‌ی اضافه فقط بدون تقویتی (تسریع زمان، جرثقیل، آجر اجاره‌ای و خرید آجر) کامل است! استفاده‌ی اول ۵۰٪، دوم ۳۰٪، سوم ۱۵٪ و چهارم ۱۰٪ را حذف می‌کند.</p><div id="pigRank"></div><small style="display:block">هر کس قلک خودش را دارد؛ دوشنبه تا جمعه ساعت ۲۴:۰۰ پر می‌شود. فقط آجری که با دست خودت بگذاری ۱۰ سکه در قلک می‌ریزد، حداکثر هر ساعت یکی. آجر جرثقیل داخل قلک سکه نمی‌ریزد.<br>💥 وقتی قلک بشکند این‌قدر می‌گیری:<br>• کمتر از ۱۳۰: همان مقدار<br>• ۱۳۰ سکه ← ۱۴۳<br>• ۲۵۰ سکه ← ۲۸۸<br>• ۳۸۰ سکه ← ۴۹۴<br>• ۵۰۰ سکه (۵۰ آجر) ← ۷۵۰</small><button type="button" id="pigX">بستن</button></div>';
   box.hidden=false;rank(p);box.querySelector('#pigX').onclick=()=>box.hidden=true;
   const pig=box.querySelector('.pigCard>svg');pig.style.cursor='pointer';pig.onclick=()=>{oink();pig.animate([{transform:'none'},{transform:'scale(1.18,.82)'},{transform:'scale(.9,1.12) rotate(-6deg)'},{transform:'rotate(4deg)'},{transform:'none'}],{duration:450})}}
 // صدای شکستن: جیغ خوک، سه ترک، خرد شدن سرامیک و ریزش سکه
@@ -3239,6 +3281,31 @@ setInterval(()=>{const chat=document.getElementById('chBtn'),on=!!name&&document
   if(JSON.stringify(p)!==old)write(KEY,p);
   live();
   if(p.last&&p.last.list.some(x=>x[0]===name)&&bag.pig!==p.last.id&&box.hidden&&!paint&&!drag){bag.pig=p.last.id;saveBag();smash(p.last)}},1000);
+// تقویتی: ثبت استفاده، ترکیدن پله‌ی حذف‌شده و ترسیدن خوک
+window.pigBoost=(ms=0)=>{
+  // تقویتی ۲۴ ساعته است؛ اگر هیچ‌وقت به روزهای قلک نرسد حساب نمی‌شود
+  if(!pigOpen()&&!(ms&&[4,5,6,0,1].includes(dayNo(Date.now()+ms)%7)))return;
+  const p=load();if(Date.now()>=p.next)split(p);
+  const u=usesOf(p,name);if(u>=4)return;p.use=p.use||{};p.use[name]=u+1;write(KEY,p);
+  const k=4-u,t=mineOf(p),o=document.createElement('div');
+  o.style.cssText='position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:#000c;direction:rtl';
+  o.innerHTML='<div class="pigCard"><p style="margin:0 0 30px;font-weight:800;color:#ff8a8a">متأسفانه '+['اولین','دومین','سومین','چهارمین'][u]+' تقویتی را استفاده کردی و '+fa(PCT[k])+' درصد سکه‌ی اضافه را از دست دادی!</p>'+fatPig(t)+bar(t,u)+'<button type="button">باشه</button></div>';
+  document.body.append(o);o.querySelector('button').onclick=()=>o.remove();
+  // پله‌ی محکوم به نابودی اول بزرگ می‌شود و می‌لرزد
+  o.querySelector('[data-k="'+k+'"]').animate([0,1,2,3,4,5,6,7,8].map(i=>({transform:'translateX('+(i%2?4:-4)+'px) scale('+(1+i*.12)+')',color:i%2?'#ff4444':'#ffd21f'})),{duration:900,fill:'forwards'});
+  setTimeout(()=>{if(!o.isConnected)return;
+    const m=o.querySelector('[data-k="'+k+'"]'),r=m.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
+    o.querySelector('.pigMarks').outerHTML=bar(t,u+1).slice(bar(t,u+1).indexOf('<div class="pigMarks">'));
+    for(let i=0;i<22;i++){const c=document.createElement('div'),a=Math.random()*6.28,d=50+Math.random()*130,z=9+Math.random()*16;
+      c.style.cssText='position:fixed;z-index:100000;pointer-events:none;left:'+x+'px;top:'+y+'px;width:'+z+'px;height:'+z+'px;background:'+['#ffd21f','#ff8a00','#ff4444','#fff3a8'][i%4]+';clip-path:polygon(50% 0,100% 100%,0 70%)';
+      document.body.append(c);c.animate([{transform:'none',opacity:1},{transform:'translate('+Math.cos(a)*d+'px,'+(Math.sin(a)*d+50)+'px) rotate('+Math.random()*720+'deg)',opacity:0}],{duration:800,easing:'cubic-bezier(.1,.7,.4,1)',fill:'forwards'}).onfinish=()=>c.remove()}
+    const bm=document.createElement('div');bm.textContent='💥';bm.style.cssText='position:fixed;z-index:100000;pointer-events:none;font-size:90px;line-height:90px;left:'+(x-52)+'px;top:'+(y-45)+'px';document.body.append(bm);
+    bm.animate([{transform:'scale(.2)'},{transform:'scale(1.3)',offset:.3},{transform:'scale(1)',offset:.7},{transform:'scale(1.6)',opacity:0}],{duration:900,fill:'forwards'}).onfinish=()=>bm.remove();
+    audio(()=>{noise(0,.35,'lowpass',900,1.4);thud(0,160,40,.35,.9);noise(.04,.25,'highpass',2800,1);grunt(.35,480,950,.22,.8);grunt(.62,560,1100,.28,.8)});
+    o.querySelector('.pigCard').animate([{transform:'translate(-8px,3px)'},{transform:'translate(7px,-4px)'},{transform:'translate(-4px,2px)'},{transform:'none'}],{duration:300});
+    const pig=o.querySelector('svg.fp2');pig.style.transformOrigin='50% 100%';
+    pig.animate([{transform:'none'},{transform:'scale(1.15,.75)',offset:.08},{transform:'translateY(-34px) scale(.88,1.15)',offset:.22},{transform:'none',offset:.36},...[1,2,3,4,5,6,7,8].map(i=>({transform:'translateX('+(i%2?-5:5)+'px) scale(.96,.94)',offset:.36+i*.07})),{transform:'none'}],{duration:1700,delay:250});
+  },900)};
 // زدن روی آیکون: فشرده شدن قلک، باز شدن پنجره از روی آیکون و باز شدن در قلک
 let busy=false;
 btn.onclick=()=>{if(busy)return;busy=true;sleeping(load())?snore():oink();
