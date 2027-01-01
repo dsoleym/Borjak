@@ -1455,6 +1455,7 @@ function drawYard(){const full=yard.fund>=NEED;$('yard').hidden=false;
   $('yardFill').style.width=yard.fund/NEED*100+'%';$('give').hidden=full;const done=gave();$('give').disabled=done>0;
   $('give').textContent=done?'اهدا شد ✓':'اهدا '+fa(MAX)+' 🟡'}
 function refill(){if(truck||yard.stock>0||yard.fund<NEED)return;yard={stock:PACK,fund:0};saveYard();drawYard();truck={t:performance.now(),n:0};say('وانت آبی دارد آجر می‌آورد! 🚚');toon(180,320,.6,20)}
+$('yard').addEventListener('pointerdown',()=>showCount());
 $('give').onclick=()=>{if(gave()){drawYard();return}const want=Math.min(MAX,NEED-yard.fund),c=coins(),n=Math.min(want,c);if(want<=0)return;if(n<=0){noCoins(want);return}
   bag.spent+=n;saveBag();yard.fund+=n;try{NET.setItem(key()+':give',JSON.stringify({day:today(),n}))}catch(e){}saveYard();sound(880,.2);drawYard();refill()};
 const hash2=(i,n)=>{const v=Math.sin(i*127.1+n*311.7)*43758.5453;return v-Math.floor(v)};
@@ -1468,11 +1469,13 @@ const LS=new Map();
 // آجرهای توده: همان آجر سوراخ‌دار برجک، با همان وضوح
 function looseSprite(v){const src=tops[0][v];let c=LS.get(src);if(!c){const d0=D;D=Math.min(6,D*3);const[cc,x]=canvas(bw*1.5,bh*2),main=g;D=d0;g=x;solid(0,bh/2,bw,bh,0);x.drawImage(src,0,bh/2,bw,bh);g=main;LS.set(src,c=cc)}return c}
 function loose(i,x,y,a,k=PK,shade=true,named=false){g.save();g.translate(x,y);g.rotate(a);if(shade){g.fillStyle='#0004';g.fillRect(-bw*k/2+2,-bh*k/2+4,bw*k,bh*k)}g.scale(k,k);if(named)brick(i,0,-bw/2,-bh/2);else g.drawImage(looseSprite((i*7)%4),-bw/2,-bh,bw*1.5,bh*2);g.restore()}
-let countT=0;const showCount=()=>countT=performance.now()+5000;
+let countT=0,yardT=0;const showCount=()=>{countT=performance.now()+5000;$('yard').classList.add('show');clearTimeout(yardT);yardT=setTimeout(()=>$('yard').classList.remove('show'),4400)};
+// آیا لمس روی توده‌ی آجرها (یا جای خالی آن) بوده است؟
+function onPile(x,y){const p=slots(),w=bw*PK/2,h=bh*PK/2;y-=Y;return x>Math.min(...p.map(s=>s.x))-w&&x<Math.max(...p.map(s=>s.x))+w&&y>Math.min(...p.map(s=>s.y))-h-8&&y<Math.max(...p.map(s=>s.y))+h+8}
 function pile(q,count,has=i=>i<count,hop=()=>0){
   slots(q).forEach((p,i)=>{if(has(i))loose(i,p.x,p.y-hop(i),p.a)});
   g.save();g.direction='rtl';g.textAlign='center';g.fillStyle='#fff';g.strokeStyle='#3a2414';g.lineWidth=4;g.lineJoin='round';
-  const x=W-48,up=0;g.globalAlpha=clamp((countT-performance.now())/600);if(g.globalAlpha>0&&performance.now()<countT)[[fa(yard.stock),30,0],['آجر باقی مانده',13,20]].forEach(([a,f,d])=>{g.font=f+'px Lalezar,Vazirmatn,Tahoma';g.strokeText(a,x,H-190+d-up);g.fillText(a,x,H-190+d-up)});g.restore()}
+  const x=W-48,top=$('yard').getBoundingClientRect().top-Y;g.globalAlpha=clamp((countT-performance.now())/600);if(g.globalAlpha>0&&performance.now()<countT)[[fa(yard.stock),30,0],['آجر باقی مانده',13,20]].forEach(([a,f,d])=>{g.font=f+'px Lalezar,Vazirmatn,Tahoma';g.strokeText(a,x,top-26+d);g.fillText(a,x,top-26+d)});g.restore()}
 // ترتیب ریختن: لایه به لایه از پایین، ولی داخل هر لایه پراکنده
 const RANK=(()=>{const rank=[];let base=0;LAYERS.forEach(m=>{[...Array(m).keys()].map(j=>base+j).sort((a,b)=>hash2(a,7)-hash2(b,7)).forEach((i,k)=>rank[i]=base+k);base+=m});return rank})();
 const TK_POUR=2.3,TK_GAP=.06,TK_FLY=.7,TK_LEAVE=6.8,TK_END=8.6;
@@ -1680,7 +1683,7 @@ cv.onpointerdown=e=>{if(!name)return;if(pinchDown(e))return;cv.setPointerCapture
   if(paint){paint.down=true;paint.x=e.clientX;paint.y=e.clientY-45;rub(e.clientX,e.clientY);return}
   if(birdTap(U(e.clientX,e.clientY).x,U(e.clientX,e.clientY).y))return;
   craneTap(U(e.clientX,e.clientY).x,U(e.clientX,e.clientY).y);
-  showCount();
+  if(onPile(e.clientX,e.clientY))showCount();
   if(PIT<.1&&data.length<TOTAL&&yard.stock&&!truck&&!craneOn()&&!wait()&&Math.abs(e.clientX-q.x)<bw&&Math.abs(e.clientY-q.y-Y)<45){stop360();rot=trot;PIT=0;drag={x:e.clientX,y:e.clientY,t:performance.now()};H0.on=false;sfx('grab');setTimeout(()=>poke(.15),20)}
   else pan={x:e.clientX,y:e.clientY,r:rot,c:tY,moved:0}};
 cv.onpointermove=e=>{if(pinchMove(e))return;if(tomMove(e))return;if(paint){if(paint.down)rub(e.clientX,e.clientY);return}if(drag){drag.x=e.clientX;drag.y=e.clientY}else if(pan){pan.moved=Math.max(pan.moved,Math.hypot(e.clientX-pan.x,e.clientY-pan.y));rot=trot=pan.r-(e.clientX-pan.x)/R;if(ORB){if(pan.p===undefined)pan.p=PIT;PIT=Math.max(0,Math.min(1.35,pan.p+(e.clientY-pan.y)*.007))}else Y=tY=Math.max(0,Math.min(maxY(Z),pan.c+e.clientY-pan.y))}};
@@ -2767,7 +2770,9 @@ function spendFx(d){
 }
 </script>
 <style>
-#yard{bottom:calc(env(safe-area-inset-bottom,0px) + 180px)!important}
+#yard{bottom:calc(env(safe-area-inset-bottom,0px) + 178px)!important;opacity:0;visibility:hidden;transition:opacity .6s,visibility 0s .6s}
+#yard button{white-space:nowrap;width:auto}
+#yard.show{opacity:1;visibility:visible;transition:opacity .2s}
 #memBtn{position:fixed;z-index:4;right:5px;bottom:calc(env(safe-area-inset-bottom,0px) + 78px);width:86px;margin:0;padding:4px 2px 3px;border-radius:16px;border:2px solid #ffc62e;background:linear-gradient(#6a3d22,#33190b);color:#fff3df;box-shadow:0 4px 0 #7c4a10;font:13px/1.4 Lalezar,Vazirmatn,Tahoma}
 #memBtn svg{display:block;width:52px;height:46px;margin:0 auto}#memBtn.lock svg{filter:saturate(.35) brightness(.8)}#memBtn .lk{position:absolute;top:-7px;left:-7px;font-size:17px}
 #memArrow{position:fixed;z-index:8;right:96px;bottom:calc(env(safe-area-inset-bottom,0px) + 90px);display:flex;align-items:center;gap:6px;direction:ltr;pointer-events:none;animation:memNudge .6s infinite alternate ease-in-out}
