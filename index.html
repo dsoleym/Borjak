@@ -23,6 +23,7 @@ input,button{width:100%;font-size:17px;padding:12px;border-radius:10px;margin-to
 button{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:800;cursor:pointer}
 #pal{left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 92px);padding:8px 10px;width:max-content;max-width:96vw;text-align:center}
 #pal div{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:6px;max-width:314px}
+#pal button#palClose{width:auto;height:auto;display:block;margin:10px auto 0;padding:7px 16px;border-radius:12px;background:#c0392b;color:#fff;font:bold 13px Vazirmatn,Tahoma,sans-serif}
 #pal button{width:34px;height:34px;margin:0;padding:0;border-radius:50%;border:2px solid #fff}
 #msg{z-index:9;left:50%;top:40%;transform:translate(-50%,-50%);padding:16px 22px;font-weight:800;text-align:center;width:max-content;max-width:90vw;pointer-events:none}
 #start{width:min(78vw,270px);padding:16px 18px 18px;border:3px solid var(--ink);border-radius:24px;box-shadow:0 7px 0 #0004,0 14px 30px #0004}
@@ -40,7 +41,7 @@ button{background:var(--accent);border-color:var(--accent);color:#fff;font-weigh
 #hud{background:linear-gradient(#4a2c1c,#2b180e);color:#fff3df;border:3px solid #ffc62e;border-radius:20px;box-shadow:0 5px 0 #7c4a10,0 10px 24px #0006;max-width:420px;margin:0 auto}
 #line{align-items:center}
 #num{font-size:30px;color:#ffc62e;text-shadow:0 3px 0 #0008}
-#bar{height:18px;margin-top:6px;border-radius:99px;background:#0007;padding:3px;direction:rtl}
+#bar{height:18px;margin-top:6px;border-radius:99px;background:#0007;padding:3px;direction:ltr}
 #fill{display:block;height:100%;min-width:12px;border-radius:99px;background:repeating-linear-gradient(115deg,#ffc62e 0 10px,#ff8a2a 10px 20px);box-shadow:inset 0 3px #fff6;transition:width .5s}
 #hud{left:80px;padding:5px 10px 7px;border-width:2px;border-radius:14px;margin:0;max-width:none;font-size:13px}
 #num{font-size:19px}
@@ -66,6 +67,10 @@ button{background:var(--accent);border-color:var(--accent);color:#fff;font-weigh
 .galaxy::before{content:'✦  ·   ✦    ·  ✦';position:absolute;inset:0;display:grid;place-items:center;white-space:pre;color:#fff;font-size:13px;letter-spacing:8px;animation:gtwinkle 1.4s ease-in-out infinite alternate;pointer-events:none}
 #pal button.galaxy::before{content:'✦';letter-spacing:0}
 #items button.galaxy:disabled{opacity:.9}
+#items button.fancy,#pal button.fancy{position:relative;background:var(--fx)!important;background-size:300% 100%!important;animation:gflow 4s linear infinite}
+#items button.fancy{color:#fff;box-shadow:0 0 0 2px #ffd76a,0 0 14px #ffd76a88;text-shadow:0 1px 3px #000,0 0 5px #000}
+#items button.fancy i{background:var(--fx)!important;border:2px solid #fff}
+#items button.fancy:disabled{opacity:.9}
 @keyframes gflow{from{background-position:0 0}to{background-position:-300% 0}}
 @keyframes gshine{0%{left:-45%}70%,100%{left:125%}}
 @keyframes gtwinkle{from{opacity:.1}to{opacity:.8}}
@@ -187,7 +192,7 @@ button{background:var(--accent);border-color:var(--accent);color:#fff;font-weigh
 <button type="button" id="shopBtn" hidden aria-label="فروشگاه"><svg viewBox="0 0 48 40" aria-hidden="true"><path d="M7 17H41V37H7Z" fill="#fff3df"/><path d="M20 37V25H29V37Z" fill="#7c4a10"/><path d="M7 3H41L45 14Q40 21 35 14Q30 21 24 14Q18 21 13 14Q8 21 3 14Z" fill="#e8452f" stroke="#fff3df" stroke-width="2"/></svg>فروشگاه</button>
 <div id="shop" hidden><div id="sheet"><h2>فروشگاه</h2><p>سکه‌های تو: <b id="coins"></b> 🟡</p><div id="items"></div><p class="hint">هر آجری که بگذاری ۵ سکه می‌گیری</p><button type="button" id="shopClose">برگشت به ساختن</button></div></div>
 <div id="err" role="alert" hidden></div><div id="yard" hidden><span id="yardTxt"></span><div><i id="yardFill"></i></div><button type="button" id="give">اهدای تا ۱۰ سکه 🟡</button></div>
-<div id="pal" class="box" hidden>آجرت را لمس کن و رنگ بزن<div></div></div>
+<div id="pal" class="box" hidden>آجرت را لمس کن و رنگ بزن<div></div><button id="palClose" type="button">✖ بستن (بی‌رنگ بماند)</button></div>
 <button type="button" id="quit" class="box" hidden style="bottom:calc(env(safe-area-inset-bottom,0px) + 12px);left:12px;width:auto;margin:0;background:var(--card);color:var(--ink)">بستن</button>
 <div id="msg" class="box" hidden></div>
 <style id="hideStart">#start{visibility:hidden!important}</style>
@@ -407,7 +412,7 @@ const NET=window.NET;
 </script>
 <script>
 const $=id=>document.getElementById(id),cv=$('c');let g=cv.getContext('2d');
-const COLORS=['#b5482c','#d9772f','#e0b23c','#5e8c4a','#2f7f8f','#3d5a9e','#7d4a8f','#e8dfd0','#f2b50f','#e8649a','#d6202a','#1fb5ad','#0f8a5f','#1c3fae','#6a1b9a','#23232b','#d99a86','#ff7f6b','#5bbcf0','#8fce3f','#b58ae6','#e0218a','#8e1638','#00a3c4','#4a22b8'];
+const COLORS=['#b5482c','#d9772f','#e0b23c','#5e8c4a','#2f7f8f','#3d5a9e','#7d4a8f','#e8dfd0','#f2b50f','#e8649a','#d6202a','#1fb5ad','#0f8a5f','#1c3fae','#6a1b9a','#23232b','#d99a86','#ff7f6b','#5bbcf0','#8fce3f','#b58ae6','#e0218a','#8e1638','#00a3c4','#4a22b8','#3a1410','#8fd8f5','#0d5c63','#cfe6ff','#d9a313','#120a24','#1b2a5e','#0d4a2e','#a3200a','#6a2fd0','#f59e0b'];
 // آجر کهکشانی: ویژه‌ترین آجر فروشگاه
 const GALAXY=24,GALAXY_CSS='linear-gradient(115deg,#0b1050,#5a1fc4 35%,#e0369e 62%,#19d3c5)';
 function galaxyBrick(src,seed){
@@ -416,8 +421,319 @@ function galaxyBrick(src,seed){
   let n=seed*97+13;const r=()=>(n=(n*16807)%2147483647)/2147483647;
   for(let i=0;i<45;i++){x.fillStyle=r()<.2?'#ffe9a8':'#ffffffcc';x.beginPath();x.arc(r()*w,r()*h,Math.max(.5,h*(.008+r()*.018)),0,7);x.fill()}
   x.strokeStyle='#ffd76a';x.lineWidth=Math.max(2,h*.09);x.strokeRect(h*.06,h*.06,w-h*.12,h-h*.12);return img}
+// رنگ‌های اسطوره‌ای: هر کدام بافت و جلوه‌ی متحرک خودش را دارد
+const FANCY={
+  35:{ink:'#ffffff',css:'linear-gradient(115deg,#7a3300,#f59e0b,#ffe066,#f59e0b,#7a3300)',stops:['#ffd54a','#f59e0b','#b45309']},
+  30:{ink:'#ffe6c2',css:'linear-gradient(115deg,#000,#2a0f52,#ff7a1a,#000,#7b2cff,#000)',stops:['#05020c','#160a30','#05020c']},
+  31:{ink:'#e8f4ff',css:'linear-gradient(115deg,#070b1f,#1b3a8f,#8fd8ff,#1b3a8f,#070b1f)',stops:['#060a1c','#1a2a66','#0a0f28']},
+  32:{ink:'#fff3a8',css:'linear-gradient(115deg,#04240f,#0f8a45,#d7b326,#0f8a45,#04240f)',stops:['#0a4a2a','#0f6b3a','#043018']},
+  33:{ink:'#fff6cf',css:'linear-gradient(115deg,#4a0500,#e0300a,#ff9a00,#ffe45c,#ff9a00,#4a0500)',stops:['#3a0400','#8f1505','#e0560a']},
+  34:{ink:'#ffffff',css:'linear-gradient(115deg,#ff3d7f,#ffb13d,#f8ff5a,#3dffa8,#3dc8ff,#9a5cff,#ff3d7f)',stops:['#3a1470','#6a2fd0','#1b1050']},
+  25:{ink:'#ffd27a',css:'linear-gradient(115deg,#1a0705,#7a1408,#ff5a00,#ffc21a,#ff5a00,#1a0705)',stops:['#120504','#3a0d07','#120504']},
+  26:{ink:'#0b4a6e',css:'linear-gradient(115deg,#e9fbff,#7fd6f7,#2f8fd0,#ffffff,#7fd6f7,#e9fbff)',stops:['#eafcff','#7fd0f2','#3a93d0']},
+  27:{ink:'#eafff4',css:'linear-gradient(115deg,#04142b,#0fd18a,#19b5d3,#8a4fe0,#0fd18a,#04142b)',stops:['#04142b','#0a3a4a','#1a0f3d']},
+  28:{ink:'#23406e',css:'linear-gradient(115deg,#ffffff,#bfe0ff,#ffd6f5,#c9fff0,#ffffff,#bfe0ff)',stops:['#ffffff','#c4ddff','#f6d9ff']},
+  29:{ink:'#5a0f1e',css:'linear-gradient(115deg,#7a4a00,#d9a313,#fff1a8,#d9a313,#7a4a00)',stops:['#fff0a0','#e0ab1c','#9a6400']}};
+// ققنوس فریادزن و دروازه‌ی کیهان (متحرک)
+// آجر خندان: دهان باز و شیطنت‌آمیز که کل آجر را پر می‌کند
+function tongueSkin(g,cx,cy,rx,ry,h){g.save();g.beginPath();g.ellipse(cx,cy,rx,ry,0,0,7);g.clip();
+  for(let k=0;k<60;k++){const q=(k*.618)%1,v=(k*.377)%1,a=cx+(q-.5)*rx*2,b=cy+(v-.5)*ry*2,r=h*(.006+.004*(k%3));g.fillStyle='#a8102e55';g.beginPath();g.arc(a,b+r*.7,r,0,7);g.fill();g.fillStyle='#ffb3c199';g.beginPath();g.arc(a,b,r*.8,0,7);g.fill()}
+  g.fillStyle='#ffffff77';g.beginPath();g.ellipse(cx-rx*.4,cy-ry*.5,rx*.3,ry*.14,-.15,0,7);g.fill();g.restore()}
+const laughTex=new Map();
+function laughBrick(w,h){const W=Math.round(w*2),H=Math.round(h*2),key=W+'x'+H;let m=laughTex.get(key);if(m)return m;
+  m=document.createElement('canvas');m.width=W;m.height=H;const x=m.getContext('2d');let n=977;const r=()=>(n=(n*16807)%2147483647)/2147483647;
+  for(let k=0;k<70;k++){const a=r()*W,b=r()*H,s=H*(.04+r()*.14),q=x.createRadialGradient(a,b,0,a,b,s);q.addColorStop(0,k%2?'#ff8a3d2e':'#0000004a');q.addColorStop(1,'#0000');x.fillStyle=q;x.fillRect(a-s,b-s,s*2,s*2)}
+  for(let k=0;k<420;k++){const a=r()*W,b=r()*H,s=H*(.005+r()*.012);x.fillStyle='#00000088';x.fillRect(a,b+s*.8,s,s);x.fillStyle=k%3?'#ffb37055':'#ffe0a888';x.fillRect(a,b,s,s)}
+  x.lineCap=x.lineJoin='round';
+  for(let k=0;k<7;k++){let a=k%2?r()*W:(k<3?0:W),b=k%2?(k<4?0:H):r()*H;const P=[[a,b]];for(let j=0;j<4;j++){a+=(W/2-a)*.07+(r()-.5)*H*.22;b+=(H/2-b)*.1+(r()-.5)*H*.18;P.push([a,b])}
+    for(const[c,lw]of[['#00000099',.028],['#ff6a0088',.013],['#ffd27a',.004]]){x.strokeStyle=c;x.lineWidth=H*lw;x.beginPath();P.forEach((v,j)=>x[j?'lineTo':'moveTo'](...v));x.stroke()}}
+  const e=H*.06,side=(P,c)=>{x.fillStyle=c;x.beginPath();P.forEach((v,j)=>x[j?'lineTo':'moveTo'](...v));x.fill()};
+  side([[0,0],[W,0],[W-e,e],[e,e]],'#ffcf8a66');side([[0,0],[e,e],[e,H-e],[0,H]],'#ffb06a44');side([[W,0],[W,H],[W-e,H-e],[W-e,e]],'#00000077');side([[0,H],[e,H-e],[W-e,H-e],[W,H]],'#00000099');
+  if(laughTex.size>12)laughTex.clear();laughTex.set(key,m);return m}
+function laughArt(g,x,y,w,h,t,named,tk=0){
+  const T=3.4,c=t%T,sm=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v)},env=sm(c/.3)*(1-sm((c-2.5)/.4));
+  const n0=Math.floor(c*4.6),beat=Math.pow(Math.abs(Math.sin(Math.PI*c*4.6)),.65)*(1-.035*n0),ha=env*Math.max(0,beat),op=Math.max(env*(.25+.75*Math.max(0,beat)),tk*.7);
+  const W2=w*(named?.17:.47)*(1+.02*env-.035*ha),cx=x+w*(named?.18:.5),H2=h;
+  const bg=g.createRadialGradient(cx,y+h*.6,0,cx,y+h*.6,w*.65);bg.addColorStop(0,'#5a1a08');bg.addColorStop(.6,'#1d0a10');bg.addColorStop(1,'#07040a');g.fillStyle=bg;g.fillRect(x,y,w,h);
+  const gl=g.createRadialGradient(cx,y+h*.7,0,cx,y+h*.7,W2*1.1);gl.addColorStop(0,`rgba(255,120,0,${.55*ha})`);gl.addColorStop(1,'#ff780000');g.fillStyle=gl;g.fillRect(x,y,w,h);
+  g.drawImage(laughBrick(w,h),x,y,w,h);
+  for(let n=0;n<14;n++){const q=(t*(.35+(n%4)*.09)+n*.137)%1,a=x+w*(named?.36*((n*.273)%1):(n*.273)%1)+Math.sin(t*3+n)*h*.04,b=y+h*(1.05-q*1.1);g.globalAlpha=(1-q)*(.3+.7*env);g.fillStyle=n%3?'#ff9a1f':'#ffe27a';g.beginPath();g.arc(a,b,h*.017*(1-q*.6),0,7);g.fill()}g.globalAlpha=1;
+  if(!named){g.lineWidth=h*.03;for(let n=0;n<3;n++){const q=(c*1.53+n/3)%1;g.strokeStyle=`rgba(255,200,90,${(1-q)*env*.6})`;for(const d of[-1,1]){g.beginPath();g.ellipse(cx,y+h*.65,W2*(.85+q*.35),h*(.3+q*.5),0,d>0?-.6:Math.PI-.6,d>0?.6:Math.PI+.6);g.stroke()}}}
+  g.save();g.translate(cx+Math.sin(t*23)*h*.012*env,y+h*.5-ha*h*.06+Math.sin(t*2)*h*.008);g.rotate(Math.sin(c*4.5)*.035*env+Math.sin(t*31)*.012*ha);g.translate(0,h*.035);g.scale(.93,.89);g.scale(1+.025*(env*.6-ha),1+.05*ha-.015*env);g.lineCap='round';g.lineJoin='round';
+  // چشم‌ها: هنگام خنده بسته و خمیده می‌شوند
+  const ey=1-sm(env*1.35);
+  for(const d of[-1,1]){const e2=d>0?Math.max(ey,tk):ey*(1-tk);g.save();g.scale(d,1);g.shadowColor='#ffb300';g.shadowBlur=h*.18;
+    if(d>0&&tk>.3){const a=W2*.4,b=-h*.27,rx=h*.15,ry=h*.125*laughSm((tk-.3)/.4),dx=Math.sin(t*2.7)*h*.018;
+      const O=(u,v,p,q,col)=>{g.fillStyle=col;g.beginPath();g.ellipse(u,v,Math.max(0,p),Math.max(0,q),0,0,7);g.fill()};
+      g.save();g.shadowColor='#000d';g.shadowBlur=h*.1;g.shadowOffsetY=h*.06;O(a,b,rx*1.16,ry*1.18,'#7a2d05');g.restore();const sc=g.createRadialGradient(a-rx*.35,b-ry*.45,h*.005,a,b,rx*1.05);sc.addColorStop(0,'#ffffff');sc.addColorStop(.6,'#fff1c4');sc.addColorStop(1,'#c9822c');O(a,b,rx,ry,sc);g.shadowBlur=0;g.save();g.beginPath();g.ellipse(a,b,rx,Math.max(0,ry),0,0,7);g.clip();const ir=g.createRadialGradient(a+dx,b+h*.06,h*.005,a+dx,b+h*.035,h*.085);ir.addColorStop(0,'#ffe27a');ir.addColorStop(.55,'#ff9500');ir.addColorStop(1,'#8a2f00');O(a+dx,b+h*.035,h*.082,h*.082,ir);for(let k=0;k<22;k++){const an=k*.2856,c1=Math.cos(an),s1=Math.sin(an);g.strokeStyle=k%2?'#ffd23fcc':'#7a2800aa';g.lineWidth=h*.006;g.beginPath();g.moveTo(a+dx+c1*h*.045,b+h*.04+s1*h*.045);g.lineTo(a+dx+c1*h*.078,b+h*.037+s1*h*.078);g.stroke()}
+      g.strokeStyle='#4a1500';g.lineWidth=h*.012;g.beginPath();g.arc(a+dx,b+h*.035,h*.08,0,7);g.stroke();O(a+dx,b+h*.042,h*.044,h*.05,'#1a0500');
+      const lid=g.createLinearGradient(0,b-ry,0,b);lid.addColorStop(0,'#6b2205aa');lid.addColorStop(1,'#6b220500');g.fillStyle=lid;g.fillRect(a-rx,b-ry,rx*2,ry);O(a+dx-h*.027,b+h*.012,h*.024,h*.024,'#fff');O(a+dx+h*.026,b+h*.064,h*.01,h*.01,'#ffffffcc');g.restore();
+      g.strokeStyle='#ffd21f';g.lineWidth=h*.035;g.beginPath();g.ellipse(a,b,rx,Math.max(0,ry),0,0,7);g.stroke();
+      g.strokeStyle='#3a0d00';g.lineWidth=h*.028;g.beginPath();g.ellipse(a,b,rx*1.04,Math.max(0,ry*1.07),0,3.5,5.95);g.stroke();for(const[an,l]of[[5.3,.05],[5.7,.055],[6.05,.045]]){const px=a+Math.cos(an)*rx*1.05,py=b+Math.sin(an)*ry*1.08;g.strokeStyle='#ffd21f';g.lineWidth=h*.018;g.beginPath();g.moveTo(px,py);g.quadraticCurveTo(px+h*l*.6,py-h*l*.2,px+h*l,py-h*l*.8);g.stroke()}}
+    else if(e2>.08){g.translate(0,-H2*.29);g.scale(1,e2);g.translate(0,H2*.29);g.fillStyle='#ffd21f';g.beginPath();g.moveTo(W2*.13,-H2*.2);g.quadraticCurveTo(W2*.3,-H2*.43,W2*.68,-H2*.43);g.quadraticCurveTo(W2*.48,-H2*.17,W2*.13,-H2*.2);g.fill();
+      g.shadowBlur=0;g.fillStyle='#200800';g.beginPath();g.ellipse(W2*(.33+.04*Math.sin(t*3.1)),-H2*(.28-.035*tk),h*.032,h*.065,0,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(W2*(.31+.04*Math.sin(t*3.1)),-H2*(.31-.035*tk),h*.018,0,7);g.fill()}
+    else{g.save();g.shadowColor='#000c';g.shadowBlur=h*.09;g.shadowOffsetY=h*.05;const lg=g.createRadialGradient(W2*.33,-H2*.4,h*.01,W2*.4,-H2*.3,h*.24);lg.addColorStop(0,'#ffd98a');lg.addColorStop(.45,'#e0761a');lg.addColorStop(1,'#6b2205');g.fillStyle=lg;g.beginPath();g.moveTo(W2*.14,-H2*.23);g.quadraticCurveTo(W2*.38,-H2*(.52+.03*ha),W2*.65,-H2*.3);g.quadraticCurveTo(W2*.39,-H2*.33,W2*.14,-H2*.23);g.fill();g.restore();
+      g.strokeStyle='#4a1500';g.lineWidth=h*.09;g.beginPath();g.moveTo(W2*.15,-H2*.215);g.quadraticCurveTo(W2*.38,-H2*(.45+.03*ha),W2*.64,-H2*.285);g.stroke();g.strokeStyle='#ffd21f';g.lineWidth=h*.06;g.beginPath();g.moveTo(W2*.15,-H2*.23);g.quadraticCurveTo(W2*.38,-H2*(.47+.03*ha),W2*.64,-H2*.3);g.stroke();
+      g.shadowBlur=0;g.strokeStyle='#fff6c2';g.lineWidth=h*.022;g.beginPath();g.moveTo(W2*.15,-H2*.23);g.quadraticCurveTo(W2*.38,-H2*(.47+.03*ha),W2*.64,-H2*.3);g.stroke();g.strokeStyle='#ffd21f';
+      g.lineWidth=h*.022;g.beginPath();g.moveTo(W2*.65,-H2*.34);g.lineTo(W2*.76,-H2*.39);g.moveTo(W2*.65,-H2*.29);g.lineTo(W2*.77,-H2*.29);g.stroke()}
+    g.restore()}
+  for(const d of[-1,1]){const a=d*W2*.8,b=-H2*.2,ck=g.createRadialGradient(a,b,0,a,b,h*.16);ck.addColorStop(0,`rgba(255,60,90,${.35+.4*Math.max(env,tk)})`);ck.addColorStop(1,'#ff3c5a00');g.fillStyle=ck;g.beginPath();g.arc(a,b,h*.16,0,7);g.fill()
+    const lift=h*(.025*Math.max(0,ha)+(d>0?.02*tk:0));g.strokeStyle='#ffb300';g.lineWidth=h*.035;g.beginPath();g.moveTo(d*W2*.17,-h*.4-lift*.3);g.quadraticCurveTo(d*W2*.4,-h*.465-lift,d*W2*.62,-h*.43-lift*.6);g.stroke()}
+  // دهان
+  const top=-H2*.08,bot=H2*(.14+.28*op),lip=top+H2*(.19-.06*op),mouth=()=>{g.beginPath();g.moveTo(-W2,-H2*.2);g.quadraticCurveTo(-W2*.45,lip,0,top+H2*.08);g.quadraticCurveTo(W2*.45,lip,W2,-H2*.2);g.quadraticCurveTo(W2*.62,bot+H2*.08,0,bot+H2*.08);g.quadraticCurveTo(-W2*.62,bot+H2*.08,-W2,-H2*.2);g.closePath()};
+  laughM={m:g.getTransform(),bot,W2,H2,ty:bot+H2*.08-op*H2*.05};
+  const inner=g.createLinearGradient(0,top,0,bot);inner.addColorStop(0,'#1a0000');inner.addColorStop(1,'#d4380d');mouth();g.fillStyle=inner;g.fill();g.save();mouth();g.clip();
+  const tg=g.createLinearGradient(0,top,0,bot);tg.addColorStop(0,'#fffdf0');tg.addColorStop(1,'#ffd98a');g.fillStyle=tg;g.strokeStyle='#7a3b00';g.lineWidth=h*.012;
+  g.fillStyle=tg;
+  const q=(a,b,c,u)=>(1-u)*(1-u)*a+2*u*(1-u)*b+u*u*c;
+  for(const d of[-1,1])for(let n=0;n<7;n++){const u=n/7,v=(n+1)/7,m=(u+v)/2;
+    const p=z=>[d*q(W2,W2*.45,0,z),q(-H2*.2,lip,top+H2*.08,z)],e=z=>[d*q(W2,W2*.62,0,z),q(-H2*.2,bot+H2*.08,bot+H2*.08,z)];
+    for(const[fn,dir]of[[p,1],[e,-1]]){const A=fn(u),B=fn(v),C=fn(m),len=dir*H2*(.07+.09*m);g.beginPath();g.moveTo(A[0],A[1]-dir*h*.03);g.lineTo(B[0],B[1]-dir*h*.03);g.lineTo(C[0],C[1]+len);g.closePath();g.fill();g.stroke()}}
+  {const ty=bot+H2*.08-op*H2*.05+Math.sin(t*27)*h*.014*env,tn=g.createRadialGradient(0,ty-H2*.08,0,0,ty,W2*.34);tn.addColorStop(0,'#ff9aae');tn.addColorStop(.6,'#ff4f6d');tn.addColorStop(1,'#a8102e');g.fillStyle=tn;g.beginPath();g.ellipse(0,ty,W2*.32,H2*.145,0,0,7);g.fill();tongueSkin(g,0,ty,W2*.32,H2*.145,h);g.strokeStyle='#a8102e';g.lineWidth=h*.016;g.beginPath();g.moveTo(0,ty-H2*.11);g.quadraticCurveTo(Math.sin(t*13)*h*.022,ty-H2*.04,0,ty+H2*.03);g.stroke();g.strokeStyle='#7a3b00';g.lineWidth=h*.012}
+  const th=g.createRadialGradient(0,(top+bot)*.5+H2*.06,0,0,(top+bot)*.5+H2*.06,W2*.55);th.addColorStop(0,'#1a000455');th.addColorStop(.55,'#3a040822');th.addColorStop(1,'#3a040800');g.globalCompositeOperation='multiply';g.fillStyle=th;g.fillRect(-W2,-H2*.2,W2*2,H2);g.globalCompositeOperation='source-over';
+  for(const d of[-1,1])for(let n=0;n<7;n++){const u=n/7,v=(n+1)/7,m=(u+v)/2;
+    const P=z=>[d*q(W2,W2*.45,0,z),q(-H2*.2,lip,top+H2*.08,z)],E=z=>[d*q(W2,W2*.62,0,z),q(-H2*.2,bot+H2*.08,bot+H2*.08,z)];
+    for(const[fn,dir]of[[P,1],[E,-1]]){const A=fn(u),B=fn(v),C=fn(m),len=dir*H2*(.07+.09*m),tip=C[1]+len;g.fillStyle='#b9772f88';g.beginPath();g.moveTo(C[0],C[1]);g.lineTo(B[0],B[1]);g.lineTo(C[0],tip);g.closePath();g.fill();g.strokeStyle='#ffffffee';g.lineWidth=h*.008;g.beginPath();g.moveTo(A[0]+(C[0]-A[0])*.35,A[1]+dir*h*.012);g.lineTo(C[0]-(C[0]-A[0])*.08,C[1]+len*.72);g.stroke()}}
+  const sd=g.createLinearGradient(0,top,0,top+H2*.24);sd.addColorStop(0,'#2a050055');sd.addColorStop(1,'#2a050000');g.fillStyle=sd;g.fillRect(-W2,-H2*.2,W2*2,H2*.44);
+  g.strokeStyle='#c2264a';g.lineWidth=h*.055;g.beginPath();g.moveTo(-W2,-H2*.2);g.quadraticCurveTo(-W2*.45,lip,0,top+H2*.08);g.quadraticCurveTo(W2*.45,lip,W2,-H2*.2);g.stroke();
+  g.strokeStyle='#ff8fa3aa';g.lineWidth=h*.012;g.stroke();
+  for(const d of[-1,1])for(const u of[.5,.64,.79]){const px=d*q(W2,W2*.45,0,u),py=q(-H2*.2,lip,top+H2*.08,u);g.strokeStyle='#ffffffdd';g.lineWidth=h*.009;g.beginPath();g.moveTo(px-h*.012,py+h*.025);g.lineTo(px-h*.004,py+h*.06);g.stroke()}
+  g.restore();g.save();mouth();g.shadowColor='#000e';g.shadowBlur=h*.12;g.shadowOffsetY=h*.075;g.strokeStyle='#5a1a00';g.lineWidth=h*.125;g.stroke();g.restore();
+  mouth();g.strokeStyle='#b84a06';g.lineWidth=h*.105;g.stroke();g.save();g.translate(0,-h*.008);mouth();g.strokeStyle='#ee7d0c';g.lineWidth=h*.075;g.stroke();g.restore();g.shadowOffsetY=0;g.shadowColor='#ff7a00';g.shadowBlur=h*(.16+.14*Math.max(0,ha));g.strokeStyle='#ffb000';g.lineWidth=h*.046;g.stroke();g.shadowBlur=0;g.save();g.translate(0,-h*.016);mouth();g.strokeStyle='#fff1a8';g.lineWidth=h*.016;g.stroke();g.restore();
+  for(const d of[-1,1]){g.fillStyle='#ffb000';g.beginPath();g.arc(d*W2,-H2*.2,h*.032,0,7);g.fill();g.strokeStyle='#3a0d00';g.lineWidth=h*.012;g.beginPath();g.arc(d*W2*1.035,-H2*.2,h*.06,d>0?-.9:2.25,d>0?.9:4.05);g.stroke()}
+  g.strokeStyle='#ffffffcc';g.lineWidth=h*.014;g.beginPath();g.moveTo(-W2*.34,bot+H2*.03);g.quadraticCurveTo(-W2*.18,bot+H2*.075,-W2*.04,bot+H2*.08);g.stroke();g.restore();
+  if(!named){g.textAlign='center';g.textBaseline='middle';g.direction='rtl';g.lineJoin='round';
+    for(let n=0;n<6;n++){const age=c-n*.38;if(age<0||age>1)continue;const d=n%2?1:-1,a=x+w*(.5+d*(.38+age*.07)),b=y+h*(.72-age*.45-(n%3)*.06),pop=Math.min(1,age*7);
+      g.globalAlpha=Math.min(1,(1-age)*2);g.font=`bold ${h*(.12+.08*pop)}px Lalezar,Tahoma`;g.lineWidth=h*.04;g.strokeStyle='#3a0d00';g.fillStyle=n%3?'#ffe27a':'#fff';g.save();g.translate(a,b);g.rotate(d*(.16+.08*Math.sin(age*10)));g.strokeText('ها!',0,0);g.fillText('ها!',0,0);g.restore()}
+    for(const d of[-1,1])for(let m=0;m<3;m++){const q2=(c*.9+(d>0?.4:0)+m/3)%1,a=cx+d*(W2*.7+q2*h*.25),b=y+h*(.22+q2*q2*.45);g.globalAlpha=env*(1-q2);g.fillStyle='#7fdcff';g.beginPath();g.moveTo(a,b-h*.09);g.quadraticCurveTo(a+h*.05,b,a,b+h*.025);g.quadraticCurveTo(a-h*.05,b,a,b-h*.09);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(a-h*.012,b-h*.015,h*.01,0,7);g.fill()}
+    g.globalAlpha=1}
+}
+// زبان از داخل دهان بیرون می‌آید و بعد از همه‌ی آجرها رسم می‌شود تا روی آجر زیری برسد
+const laughQ=new Map();let laughM=null;
+const laughSm=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v)};
+const laughOut=t=>{const u=t%6.8;return laughSm((u-.6)/.55)*(1-laughSm((u-3.5)/.6))};
+function laughOver(g,o,t){
+  const{x,y,w,h,f}=o,u=t%6.8,out=laughOut(t),wet=laughSm((u-1.2)/.5)*(1-laughSm((u-5.2)/1.4)),lick=Math.sin((u-1.2)*4.6);
+  const oval=(a,b,rx,ry,col)=>{g.fillStyle=col;g.beginPath();g.ellipse(a,b,Math.max(0,rx),Math.max(0,ry),0,0,7);g.fill()};
+  g.save();g.lineCap='round';g.lineJoin='round';
+  // آجر زیری خیس می‌شود
+  if(wet>0){const cx=x+w*.5,by=y+h*1.48;g.save();g.beginPath();g.rect(x+1,y+h+1,w-2,h-2);g.clip();g.globalAlpha=wet;
+    [[0,0,.3,.32],[-.17,-.12,.15,.22],[.19,.08,.17,.24],[-.04,.22,.21,.19]].forEach(([a,b,rx,ry])=>oval(cx+a*w,by+b*h,rx*w,ry*h,'rgba(20,40,80,.3)'));
+    oval(cx-w*.12,by-h*.15,w*.12,h*.04,'#ffffffaa');oval(cx+w*.15,by+h*.03,w*.045,h*.028,'#ffffffaa');
+    for(let k=0;k<5;k++){const a=cx+(k-2)*w*.105,len=h*(.12+.28*((k*.37)%1))*laughSm((u-1.5-k*.13)/1.8);g.strokeStyle='#9fdcffbb';g.lineWidth=h*.04;g.beginPath();g.moveTo(a,by);g.lineTo(a,by+len);g.stroke();oval(a,by+len,h*.034,h*.048,'#bfe9ff');oval(a-h*.01,by+len-h*.014,h*.011,h*.011,'#fff')}
+    const tx=cx+lick*w*.12,tyy=y+h*1.62;
+    if(out>.85)for(let n=0;n<3;n++){const q=(t*1.6+n/3)%1;g.strokeStyle=`rgba(200,235,255,${(1-q)*.85})`;g.lineWidth=h*.022;g.beginPath();g.ellipse(tx,tyy,w*(.04+q*.18),h*(.03+q*.16),0,0,7);g.stroke()}
+    const gl=x+((t*.35)%1)*w*1.6-w*.3,sh=g.createLinearGradient(gl,by-h*.4,gl+w*.16,by+h*.2);sh.addColorStop(0,'#fff0');sh.addColorStop(.5,'#dff4ff55');sh.addColorStop(1,'#fff0');g.fillStyle=sh;g.fillRect(x,y+h,w,h);
+    g.restore();g.globalAlpha=1;
+    for(let k=0;k<4;k++){const q=(t*.8+k*.27)%1;g.globalAlpha=wet*(1-q);oval(x+w*(.28+k*.15),y+h*2+q*q*h*.6,h*.028,h*.045,'#bfe9ff')}g.globalAlpha=1}
+  if(out>.01&&f){const{bot,W2,H2,ty}=f,lip=bot+H2*.06,ry=ty-H2*.15,y0=ty-H2*.095,ex=lick*w*.13*out,ey=ty+h*.07+(lip-ty+h*.53)*out,rw=W2*.25,tw=W2*.17,mx=-lick*w*.035*out,my=(ty+ey)/2;
+    g.setTransform(f.m);
+    // دو لبه‌ی زبان؛ بالای آن باز است و در زبانِ داخل دهان محو می‌شود (بدون خط برش)
+    const L=()=>{g.moveTo(-rw*.92,y0);g.quadraticCurveTo(-rw*1.03,y0,-rw,ty);g.bezierCurveTo(-rw*1.05,lip,mx-tw*.75,my,ex-tw,ey);g.bezierCurveTo(ex-tw,ey+h*.24*out,ex+tw,ey+h*.24*out,ex+tw,ey);g.bezierCurveTo(mx+tw*.75,my,rw*1.05,lip,rw,ty);g.quadraticCurveTo(rw*1.03,y0,rw*.92,y0)};
+    const shape=()=>{g.beginPath();L();g.bezierCurveTo(rw*.6,ry-H2*.015,-rw*.6,ry-H2*.015,-rw*.92,y0);g.closePath()};
+    const end=ey+h*.18*out,fade=(c0,c1,c2,c3)=>{const p=g.createLinearGradient(0,ry,0,end),m=Math.max(.02,Math.min(.2,H2*.04/(end-ry+1)));p.addColorStop(0,c0);p.addColorStop(m,c1);p.addColorStop(Math.max(m+.1,.65),c2);p.addColorStop(1,c3);return p};
+    g.save();g.beginPath();g.rect(-w,lip-H2*.02,w*2,h*3);g.clip();g.shadowColor='#0009';g.shadowBlur=h*.12;g.shadowOffsetY=h*.09;shape();g.fillStyle='#ff4f6d';g.fill();g.restore();
+    shape();g.fillStyle=fade('#ff4f6d00','#ff5a77','#ff6b86','#e83a62');g.fill();
+    g.save();shape();g.clip();g.beginPath();L();g.strokeStyle=fade('#a8102e00','#a8102e55','#a8102eaa','#a8102ecc');g.lineWidth=rw*.5;g.stroke();g.restore();
+    g.beginPath();L();g.strokeStyle=fade('#7a0a2500','#7a0a2566','#7a0a25','#7a0a25');g.lineWidth=h*.018;g.stroke();
+    g.strokeStyle=fade('#a8102e00','#a8102e','#a8102e','#a8102e55');g.lineWidth=h*.022;g.beginPath();g.moveTo(0,ry+H2*.04);g.bezierCurveTo(0,lip,mx,my,ex,ey+h*.06*out);g.stroke();
+    g.strokeStyle=fade('#ffffff00','#ffe0e622','#ffe8eccc','#ffffffaa');g.lineWidth=h*.032;g.beginPath();g.moveTo(-rw*.45,lip);g.quadraticCurveTo(mx-tw*.5,my,ex-tw*.55,ey+h*.02);g.stroke();
+    g.save();shape();g.clip();for(let k=0;k<90;k++){const q=(k*.618)%1,v=(k*.377)%1,yy=ty+(ey+h*.15*out-ty)*q,mid=ex*q*q+mx*2*q*(1-q),a=mid+(v-.5)*(rw*2-(rw-tw)*2*q),r=h*(.006+.004*(k%3));if(Math.abs(a-mid)<h*.02)continue;oval(a,yy+r*.7,r,r,'#a8102e55');oval(a,yy,r*.8,r*.8,'#ffb3c199')}g.restore();
+    g.save();shape();g.clip();
+    for(const[off,col,wd]of[[.95,'#6d041f',.55],[-.98,'#ff9fb4',.16],[-.45,'#ffc4d1',.5],[.45,'#b30f35',.4]]){g.beginPath();g.moveTo(off*rw,ty);g.bezierCurveTo(off*rw,lip,mx+off*tw*.8,my,ex+off*tw,ey);g.strokeStyle=fade('#ffffff00',col+'33',col+'66',col+'55');g.lineWidth=rw*wd;g.stroke();g.lineWidth=rw*wd*.45;g.stroke()}
+    const gx=ex*.7-tw*.2,gy=ey-(ey-lip)*.2,gr=g.createRadialGradient(gx,gy,0,gx,gy,tw);gr.addColorStop(0,'#ffffff88');gr.addColorStop(1,'#ffffff00');oval(gx,gy,tw,tw,gr);g.restore();
+    // پرزها و برق خیسی
+    for(let k=0;k<14;k++){const q=.3+(k%7)*.09,d=k<7?-1:1;oval(mx*q*1.2+ex*q*q*.4+d*tw*(.25+.25*(k%2)),ty+(ey-ty)*q,h*.007,h*.007,'#ffc2cd99')}
+    oval(ex+tw*.35,ey+h*.05*out,h*.022,h*.036,'#ffffffdd');oval(ex-tw*.2,ey+h*.11*out,h*.03,h*.012,'#ffffff99');
+    // پاشش در محل تماس
+    if(out>.85)for(let k=0;k<9;k++){const q=(t*2.2+k/9)%1,d=k%2?1:-1,a=ex+d*(tw*.8+q*w*(.07+.02*(k%3))),b=ey+h*.12-Math.sin(q*Math.PI)*h*(.14+.04*(k%4));g.globalAlpha=1-q;oval(a,b,h*.032,h*.04,'#bfe9ff');oval(a-h*.01,b-h*.012,h*.01,h*.01,'#fff')}
+    g.globalAlpha=1;
+    const q=(t*1.1)%1;g.globalAlpha=(1-q)*out;oval(ex,ey+h*.2*out+q*h*.3,h*.03,h*.052,'#bfe9ff');g.globalAlpha=1}
+  g.restore();
+}
+function laughFlush(){if(!laughQ.size)return;for(const[i,o]of laughQ){if(data[i]!==35||(anim&&anim.i===i)||falling.has(i))continue;g.save();g.setTransform(o.m);laughOver(g,o,o.t);g.restore()}laughQ.clear()}
+function mythArt(c,g,x,y,w,h,t,named){
+  if(c===35)return laughArt(g,x,y,w,h,t,named);
+  const cx=x+w*(named?.18:.5),cy=y+h*.5,k=named?.72:1;
+  const P=(col,a)=>{g.fillStyle=col;g.beginPath();g.moveTo(a[0],a[1]);for(let i=2;i<a.length;i+=4)g.quadraticCurveTo(a[i],a[i+1],a[i+2],a[i+3]);g.closePath();g.fill()};
+  const dot=(a,b,r,col)=>{g.fillStyle=col;g.beginPath();g.arc(a,b,Math.max(0,r),0,7);g.fill()};
+  const bg=g.createRadialGradient(cx,cy,0,cx,cy,w*.65);
+  (c===33?['#7a1038','#2e0526','#0d0112']:['#3b1670','#12083a','#02010a']).forEach((v,i)=>bg.addColorStop(i/2,v));g.fillStyle=bg;g.fillRect(x,y,w,h);
+  if(c===33){
+    const beat=d=>{const p=(t-d)*5.2;return Math.sin(p+.45*Math.sin(p))*(.72+.28*Math.sin((t-d)*.8))},f=beat(0),ft=beat(.14),ph=t*5.2+.45*Math.sin(t*5.2),R2=Math.min(w*(named?.17:.48),h*2.3),grad=(r,a)=>{const l=g.createRadialGradient(0,0,0,0,0,r);a.forEach((v,n)=>l.addColorStop(n/(a.length-1),v));return l};
+    const flame=(a,b,len,wd,ph)=>{g.save();g.globalCompositeOperation='lighter';
+      [['#ff1e0066',1],['#ff7a00aa',.72],['#ffe25ccc',.42]].forEach(([col,m])=>{const l=len*m*(1+.25*Math.sin(t*11+ph)),z=Math.sin(t*8+ph)*wd*.8,v=wd*m;
+        P(col,[a-v,b, a-v*1.1,b-l*.5,a+z,b-l, a+v*1.1,b-l*.4,a+v,b, a,b+v,a-v,b])});g.restore()};
+    for(let n=0;n<11;n++)flame(x+w*(n+.5)/11,y+h*1.04,h*(.14+.12*Math.abs(Math.sin(n*2.7+t*2))),h*.06,n*2.3);
+    g.save();g.translate(cx+(Math.sin(t*.9)+.3*Math.sin(t*2.1))*w*(named?.02:.065),cy+beat(.12)*h*.055+Math.sin(t*1.3)*h*.025);g.rotate(Math.cos(t*.9)*.06);
+    g.fillStyle=grad(h*1.1,['#ffe680cc','#ff6a0055','#ff000000']);g.fillRect(-w,-h,w*2,h*2);
+    g.scale(k,k);const sp=R2/k,fire=grad(sp,['#fffbe0','#ffd21f','#ff7a00','#e01e3c','#8a0a6a']);
+    for(const d of[-1,1]){g.save();g.scale(d,1);
+      const tx=sp*(.9-.05*Math.abs(ft)),ty=h*(-.1-.34*ft),ax=sp*.4,ay=h*(-.22-.14*f);
+      for(let n=1;n<=9;n++){const q=n/9,u=1-q;flame(2*u*q*ax+q*q*tx,u*u*-h*.04+2*u*q*ay+q*q*ty+h*.05,h*(.08+.2*q*Math.abs(Math.sin(n*1.7+t*3))),h*.042,n*1.9)}
+      for(let n=8;n>=0;n--){const q=n/8,u=1-q,bx=u*u*h*.05+2*u*q*ax+q*q*tx,by=u*u*-h*.04+2*u*q*ay+q*q*ty,ex=bx+sp*(.02+.13*q),ey=by+h*(.42-.24*q)+Math.sin(ph-1-n*.35)*h*.035;
+        P(fire,[bx,by, ex+sp*.03,by+h*.08,ex,ey, bx-sp*.04,by+h*.2,bx-sp*.07,by+h*.03]);
+        g.strokeStyle='#fff3b088';g.lineWidth=h*.012;g.beginPath();g.moveTo(bx,by);g.quadraticCurveTo(ex,by+h*.06,ex,ey);g.stroke()}
+      P(grad(sp*.8,['#fffef0','#ffe04a','#ff9a00']),[0,-h*.06, ax,ay-h*.12,tx,ty, ax,ay+h*.16,0,h*.1]);
+      for(let n=1;n<8;n++){const q=n/9,u=1-q,bx=2*u*q*ax+q*q*tx,by=2*u*q*ay+q*q*ty+h*.04;
+        P(n%2?'#ffb300':'#ff8400',[bx,by, bx+sp*.07,by+h*.06,bx+sp*.06,by+h*(.2-.08*q), bx-sp*.01,by+h*.13,bx-sp*.03,by+h*.01]);
+        g.strokeStyle='#fffbe0aa';g.lineWidth=h*.01;g.beginPath();g.moveTo(bx,by);g.lineTo(bx+sp*.055,by+h*(.18-.07*q));g.stroke()}
+      g.strokeStyle='#fffbe0';g.lineWidth=h*.022;g.beginPath();g.moveTo(h*.04,-h*.05);g.quadraticCurveTo(ax,ay-h*.08,tx,ty);g.stroke();g.restore()}
+    [-2,-1,0,1,2].forEach(d=>{const z=(Math.sin(ph-1.4-Math.abs(d)*.5)*.035+Math.sin(t*1.7+d)*.04)*h,ex=d*h*.3+z,ey=h*(.52-Math.abs(d)*.04);
+      P(grad(h*.6,['#ffe04a','#ff5a00','#c0106a']),[-h*.05,h*.14, d*h*.06-h*.06,h*.35,ex,ey, d*h*.22+h*.06,h*.28,h*.05,h*.14]);
+      dot(ex,ey-h*.03,h*.04,'#ffd21f');dot(ex,ey-h*.03,h*.018,'#19d3c5')});
+    const body=grad(h*.5,['#fffbe0','#ffc814','#ff5a00']);
+    P(body,[0,-h*.08, h*.16,h*.04,0,h*.24, -h*.16,h*.04,0,-h*.08]);
+    P(body,[-h*.07,h*.02, -h*.12,-h*.2,h*.02,-h*.32, h*.01,-h*.18,h*.08,-h*.02]);
+    g.strokeStyle='#d9480f';g.lineWidth=h*.012;for(let r=0;r<4;r++)for(let c2=-1;c2<=1;c2++){g.beginPath();g.arc(c2*h*.045+(r%2)*h*.02,h*(-.01+r*.05),h*.028,.2,2.94);g.stroke()}
+    [-2,-1,0,1,2].forEach(d=>flame(d*h*.3,h*.5,h*.2,h*.05,d*3));
+    const hx=h*.06+Math.sin(t*1.8)*h*.012,hy=-h*.31-beat(.1)*h*.025,o=h*(.065+.045*Math.sin(t*11));
+    [0,1,2].forEach(n=>{const z=Math.sin(t*8+n)*h*.03;P(['#e01e5a','#ff7a00','#ffd21f'][n],[hx,hy-h*.06, hx-h*.12,hy-h*(.22-n*.05),hx-h*(.36-n*.07),hy-h*(.14-n*.08)+z, hx-h*.16,hy-h*(.08-n*.05),hx-h*.06,hy+h*.01])});
+    // چهره: سر، منقار قلابی کوچک، چشم و پرهای گونه
+    g.save();g.translate(hx,hy);g.scale(h,h);const m=o/h*.62;
+    const lg=(x0,y0,x1,y1,c0,c1)=>{const l=g.createLinearGradient(x0,y0,x1,y1);l.addColorStop(0,c0);l.addColorStop(1,c1);return l};
+    const C=(col,p,line)=>{g.beginPath();g.moveTo(p[0],p[1]);for(let n=2;n<p.length;n+=6)g.bezierCurveTo(p[n],p[n+1],p[n+2],p[n+3],p[n+4],p[n+5]);g.closePath();g.fillStyle=col;g.fill();if(line){g.strokeStyle=line;g.lineWidth=.007;g.stroke()}};
+    C('#5a0414',[.06,-.01, .1,0,.14,.005,.175,.01+m*.4, .16,.03+m,.13,.04+m*1.3,.05,.045]);
+    C('#ff4d6d',[.07,.025, .1,.02+m*.4,.13,.025+m*.7,.15,.02+m*.7, .12,.05+m*.8,.09,.05+m*.5,.07,.025]);
+    C(lg(.05,.03,.17,.06+m,'#ffc21a','#c85a00'),[.05,.028, .09,.045+m*.3,.13,.05+m,.172,.035+m*1.2, .15,.07+m*1.1,.09,.085+m*.5,.035,.06],'#7a2e00');
+    C(lg(-.09,-.09,.08,.09,'#fff7b0','#ff9500'),[-.095,.005, -.1,-.065,-.04,-.105,.015,-.095, .065,-.09,.09,-.05,.085,-.01, .08,.045,.04,.08,-.005,.08, -.055,.08,-.09,.05,-.095,.005]);
+    C(lg(.07,-.07,.19,.03,'#fffbe0','#ffa600'),[.062,-.05, .11,-.088,.185,-.065,.198,-.005, .202,.018,.196,.038,.184,.048, .186,.022,.176,.008,.158,.008, .125,.01,.095,.018,.062,.016],'#8a3a00');
+    g.strokeStyle='#ffffffdd';g.lineWidth=.009;g.lineCap='round';g.beginPath();g.moveTo(.085,-.052);g.quadraticCurveTo(.15,-.068,.18,-.025);g.stroke();
+    g.fillStyle='#7a2e00';g.beginPath();g.ellipse(.097,-.03,.012,.005,-.3,0,7);g.fill();
+    C('#e0104a',[-.08,-.025, -.05,-.085,.03,-.085,.075,-.045, .03,-.062,-.01,-.055,-.028,-.028, -.045,-.012,-.065,-.012,-.08,-.025]);
+    C('#fff',[-.028,-.022, -.008,-.056,.032,-.054,.052,-.028, .03,-.004,-.004,0,-.028,-.022]);
+    dot(.017,-.027,.021,'#ffb000');dot(.019,-.027,.012,'#2a0008');dot(.012,-.035,.0065,'#fff');
+    const bl=t%2.4;if(bl<.26){const q=1-Math.abs(bl-.13)/.13;g.save();g.beginPath();g.ellipse(.013,-.027,.044,.031,0,0,7);g.clip();
+      g.fillStyle='#ffb43a';g.fillRect(-.04,-.062,.11,.068*q);g.strokeStyle='#4a0610';g.lineWidth=.01;g.beginPath();g.moveTo(-.035,-.062+.068*q);g.lineTo(.062,-.062+.068*q);g.stroke();g.restore()}
+    g.strokeStyle='#4a0610';g.lineWidth=.011;g.beginPath();g.moveTo(-.045,-.018);g.quadraticCurveTo(.005,-.075,.064,-.042);g.stroke();
+    g.lineWidth=.007;g.strokeStyle='#ff6a00';for(let n=0;n<4;n++){g.beginPath();g.moveTo(-.075+n*.022,.025+n*.008);g.quadraticCurveTo(-.04+n*.022,.03+n*.01,-.02+n*.018,.055+n*.004);g.stroke()}
+    g.restore();
+    g.lineWidth=h*.025;for(let n=0;n<3;n++){const q=(t*1.6+n/3)%1;g.strokeStyle=`rgba(255,245,190,${1-q})`;g.beginPath();g.arc(hx+h*.2,hy,h*(.07+q*.36),-.6,.6);g.stroke()}
+    g.restore();
+    for(let n=0;n<24;n++){const q=(t*.6+n*.137)%1;dot(x+w*((n*.231+Math.sin(t*2+n)*.02+1)%1),y+h*(1-q),h*.028*(1-q),n%3?'#ffd257':'#fff')}
+  }else{
+    const TAU=6.2832,hue=t*40;g.save();g.globalCompositeOperation='lighter';
+    // ابرهای سحابی
+    for(let n=0;n<6;n++){const a=x+w*(.5+.46*Math.sin(t*.23+n*2.4)),b2=y+h*(.5+.4*Math.cos(t*.31+n*1.7)),r=h*(.55+.2*Math.sin(t+n)),l=g.createRadialGradient(a,b2,0,a,b2,r);l.addColorStop(0,`hsla(${[285,195,325][n%3]},100%,55%,.3)`);l.addColorStop(1,'#0000');g.fillStyle=l;g.fillRect(a-r,b2-r,r*2,r*2)}
+    // ستاره‌های شتاب‌گیرنده
+    g.lineCap='round';for(let n=0;n<46;n++){const q=(t*.5+n*.618)%1,a=n*n*1.7,r=q*q*w*.62;g.strokeStyle=`hsla(${(n*47+hue)%360},100%,82%,${q})`;g.lineWidth=h*.028*q+.3;g.beginPath();g.moveTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r*.55);g.lineTo(cx+Math.cos(a)*r*1.22,cy+Math.sin(a)*r*.67);g.stroke()}
+    g.translate(cx,cy);g.scale(k,k);
+    const gl=g.createRadialGradient(0,0,h*.1,0,0,h*.9);gl.addColorStop(0,`hsla(${(200+hue)%360},100%,62%,.4)`);gl.addColorStop(.5,`hsla(${(290+hue)%360},100%,45%,.18)`);gl.addColorStop(1,'#0000');g.fillStyle=gl;g.beginPath();g.ellipse(0,0,h*1.1,h*.62,0,0,TAU);g.fill();
+    // گرداب مارپیچی
+    for(let arm=0;arm<5;arm++){let px=0,py=0;for(let n=1;n<=16;n++){const q=n/16,a=arm*TAU/5+q*4.2-t*2.6,nx=Math.cos(a)*q*h*.95,ny=Math.sin(a)*q*h*.43;g.strokeStyle=`hsla(${(arm*36+180+hue+q*90)%360},100%,${68-q*14}%,${.85-q*.65})`;g.lineWidth=h*.05*(1-q)+h*.01;g.beginPath();g.moveTo(px,py);g.lineTo(nx,ny);g.stroke();px=nx;py=ny}}
+    // حلقه‌ی دروازه با نشانه‌های چرخان
+    g.globalCompositeOperation='source-over';[['#e9a93a',.47,.05],['#fff6c8',.47,.012],['#5ee7ff',.37,.018]].forEach(([col,r,lw])=>{g.strokeStyle=col;g.lineWidth=h*lw;g.beginPath();g.arc(0,0,h*r,0,TAU);g.stroke()});g.globalCompositeOperation='lighter';
+    for(let n=0;n<12;n++){const a=n*TAU/12+t*.8,on=.35+.65*Math.max(0,Math.sin(t*4-n*.52));g.save();g.rotate(a);g.translate(h*.42,0);g.fillStyle=`rgba(150,245,255,${on})`;g.fillRect(-h*.025,-h*.012,h*.05,h*.024);g.fillRect(-h*.006,-h*.032,h*.012,h*.064);g.restore()}
+    // جرقه‌های انرژی
+    const st=Math.floor(t*12);for(let n=0;n<4;n++){let a=n*1.57+st*2.3,r=h*.47;g.strokeStyle='#d9fbffcc';g.lineWidth=h*.016;g.beginPath();g.moveTo(Math.cos(a)*r,Math.sin(a)*r);for(let j=1;j<5;j++){a+=.14*Math.sin(st*7+n+j*5);r+=h*.11;g.lineTo(Math.cos(a)*r+Math.sin(st+j*9)*h*.05,Math.sin(a)*r*.6)}g.stroke()}
+    // سیاره‌ها با دنباله
+    for(let n=0;n<3;n++){const sp=1.5+n*.45,rx=h*(.68+n*.2),ry=h*(.2+n*.07),tilt=(n-1)*.28;for(let j=9;j>=0;j--){const a=t*sp+n*2.1-j*.09,px=Math.cos(a)*rx,py=Math.sin(a)*ry;
+        dot(px*Math.cos(tilt)-py*Math.sin(tilt),px*Math.sin(tilt)+py*Math.cos(tilt),h*(j?.03*(1-j/10):.045),j?`hsla(${[190,320,48][n]},100%,70%,${.6-j*.055})`:['#c9f8ff','#ffc2ee','#fff1a8'][n])}}
+    // هسته و پرتو
+    const p=1+.16*Math.sin(t*5),co=g.createRadialGradient(0,0,0,0,0,h*.17*p);co.addColorStop(0,'#fff');co.addColorStop(.4,'#bff3ffcc');co.addColorStop(1,'#7a3cff00');g.fillStyle=co;g.beginPath();g.arc(0,0,h*.17*p,0,TAU);g.fill();
+    g.fillStyle='#ffffffcc';for(let n=0;n<4;n++){g.save();g.rotate(n*1.5708+t*.5);g.beginPath();g.moveTo(0,-h*.018);g.lineTo(h*.6*p,0);g.lineTo(0,h*.018);g.fill();g.restore()}
+    g.globalCompositeOperation='source-over';dot(0,0,h*.075,'#05010f');g.globalCompositeOperation='lighter';g.strokeStyle='#fff';g.lineWidth=h*.014;g.beginPath();g.arc(0,0,h*.085,0,TAU);g.stroke();
+    // موج ابرنواختر
+    const bu=(t%3.5)/3.5;if(bu<.35){const q=bu/.35;g.strokeStyle=`rgba(220,250,255,${1-q})`;g.lineWidth=h*.1*(1-q);g.beginPath();g.ellipse(0,0,w*q*.8,h*q,0,0,TAU);g.stroke();if(q<.25){g.fillStyle=`rgba(255,255,255,${.55*(1-q*4)})`;g.fillRect(-w,-h,w*2,h*2)}}
+    g.restore();
+  }
+}
+function fancyBrick(src,seed,c){
+  const img=document.createElement('canvas'),x=img.getContext('2d'),w=img.width=src.width,h=img.height=src.height;x.drawImage(src,0,0);x.globalCompositeOperation='source-atop';
+  const l=x.createLinearGradient(0,0,w*.6,h);FANCY[c].stops.forEach((v,i)=>l.addColorStop(i/2,v));x.globalAlpha=.94;x.fillStyle=l;x.fillRect(0,0,w,h);x.globalAlpha=1;
+  let n=seed*131+c*17;const r=()=>(n=(n*16807)%2147483647)/2147483647;
+  const line=(p,col,wd,glow)=>{x.strokeStyle=col;x.lineWidth=wd;x.lineJoin='round';x.shadowColor=glow||'transparent';x.shadowBlur=glow?h*.18:0;x.beginPath();p.forEach((v,i)=>x[i?'lineTo':'moveTo'](v[0],v[1]));x.stroke();x.shadowBlur=0};
+  const poly=(p,col)=>{x.fillStyle=col;x.beginPath();p.forEach((v,i)=>x[i?'lineTo':'moveTo'](v[0],v[1]));x.closePath();x.fill()};
+  if(c===25){ // ترک‌های گدازه
+    for(let k=0;k<5;k++){let px=w*(k+.3)/5,py=0;const p=[[px,py]];while(py<h){px+=(r()-.5)*w*.2;py+=h*(.2+r()*.2);p.push([px,py])}line(p,'#ff5a00',h*.07,'#ff7a00');line(p,'#ffd23f',h*.025)}}
+  else if(c===26){ // تکه‌های یخ و دانه‌ی برف
+    for(let k=0;k<9;k++){const a=r()*w,b=r()*h;poly([[a,b],[a+w*(.1+r()*.16),b+h*(r()-.5)],[a+w*(r()-.3)*.15,b+h*(.3+r()*.5)]],r()<.5?'#ffffff77':'#1d6fb855')}
+    for(let k=0;k<3;k++){const a=w*(.14+k*.36),b=h*(.3+r()*.4),s=h*.17;for(let j=0;j<3;j++){const t=j*Math.PI/3;line([[a-Math.cos(t)*s,b-Math.sin(t)*s],[a+Math.cos(t)*s,b+Math.sin(t)*s]],'#fff',h*.03)}}}
+  else if(c===27){ // پرده‌های شفق قطبی
+    ['#17f29a','#19c9e8','#a45cff'].forEach((col,k)=>{const p=[];for(let a=0;a<=12;a++)p.push([w*a/12,h*(.3+k*.2)+Math.sin(a*.8+k*2+seed)*h*.16]);line(p,col+'aa',h*.17,col)});
+    for(let k=0;k<25;k++){x.fillStyle='#fff';x.fillRect(r()*w,r()*h,h*.022,h*.022)}}
+  else if(c===28){ // تراش الماس
+    const cols=6;for(let k=0;k<cols;k++){const a=w*k/cols,b=w*(k+1)/cols,m=(a+b)/2;
+      poly([[a,h/2],[m,0],[b,h/2]],'#ffffffcc');poly([[a,h/2],[m,h],[b,h/2]],'#6f9fe055');poly([[a,0],[m,0],[a,h/2]],'#e9a8ff44');poly([[b,h],[m,h],[b,h/2]],'#7affd855');
+      line([[a,h/2],[m,0],[b,h/2],[m,h],[a,h/2]],'#ffffff',h*.025)}}
+  else if(c===30){ // سیاه‌چاله: مارپیچ غبار دور هسته‌ی تاریک
+    for(let k=0;k<260;k++){const q=r(),a=q*13+(k%3)*2.09,d=.12+q*.5;x.fillStyle=['#ffb14a','#b46bff','#ff5fa2','#fff'][k%4];x.globalAlpha=1-q*.6;x.beginPath();x.arc(w/2+Math.cos(a)*d*w*.9,h/2+Math.sin(a)*d*h*.8,h*.018,0,7);x.fill()}x.globalAlpha=1}
+  else if(c===31){ // ابرهای توفان
+    for(let k=0;k<40;k++){x.fillStyle=r()<.5?'#3d55a844':'#00000055';x.beginPath();x.ellipse(r()*w,r()*h*.8,w*(.05+r()*.1),h*(.08+r()*.14),0,0,7);x.fill()}}
+  else if(c===32){ // فلس‌های اژدها
+    const s2=h*.23;for(let row=0;row*s2*.7<h+s2;row++)for(let col=0;col*s2<w+s2;col++){const a=col*s2+(row%2)*s2/2,b=row*s2*.7;x.fillStyle=(row+col)%3?'#12904a':'#1fae5c';x.beginPath();x.arc(a,b,s2*.58,0,Math.PI);x.fill();line([[a-s2*.5,b+s2*.12],[a,b+s2*.55],[a+s2*.5,b+s2*.12]],'#d7b326',h*.022)}}
+  else if(c>=33)mythArt(c,x,0,0,w,h,.22,false);
+  else{ // طلای سلطنتی با نگین
+    line([[h*.17,h*.17],[w-h*.17,h*.17],[w-h*.17,h*.83],[h*.17,h*.83],[h*.17,h*.17]],'#8a5600',h*.04);
+    [['#d4102f',.5],['#1556c9',.16],['#0f8a4f',.84]].forEach(([col,u],k)=>{const a=w*u,b=h*.5,s=h*(k?.17:.27);poly([[a,b-s],[a+s,b],[a,b+s],[a-s,b]],col);line([[a,b-s],[a+s,b],[a,b+s],[a-s,b],[a,b-s]],'#fff2b0',h*.045);poly([[a,b-s*.6],[a-s*.55,b],[a,b]],'#ffffff77')})}
+  x.strokeStyle={25:'#ff8a1f',26:'#ffffff',27:'#5dffc0',28:'#ffffff',29:'#fff2a8',30:'#b46bff',31:'#8fd8ff',32:'#e8c33a',33:'#ffd23f',34:'#ffffff',35:'#ffb000'}[c];x.lineWidth=Math.max(2,h*.07);x.strokeRect(h*.05,h*.05,w-h*.1,h-h*.1);return img}
+function fancyFx(c,x,y,w,h,i){
+  const t=performance.now()/1000;g.save();g.beginPath();g.rect(x+1,y+1,w-2,h-2);g.clip();g.globalCompositeOperation='lighter';
+  const dot=(a,b,s,col)=>{g.fillStyle=col;g.beginPath();g.arc(a,b,s,0,7);g.fill()};
+  const band=(pos,wd,col)=>{const sx=x-w+pos*w*3,l=g.createLinearGradient(sx,y,sx+w*wd,y+h*.4);l.addColorStop(0,'#0000');l.addColorStop(.5,col);l.addColorStop(1,'#0000');g.fillStyle=l;g.fillRect(x,y,w,h)};
+  const star=(u,v,k,col)=>{const s=h*.3*Math.max(0,Math.sin(t*3.5+k*2+i)),a=x+u*w,b=y+v*h;g.fillStyle=col;g.beginPath();g.moveTo(a,b-s);g.quadraticCurveTo(a,b,a+s,b);g.quadraticCurveTo(a,b,a,b+s);g.quadraticCurveTo(a,b,a-s,b);g.quadraticCurveTo(a,b,a,b-s);g.fill()};
+  if(c===25){g.fillStyle=`rgba(255,90,0,${.1+.14*Math.sin(t*3+i)})`;g.fillRect(x,y,w,h);for(let k=0;k<6;k++){const q=(t*.6+k*.17+i*.1)%1;dot(x+w*((k*.19+.08+Math.sin(t+k)*.03)%1),y+h*(1-q),h*.045*(1-q),'#ffb02e')}}
+  else if(c===26){for(let k=0;k<6;k++){const q=(t*.25+k*.17+i*.07)%1;dot(x+w*((k*.18+.07+Math.sin(t+k)*.04)%1),y+h*q,h*.035,'#ffffffcc')}star(.2,.3,0,'#fff');star(.8,.65,1,'#fff')}
+  else if(c===27){band((t*.22+i*.1)%1,.8,'#2cffa877');band((t*.33+.5+i*.1)%1,.6,'#9a5cff77')}
+  else if(c===28){band((t*.6+i*.11)%1,.35,'#ffffffcc');['#ffffff','#ffc8f0','#c8f4ff','#fff7b0'].forEach((col,k)=>star([.14,.4,.66,.88][k],[.3,.7,.25,.65][k],k*1.6,col))}
+  else if(c===30){const cx=x+w/2,cy=y+h/2;
+    for(let k=0;k<26;k++){const q=(k/26+t*.22)%1,a=k*2.4+t*2.5+q*7,d=(1-q)*.52;dot(cx+Math.cos(a)*d*w,cy+Math.sin(a)*d*h*.9,h*(.015+.03*(1-q)),['#ffb14a','#c98bff','#ff6fae','#fff'][k%4])}
+    g.lineWidth=h*.05;for(let k=0;k<3;k++){g.strokeStyle=['#ff8a1fcc','#b46bffcc','#ffd27acc'][k];g.beginPath();g.ellipse(cx,cy,h*(.28+k*.07),h*(.13+k*.035),-.25,t*(3-k*.6)+k*2,t*(3-k*.6)+k*2+3.6);g.stroke()}}
+  else if(c===31){const step=Math.floor(t*6+i),rnd2=k=>{const v=Math.sin(step*91.7+k*47.3)*43758.5;return v-Math.floor(v)};
+    for(let b=0;b<3;b++){if(rnd2(b)<.35)continue;const p=[[x+w*(.15+b*.3+rnd2(b+3)*.15),y]];for(let k=1;k<=5;k++)p.push([p[k-1][0]+(rnd2(b*9+k)-.5)*w*.2,y+h*k/5]);
+      for(const[col,wd]of[['#3d8bff66',.16],['#8fd8ff',.06],['#ffffff',.022]]){g.strokeStyle=col;g.lineWidth=h*wd;g.beginPath();p.forEach((v,k)=>g[k?'lineTo':'moveTo'](...v));g.stroke()}}
+    if(rnd2(20)<.22){g.fillStyle='#8fd8ff44';g.fillRect(x,y,w,h)}}
+  else if(c===32){band((t*.3+i*.1)%1,.5,'#ffe27a66');g.globalCompositeOperation='source-over';
+    const m=(t+i)%3.2,open=m<.3?.08+.92*Math.abs(m-.15)/.15:1,cx=x+w*(TAG?.16:.5),cy=y+h*.5,ew=h*(TAG?.3:.72),eh=h*(TAG?.22:.42),e=eh*open,px=cx+Math.sin(t*1.3)*ew*.24;
+    const almond=(a,b)=>{g.beginPath();g.moveTo(cx-a,cy);g.quadraticCurveTo(cx,cy-b*2,cx+a,cy);g.quadraticCurveTo(cx,cy+b*2,cx-a,cy);g.closePath()};
+    const au=g.createRadialGradient(cx,cy,h*.1,cx,cy,ew*1.5);au.addColorStop(0,`rgba(255,190,0,${.6+.2*Math.sin(t*3)})`);au.addColorStop(1,'#ff9a0000');g.fillStyle=au;g.fillRect(x,y,w,h);
+    almond(ew*1.1,eh*1.12);g.fillStyle='#0b3d1f';g.fill();
+    g.save();almond(ew,e);g.clip();const ir=g.createRadialGradient(px,cy,0,px,cy,ew);
+    [[0,'#fffbd0'],[.25,'#ffe21f'],[.6,'#ffae00'],[1,'#c73a00']].forEach(v=>ir.addColorStop(...v));g.fillStyle=ir;g.fillRect(cx-ew,cy-eh,ew*2,eh*2);
+    g.lineWidth=h*.012;for(let k=0;k<36;k++){const a=k*.1745+t*.2;g.strokeStyle=k%2?'#a83c0099':'#fff3a099';g.beginPath();g.moveTo(px+Math.cos(a)*h*.1,cy+Math.sin(a)*h*.1);g.lineTo(px+Math.cos(a)*h*(.3+.09*(k%3)),cy+Math.sin(a)*h*(.3+.09*(k%3)));g.stroke()}
+    const sw=h*(.055+.025*Math.sin(t*2.1))*(TAG?.7:1);g.fillStyle='#120200';g.strokeStyle='#ff6a00';g.lineWidth=h*.025;g.beginPath();g.ellipse(px,cy,sw,eh*.88,0,0,7);g.fill();g.stroke();
+    dot(px-h*.1,cy-eh*.38,h*.05*(TAG?.6:1),'#fff');dot(px+h*.09,cy+eh*.3,h*.022,'#ffffffcc');g.restore();
+    almond(ew,e);g.strokeStyle='#3a1a00';g.lineWidth=h*.06;g.stroke();g.strokeStyle='#ffd23f';g.lineWidth=h*.018;g.stroke();
+    g.strokeStyle='#e8c33a';g.lineWidth=h*.06;g.lineCap='round';g.beginPath();g.moveTo(cx-ew*1.12,cy-eh*.25);g.quadraticCurveTo(cx,cy-eh*2.3,cx+ew*1.2,cy-eh*.55);g.stroke();
+    for(let k=0;k<14;k++){const q=(t*.5+k*.071)%1;dot(x+w*((k*.31+.04+Math.sin(t+k)*.02)%1),y+h*(1-q),h*.035*(1-q),k%2?'#9dff6a':'#ffe86a')}}
+  else if(c>=33){g.globalCompositeOperation='source-over';mythArt(c,g,x,y,w,h,t+i*.37,TAG);
+    }
+  else{band((t*.4+i*.09)%1,.4,'#fff3b0aa');star(.5,.5,0,'#fff');star(.16,.5,1.5,'#fff');star(.84,.5,3,'#fff')}
+  g.restore()}
 // برق متحرک و ستاره‌ی چشمک‌زن روی آجر کهکشانی
-function sparkle(x,y,w,h,i){
+// اسم بازیکن بالای آجر ویژه، با افکت همان آجر
+let TAG=false;
+function vipTag(x,y,w,h,i){const who=ownerOf(i),c=data[i];if(!who)return;
+  g.save();g.beginPath();g.roundRect(x,y,w,h,h*.35);g.clip();g.drawImage(sprites[c][(i*7)%4],x,y,w,h);TAG=true;sparkle(x,y,w,h,i);TAG=false;
+  const tx=x+w*(c>=33?.64:.5),mw=w*(c>=33?.64:.9);g.globalCompositeOperation='source-over';g.direction='rtl';g.textAlign='center';g.textBaseline='middle';g.font=`${h*.7}px Lalezar,Vazirmatn,Tahoma`;
+  g.lineJoin='round';g.lineWidth=h*.17;g.strokeStyle='#000c';g.strokeText(who,tx,y+h*.54,mw);g.fillStyle='#fff';g.fillText(who,tx,y+h*.54,mw);g.restore()}
+let vipPrev=null;const vipBorn={};
+function placeFx(i){const a=(performance.now()-vipBorn[i])/2600;if(!(a<1)){delete vipBorn[i];return}const p=pos(i),k=Math.cos(rel(p.a));if(k<.2)return;
+  const[x,y]=Q(p.a,R,p.y+bh/2),r=R*STEP*k,al=1-a,fire=data[i]===33;g.save();g.globalCompositeOperation='lighter';
+  const l=g.createRadialGradient(x,y,0,x,y,r*1.5);l.addColorStop(0,`rgba(255,240,190,${al*al})`);l.addColorStop(1,'rgba(255,120,0,0)');g.fillStyle=l;g.beginPath();g.arc(x,y,r*1.5,0,7);g.fill();
+  g.fillStyle=`rgba(255,210,90,${al*.35})`;for(let n=0;n<12;n++){const q=n*.5236+a*1.6;g.beginPath();g.moveTo(x,y);g.arc(x,y,r*(1+a*1.4),q,q+.13);g.fill()}
+  for(let n=0;n<3;n++){const q=a*1.6-n*.18;if(q<=0||q>=1)continue;g.strokeStyle=`rgba(255,${fire?150:230},${fire?40:150},${1-q})`;g.lineWidth=bh*.14*(1-q);g.beginPath();g.ellipse(x,y,r*(.4+q*1.8),bh*(.4+q*2),0,0,7);g.stroke()}
+  for(let n=0;n<44;n++){const q=n*2.4,v=r*(.7+(n%5)*.28),e=1-al*al,sx=x+Math.cos(q)*v*e,sy=y+Math.sin(q)*v*e*.8+a*a*bh*2.2,d=bh*(.05+(n%3)*.025)*al;
+    g.fillStyle=n%3?(fire?'#ff8a1f':'#ffd84a'):'#fff';g.beginPath();g.moveTo(sx,sy-d*3);g.lineTo(sx+d,sy);g.lineTo(sx,sy+d*3);g.lineTo(sx-d,sy);g.fill()}
+  g.restore()}
+// آیا روی این آجر، آجر دیگری گذاشته شده؟
+function covered(i){const p=pos(i);for(let j=i+1;j<data.length&&j<=i+RING*2;j++){const q=pos(j);if(q.row===p.row+1&&Math.abs(Math.atan2(Math.sin(q.a-p.a),Math.cos(q.a-p.a)))<STEP*.9&&!(anim&&anim.i===j))return true}return false}
+function vipTags(n){
+  const now=data.slice(0,n);if(anim)now[anim.i]=undefined;
+  if(vipPrev){const ch=[];now.forEach((c,i)=>{if(c>=GALAXY&&vipPrev[i]!==c)ch.push(i)});if(ch.length<3)ch.forEach(i=>vipBorn[i]=performance.now())}
+  vipPrev=now;for(const i in vipBorn)if(+i<n)placeFx(+i);for(let i=0;i<n;i++){if(!(data[i]>=GALAXY)||(anim&&anim.i===i)||falling.has(i))continue;const p=pos(i),k=Math.cos(rel(p.a));if(k<.35)continue;
+  // محو شدن آرام: هر چه دید بالاتر برود، اسم‌های پایین‌تر محو می‌شوند
+  const eye=(cy-BASE+ground-H*.45)/bh-1,al=Math.max(0,Math.min(1,(p.row-eye+3)/2));if(!al)continue;
+  const[x,y]=Q(p.a,R,p.y),w=R*STEP*k*.92,h=bh*.55,bob=Math.sin(performance.now()/520+i*1.7)*h*.14;
+  g.save();g.globalAlpha=al;
+  if(covered(i)){const hh=bh*.36;vipTag(x-w*.39,y-bh*.04,w*.78,hh,i)} // داخل لبه‌ی بالای همان آجر، تا اسم آجر بالایی پوشیده نشود
+  else{g.fillStyle='#0004';g.beginPath();g.ellipse(x,y-h*.08,w*.3-bob*.5,h*.07,0,0,7);g.fill();g.shadowColor='#000a';g.shadowBlur=h*.3;vipTag(x-w/2,y-h*1.35+bob,w,h,i)}
+  g.restore()}}
+function fireOut(x,y,w,h,i){const t=performance.now()/1000;g.save();g.globalCompositeOperation='lighter';
+  for(let n=0;n<26;n++){const l=h*(.12+.26*Math.abs(Math.sin(t*6+n*2.1+i))),a=x+w*(n+.5)/26,b=y+h*.06,v=w*.028,z=Math.sin(t*9+n)*v;
+    g.fillStyle=n%3?'#ff5a00b0':'#ffb81ec0';g.beginPath();g.moveTo(a-v,b);g.quadraticCurveTo(a-v*.2,b-l*.4,a+z,b-l);g.quadraticCurveTo(a+v*.3,b-l*.35,a+v,b);g.fill()}
+  g.restore()}
+function sparkle(x,y,w,h,i){if(data[i]===35&&!TAG&&!INSIDE){const t=performance.now()/1000+i*.37,m=g.getTransform();laughM=null;g.save();g.beginPath();g.rect(x+1,y+1,w-2,h-2);g.clip();laughArt(g,x,y,w,h,t,false,laughOut(t));g.restore();laughQ.set(i,{x,y,w,h,t,m,f:laughM});return}if(data[i]===33&&!TAG&&!covered(i))fireOut(x,y,w,h,i);if(data[i]>GALAXY)return fancyFx(data[i],x,y,w,h,i);
   const t=performance.now()/1000;g.save();g.beginPath();g.rect(x+1,y+1,w-2,h-2);g.clip();g.globalCompositeOperation='lighter';
   const sx=x-w+((t*.45+i*.13)%1)*w*3,l=g.createLinearGradient(sx,y,sx+w*.45,y+h*.4);l.addColorStop(0,'#fff0');l.addColorStop(.5,'#ffffff80');l.addColorStop(1,'#fff0');g.fillStyle=l;g.fillRect(x,y,w,h);
   [[.16,.28],[.82,.68],[.7,.2]].forEach(([u,v],k)=>{const q=Math.max(0,Math.sin(t*3+k*2.1+i)),s=h*.2*q,a=x+u*w,b=y+v*h;g.fillStyle='#fff';g.beginPath();g.moveTo(a,b-s);g.quadraticCurveTo(a,b,a+s,b);g.quadraticCurveTo(a,b,a,b+s);g.quadraticCurveTo(a,b,a-s,b);g.quadraticCurveTo(a,b,a,b-s);g.fill()});
@@ -526,7 +842,7 @@ function worldPile(front,count){
     quad(hi,tops[0][b.v],'rgba(255,240,210,.12)')}
   g.restore()}
 const RING=20,STEP=Math.PI*2/RING,TIER=25;let R,rot=0,cy=0,trot=0,tcy=0;
-let BASE,stones;function sizes(d){R=d/2;bw=R*STEP;bh=bw*.52;BASE=bh*8;stones=[1,2,3,4,5].map(makeStone);const d0=D;D=Math.min(6,D*3);sprites=COLORS.map((c,i)=>[1,2,3,4].map(k=>{const b=makeBrick(c,i*31+k*977);return i===GALAXY?galaxyBrick(b,k):b}));tops=COLORS.map((c,i)=>[1,2,3,4].map(k=>{const b=makeTop(c,i*53+k*641);return i===GALAXY?galaxyBrick(b,k):b}));D=d0}
+let BASE,stones;function sizes(d){R=d/2;bw=R*STEP;bh=bw*.52;BASE=bh*8;stones=[1,2,3,4,5].map(makeStone);const d0=D;D=Math.min(6,D*3);sprites=COLORS.map((c,i)=>[1,2,3,4].map(k=>{const b=makeBrick(c,i*31+k*977);return i===GALAXY?galaxyBrick(b,k):i>GALAXY?fancyBrick(b,k,i):b}));tops=COLORS.map((c,i)=>[1,2,3,4].map(k=>{const b=makeTop(c,i*53+k*641);return i===GALAXY?galaxyBrick(b,k):i>GALAXY?fancyBrick(b,k,i):b}));D=d0}
 function resize(){
   D=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*D;cv.height=H*D;cv.style.width=W+'px';cv.style.height=H+'px';
   sizes(Math.min(W*.82,H*.48,520));ground=H-Math.max(150,bh*6);makeScene();follow();rot=trot;cy=tcy}
@@ -565,22 +881,22 @@ function rentShop(){const b=document.createElement('button'),mine=myHold().lengt
 function rent(n){if(myHold().length||craneOn())return;
   if(yard.stock<n+1){say('آجر کافی در انبار نیست');return}
   if(data.length+n+1>=TOTAL){say('روی برجک جای کافی نمانده');return}
-  if(coins()<n*RENT){say('سکه کافی نداری! '+fa(n*RENT-coins())+' سکه‌ی دیگر لازم است');return}
+  if(dirtyMine()){noCoins(0);return}if(buyCoins()<n*RENT){say('سکه کافی نداری! '+fa(n*RENT-coins())+' سکه‌ی دیگر لازم است');return}
   bag.spent+=n*RENT;saveBag();yard.stock-=n;saveYard();const h={...holds()};
   for(let k=0;k<=n;k++){h[data.length]=name;own(data.length,name);data.push(0)}
   write('brickwall:hold',h);save();hud();follow();sound(880,.3);say(fa(n+1)+' جا برایت رزرو شد؛ آجر را بکش و بگذار')}
 function face(i,c){const src=sprites[c][(i*7)%4];if(i>=data.length||!name)return src;
-  const who=ownerOf(i);if(!who)return src;
+  const who=ownerOf(i);if(!who||(c>=GALAXY&&!INSIDE))return src; // ویژه‌ها: اسم بالای آجر
   let m=carved.get(src);if(!m)carved.set(src,m=new Map());if(m.has(who))return m.get(who);
   const img=document.createElement('canvas'),x=img.getContext('2d'),w=img.width=src.width,h=img.height=src.height;x.drawImage(src,0,0);
   x.direction='rtl';x.textAlign='center';x.textBaseline='middle';x.font=`${h*.5}px Lalezar,Vazirmatn,Tahoma`;
   const d=Math.max(1,h*.035),put=(col,dy)=>{x.fillStyle=col;x.fillText(who,w/2,h*.5+dy,w*.82)};
-  put('#ffffff80',d);put('#000000a0',-d);put(c===GALAXY?'#ffe9a8':COLORS[c],0);put('#00000055',0);
+  put('#ffffff80',d);put('#000000a0',-d);put(c===GALAXY?'#ffe9a8':FANCY[c]?FANCY[c].ink:COLORS[c],0);put('#00000055',0);
   m.set(who,img);return img}
 function brick(i,c,x,y,sx=1,sy=1){solid(x+bw*(1-sx)/2,y+bh*(1-sy),bw*sx,bh*sy,c);g.drawImage(face(i,c),x+bw*(1-sx)/2,y+bh*(1-sy),bw*sx,bh*sy)}
 const rel=a=>Math.atan2(Math.sin(a-rot),Math.cos(a-rot));
 function wallBrick(i,c,a,y,sy=1){const r=rel(a),a0=Math.max(-1.5708,r-STEP/2),a1=Math.min(1.5708,r+STEP/2);if(a1<=a0)return;
-  const x=W/2+R*Math.sin(a0),w=R*(Math.sin(a1)-Math.sin(a0))+.6;g.drawImage(face(i,c),x,y+cy+bh*(1-sy),w,bh*sy);if(c===GALAXY&&!CACHING)sparkle(x,y+cy+bh*(1-sy),w,bh*sy,i);
+  const x=W/2+R*Math.sin(a0),w=R*(Math.sin(a1)-Math.sin(a0))+.6;g.drawImage(face(i,c),x,y+cy+bh*(1-sy),w,bh*sy);if(c>=GALAXY&&!CACHING)sparkle(x,y+cy+bh*(1-sy),w,bh*sy,i);
   g.fillStyle=`rgba(25,10,35,${Math.min(.4,(1-Math.cos(r+.45))*.3)})`;g.fillRect(x,y+cy+bh*(1-sy),w,bh*sy);const e=Math.min(w*.3,bh*.16*Math.abs(Math.sin(r)));g.fillStyle=r>0?'#2a0d0590':'#ffe9c870';g.fillRect(r>0?x:x+w-e,y+cy+bh*(1-sy)+1,e,bh*sy-2)}
 function arch(a,y,w,h){const r=rel(a),k=Math.cos(r);if(k<.15)return;
   w*=1.35;h*=1.12;const q=w/2,sp=-(h-q),b=w*.24,st=['#e9dcc0','#cfbf9f','#bdac8c'];
@@ -869,8 +1185,10 @@ function tower(n){const top=ground-BASE-Math.ceil(n/RING)*bh;
     if(key!==TK){TK=key;TC.width=w*k;TC.height=h*k;const main=g;g=TC.getContext('2d');g.setTransform(k,0,0,k,-x*k,-y*k);CACHING=true;try{drawTower(n)}finally{g=main;CACHING=false}}
     g.drawImage(TC,x,y,w,h);
     for(const i in {...rocks(),...splats()}){const p=pos(+i);splat(+i,p)}
-    for(let i=0;i<n;i++)if(data[i]===GALAXY&&!(anim&&anim.i===i)){const p=pos(i),r=rel(p.a),a0=Math.max(-1.5708,r-STEP/2),a1=Math.min(1.5708,r+STEP/2);if(a1>a0)sparkle(W/2+R*Math.sin(a0),p.y,R*(Math.sin(a1)-Math.sin(a0)),bh,i)}}
-  if(n===TOTAL&&!INSIDE&&PIT<.3)capRoof(top)}
+    for(let i=0;i<n;i++)if(data[i]>=GALAXY&&!(anim&&anim.i===i)){const p=pos(i),r=rel(p.a),a0=Math.max(-1.5708,r-STEP/2),a1=Math.min(1.5708,r+STEP/2);if(a1>a0)sparkle(W/2+R*Math.sin(a0),p.y,R*(Math.sin(a1)-Math.sin(a0)),bh,i)}}
+  laughFlush();
+  if(n===TOTAL&&!INSIDE&&PIT<.3)capRoof(top);
+  if(!INSIDE&&!CACHING)vipTags(n)}
 
 // رنگ‌کردن آجر با قلمو
 let paint=null;
@@ -924,7 +1242,7 @@ function brushImage(c,q){const k=comp.getContext('2d');k.clearRect(0,0,720,1120)
     if(w<1){const r=20+700*e,gr=k.createRadialGradient(476,348,Math.max(0,r-130),476,348,r);gr.addColorStop(0,'#000');gr.addColorStop(1,'#0000');k.globalCompositeOperation='destination-in';k.fillStyle=gr;k.fillRect(0,0,720,1120)}}
   k.globalCompositeOperation='destination-over';k.imageSmoothingQuality='high';k.drawImage(baseBrush(),0,0,720,1120);k.globalCompositeOperation='source-over';return comp}
 function big(){const w=Math.min(W*.8,340),h=w*.52;return{x:(W-w)/2,y:Math.max(190,H*.46-h/2),w,h}}
-function startPaint(c){if(craneMarks.has(target_i())){say('آجر جرثقیل رنگ نمی‌شود');return}const b=big(),m=document.createElement('canvas'),o=document.createElement('canvas');m.width=o.width=400;m.height=o.height=208;
+function startPaint(c){if(ownerOf(target_i())!==name){say('فقط آجر خودت را می‌توانی رنگ کنی');return}if(craneMarks.has(target_i())){say('آجر جرثقیل رنگ نمی‌شود');return}const b=big(),m=document.createElement('canvas'),o=document.createElement('canvas');m.width=o.width=400;m.height=o.height=208;
   paint={i:target_i(),c,t:performance.now(),m,o,cells:new Set(),x:W/2+35,y:b.y+b.h+100,down:false,done:0,bend:0,press:0,tb:0,tp:0,moved:0};
   drag=pan=null;$('pal').hidden=true;$('msg').hidden=true;$('quit').hidden=false;sound(520,.5)}
 function endPaint(){if(paint&&!paint.done)$('pal').hidden=false;if(hiss)hiss.gain.value=0;paint=null;$('quit').hidden=true}
@@ -1342,17 +1660,19 @@ const canTwo=()=>boss()&&yard.stock>=2&&data.length+(myHold().length?0:1)<TOTAL;
 function stop360(){
   ORB=false;LV=null;AUTO=false;lz=1;pan=null;const b=$('rotp');b.hidden=true;b.children[0].textContent='🔄 چرخش ۳۶۰°';b.children[2].textContent='چرخش صاف: خاموش';
   follow();rot=trot-Math.atan2(Math.sin(trot-rot),Math.cos(trot-rot))}
+// قلک فقط آجر عادیِ ساعتی را حساب می‌کند؛ آجر فوری و آجر تسریع‌شده نه
+function pigCount(){const now=Date.now(),fast=bag.instant;delete bag.instant;if(fast||now-(bag.pigT||0)<3600000)return;bag.pigT=now;pigAdd(1,name)}
 function place(){
   sel=null;
   endPaint();
-  const dbl=canTwo(),mine=myHold(),first=mine.length?mine[0]:data.length;if(mine.length){const h={...holds()};mine.forEach(i=>delete h[i]);write('brickwall:hold',h)}else{own(data.length,name);data.push(0)}let i2=null;if(dbl){i2=data.length;own(i2,name);data.push(0);falling.set(i2,performance.now()+1e7)}bag.mine=(bag.mine||0)+(dbl?2:1);saveBag();cupAdd(name,(mine.length||1)+(dbl?1:0));yard.stock-=dbl?2:1;saveYard();lastMine=first;setTimeout(refill,1600);last=Date.now();try{NET.setItem(key()+':t',last)}catch(e){}const n=data.length;anim={i:first,i2,t:performance.now()};const extra=mine.slice(1),wait4=extra.length?extra.length*FALL_GAP+FALL_TIME:0;extra.forEach((i,k)=>falling.set(i,performance.now()+1500+k*FALL_GAP));save();hud();$('pal').hidden=true;setTimeout(()=>{if(data.length<TOTAL&&!drag&&!paint)$('pal').hidden=false},1700+wait4);
+  const dbl=canTwo(),mine=myHold(),first=mine.length?mine[0]:data.length;if(mine.length){const h={...holds()};mine.forEach(i=>delete h[i]);write('brickwall:hold',h)}else{own(data.length,name);data.push(0)}let i2=null;if(dbl){i2=data.length;own(i2,name);data.push(0);falling.set(i2,performance.now()+1e7)}bag.mine=(bag.mine||0)+(dbl?2:1);pigCount();saveBag();cupAdd(name,(mine.length||1)+(dbl?1:0));yard.stock-=dbl?2:1;saveYard();lastMine=first;setTimeout(refill,1600);last=Date.now();try{NET.setItem(key()+':t',last)}catch(e){}const n=data.length;anim={i:first,i2,t:performance.now()};const extra=mine.slice(1),wait4=extra.length?extra.length*FALL_GAP+FALL_TIME:0;extra.forEach((i,k)=>falling.set(i,performance.now()+1500+k*FALL_GAP));save();hud();$('pal').hidden=true;setTimeout(()=>{if(data.length<TOTAL&&!drag&&!paint)$('pal').hidden=false},1700+wait4);
   setTimeout(follow,1550+wait4);
   if(n===TOTAL){roofT=performance.now()+1800;roofHit=false;$('pal').hidden=true;$('msg').hidden=true}
   else if(Math.floor(n/PER)>Math.floor((n-(dbl?2:1))/PER)){say('بخش '+fa(n/PER)+' برجک ساخته شد! 🎉');sound(660,.5);
     for(let i=0;i<160;i++)parts.push({x:Math.random()*W,y:Math.random()*H*.4,vx:Math.random()*4-2,vy:-Math.random()*3,l:1.6,c:COLORS[i%7]})}
   else if(n%RING===0)say('یک ردیف تمام شد، عالی بود!')}
-COLORS.forEach((c,i)=>{const b=document.createElement('button');b.type='button';b.style.background=i===GALAXY?GALAXY_CSS:c;if(i===GALAXY)b.className='galaxy';b.setAttribute('aria-label','رنگ '+fa(i+1));
-  b.onclick=()=>{if(data.length&&data.length<=TOTAL)startPaint(i)};$('pal').lastElementChild.append(b)});
+COLORS.forEach((c,i)=>{const b=document.createElement('button');b.type='button';b.style.background=i===GALAXY?GALAXY_CSS:c;if(i===GALAXY)b.className='galaxy';if(FANCY[i]){b.className='fancy';b.style.setProperty('--fx',FANCY[i].css)}b.setAttribute('aria-label','رنگ '+fa(i+1));
+  b.onclick=()=>{if(data.length&&data.length<=TOTAL)startPaint(i)};$('pal').querySelector('div').append(b)});
 cv.onpointerdown=e=>{if(!name)return;if(pinchDown(e))return;cv.setPointerCapture(e.pointerId);const q=tray();
   if(window.memPlacing?.()){pan={x:e.clientX,y:e.clientY,r:rot,c:tY,moved:0};return}
   if(!paint&&tomDown(e))return;
@@ -1363,7 +1683,7 @@ cv.onpointerdown=e=>{if(!name)return;if(pinchDown(e))return;cv.setPointerCapture
   if(PIT<.1&&data.length<TOTAL&&yard.stock&&!truck&&!craneOn()&&!wait()&&Math.abs(e.clientX-q.x)<bw&&Math.abs(e.clientY-q.y-Y)<45){stop360();rot=trot;PIT=0;drag={x:e.clientX,y:e.clientY,t:performance.now()};H0.on=false;sfx('grab');setTimeout(()=>poke(.15),20)}
   else pan={x:e.clientX,y:e.clientY,r:rot,c:tY,moved:0}};
 cv.onpointermove=e=>{if(pinchMove(e))return;if(tomMove(e))return;if(paint){if(paint.down)rub(e.clientX,e.clientY);return}if(drag){drag.x=e.clientX;drag.y=e.clientY}else if(pan){pan.moved=Math.max(pan.moved,Math.hypot(e.clientX-pan.x,e.clientY-pan.y));rot=trot=pan.r-(e.clientX-pan.x)/R;if(ORB){if(pan.p===undefined)pan.p=PIT;PIT=Math.max(0,Math.min(1.35,pan.p+(e.clientY-pan.y)*.007))}else Y=tY=Math.max(0,Math.min(maxY(Z),pan.c+e.clientY-pan.y))}};
-cv.onpointerup=e=>{if(pinchUp(e))return;if(tomUp())return;if(paint){paint.down=false;return}if(drag){const p=pos(nextI());if(Math.hypot(e.clientX-S(W/2+R*Math.sin(rel(p.a)),0).x,e.clientY-S(0,p.y+bh/2).y)<Math.max(bw*Z,55)){const from=U(e.clientX,e.clientY);place();anim.from=from;0}else toon(330,110,.35,25)}else if(pan&&pan.moved<8&&window.memTap?.(e.clientX,e.clientY)){}else if(pan&&pan.moved<8){const i=pick(e.clientX,e.clientY);if(i!==null&&craneMarks.has(i))say('آجر جرثقیل رنگ نمی‌شود');else if(i!==null){sel=i;$('pal').hidden=false;say('آجر انتخاب شد؛ رنگش را انتخاب کن')}}drag=pan=null};
+cv.onpointerup=e=>{if(pinchUp(e))return;if(tomUp())return;if(paint){paint.down=false;return}if(drag){const p=pos(nextI());if(Math.hypot(e.clientX-S(W/2+R*Math.sin(rel(p.a)),0).x,e.clientY-S(0,p.y+bh/2).y)<Math.max(bw*Z,55)){const from=U(e.clientX,e.clientY);place();anim.from=from;0}else toon(330,110,.35,25)}else if(pan&&pan.moved<8&&window.memTap?.(e.clientX,e.clientY)){}else if(pan&&pan.moved<8){const i=pick(e.clientX,e.clientY);if(i!==null&&craneMarks.has(i))say('آجر جرثقیل رنگ نمی‌شود');else if(i!==null&&ownerOf(i)!==name){sel=null;$('pal').hidden=true;say('فقط آجر خودت را می‌توانی رنگ کنی')}else if(i!==null){sel=i;$('pal').hidden=false;say('آجر انتخاب شد؛ رنگش را انتخاب کن')}}drag=pan=null};
 cv.onpointercancel=()=>{if(paint)paint.down=false;drag=pan=null};
 cv.onpointercancel=e=>{fingers.delete(e.pointerId);pinch=0;if(paint)paint.down=false;drag=pan=null};
 const fingers=new Map();let pinch=0;const gap=()=>{const[a,b]=[...fingers.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
@@ -1375,12 +1695,20 @@ function pinchMove(e){if(!fingers.has(e.pointerId))return false;fingers.set(e.po
 function pinchUp(e){fingers.delete(e.pointerId);if(!pinch)return false;if(!fingers.size)pinch=0;return true}
 cv.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.0015));showRot()},{passive:false});
 
-$('quit').onclick=endPaint;
+$('quit').onclick=endPaint;$('palClose').onclick=()=>{$('pal').hidden=true;sel=null};
 let bag={spent:0,own:[]};
-const coins=()=>{const b=(bag.mine||0)*5+(bag.bonus||0)+cupPrize()+leaguePrize()-bag.spent;return Math.max(Math.min(0,b),b-dirtyMine()*5)}; // بدهیِ معذرت‌خواهی منفی می‌ماند
-const GOODS=[{id:9,t:'صورتی',p:20},{id:17,t:'مرجانی',p:25},{id:10,t:'قرمز آتشین',p:30},{id:11,t:'فیروزه‌ای',p:40},{id:18,t:'آبی آسمانی',p:45},{id:12,t:'سبز زمردی',p:60},{id:19,t:'سبز لیمویی',p:70},{id:13,t:'آبی یاقوتی',p:80},{id:20,t:'یاسی',p:90},{id:14,t:'بنفش سلطنتی',p:100},{id:21,t:'سرخابی',p:120},{id:15,t:'مشکی شیک',p:130},{id:22,t:'شرابی',p:160},{id:16,t:'رزگلد (کمیاب)',p:180},{id:23,t:'آبی کارائیب',p:220},{id:8,t:'طلایی (افسانه‌ای)',p:250},{id:24,t:'✨ کهکشانی (اسطوره‌ای)',p:300},{id:'now',t:'آجر بعدی، همین حالا',p:50}];
+const coins=()=>{const b=(bag.mine||0)*5+(bag.bonus||0)+cupPrize()+leaguePrize()-bag.spent;return b-dirtyMine()*5}; // موجودی می‌تواند منفی شود
+// تا آجر گوجه‌خورده پاک نشود، هیچ خریدی ممکن نیست
+const buyCoins=()=>dirtyMine()?-Infinity:coins();
+const GOODS=[{id:9,t:'صورتی',p:20},{id:17,t:'مرجانی',p:25},{id:10,t:'قرمز آتشین',p:30},{id:11,t:'فیروزه‌ای',p:40},{id:18,t:'آبی آسمانی',p:45},{id:12,t:'سبز زمردی',p:60},{id:19,t:'سبز لیمویی',p:70},{id:13,t:'آبی یاقوتی',p:80},{id:20,t:'یاسی',p:90},{id:14,t:'بنفش سلطنتی',p:100},{id:21,t:'سرخابی',p:120},{id:15,t:'مشکی شیک',p:130},{id:22,t:'شرابی',p:160},{id:16,t:'رزگلد (کمیاب)',p:180},{id:23,t:'آبی کارائیب',p:220},{id:8,t:'طلایی (افسانه‌ای)',p:250},{id:25,t:'🌋 آتشفشانی (اسطوره‌ای)',p:320},{id:26,t:'❄️ یخ کریستالی (اسطوره‌ای)',p:350},{id:27,t:'🌌 شفق قطبی (اسطوره‌ای)',p:400},{id:28,t:'💎 الماس (اسطوره‌ای)',p:430},{id:29,t:'👑 طلای سلطنتی نگین‌دار (اسطوره‌ای)',p:470},{id:24,t:'✨ کهکشانی (اسطوره‌ای)',p:500},{id:30,t:'🕳️ سیاه‌چاله (افسانه‌ی برتر)',p:600},{id:31,t:'⚡ صاعقه (افسانه‌ی برتر)',p:700},{id:34,t:'🌌 دروازه‌ی کیهان (افسانه‌ی برتر)',p:800},{id:33,t:'🔥 ققنوس (افسانه‌ی برتر)',p:900},{id:32,t:'🐉 چشم اژدها (بی‌همتا)',p:1000},{id:35,t:'😂 آجر خندان (افسانه‌ی برتر)',p:1200},{id:'now',t:'آجر بعدی، همین حالا',p:50}];
+const nowPrice=()=>50+25*(bag.nows||0);
+function nowCard(){const i=$('items').querySelector('i.nowIcon');if(!i)return;const b=i.closest('button'),p=nowPrice();
+  i.style.cssText='flex:none;width:58px;height:40px;border:0;border-radius:10px;box-shadow:none;background:#fff3df url('+sprites[0][0].toDataURL()+') center/50px no-repeat';
+  b.querySelector('span').insertAdjacentHTML('beforeend','<small style="display:block">بدون انتظار، آجرت را همین الان بگذار (آجر را خودت روی برجک بکش).<br>هر بار خرید، '+fa(25)+' سکه گران‌تر می‌شود؛ بار بعد: '+fa(p+25)+' سکه.'+(bag.nows?'<br>تا حالا '+fa(bag.nows)+' بار خریده‌ای.':'')+'</small>')}
+function fancyIcons(){for(const b of $('items').querySelectorAll('button')){const it=b.dataset.color;if(!it)continue;const i=b.querySelector('i');
+  i.style.cssText='flex:none;width:58px;height:32px;border:0;border-radius:4px;box-shadow:0 0 8px #0008;background:url('+sprites[it][0].toDataURL()+') center/100% 100% no-repeat';i.style.setProperty('background','url('+sprites[it][0].toDataURL()+') center/100% 100% no-repeat','important')}}
 function loadShop(){bag={spent:0,own:[]};try{bag=JSON.parse(NET.getItem(key()+':shop'))||bag}catch(e){}if(bag.mine===undefined){let o='';try{o=NET.getItem(key())||''}catch(e){}bag.mine=o.length;saveBag()}showColors()}
-function showColors(){[...$('pal').lastElementChild.children].forEach((b,i)=>b.hidden=i>7&&!bag.own.includes(i))}
+function showColors(){[...$('pal').querySelector('div').children].forEach((b,i)=>b.hidden=i>7&&!bag.own.includes(i))}
 const BIRD_ICON=`<svg viewBox="0 0 120 100" aria-hidden="true">
 <defs><radialGradient id="pgB" cx=".6" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".65" stop-color="#eef0f6"/><stop offset="1" stop-color="#b9c1d3"/></radialGradient>
 <linearGradient id="pgN" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7fd8c0"/><stop offset=".5" stop-color="#b79be8"/><stop offset="1" stop-color="#f0b7d0"/></linearGradient></defs>
@@ -1394,20 +1722,23 @@ const BIRD_ICON=`<svg viewBox="0 0 120 100" aria-hidden="true">
 <path d="M100 24Q112 26 117 34Q108 35 99 33Z" fill="#f2ab98"/></g>
 <circle cx="88" cy="26" r="6.5" fill="#f08a24"/><circle cx="88.5" cy="26" r="4" fill="#1a1210"/><circle cx="90.3" cy="23.8" r="1.8" fill="#fff"/>
 <ellipse cx="87" cy="37" rx="5" ry="3" fill="#ff8fa3" opacity=".6"/></svg>`;
-let errT;function noCoins(need){const e=$('err');e.textContent='⚠️ سکه کافی نداری! '+fa(need)+' سکه‌ی دیگر لازم داری.';e.hidden=false;e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake');sound(180,.3);clearTimeout(errT);errT=setTimeout(()=>e.hidden=true,2600)}
+let errT;function noCoins(need){const e=$('err');e.textContent=dirtyMine()?'🍅 اول گوجه را از روی آجرت پاک کن؛ تا آن موقع نمی‌توانی چیزی بخری.':'⚠️ سکه کافی نداری! '+fa(need)+' سکه‌ی دیگر لازم داری.';e.hidden=false;e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake');sound(180,.3);clearTimeout(errT);errT=setTimeout(()=>e.hidden=true,2600)}
 function drawShop(){$('coins').textContent=fa(coins());$('items').replaceChildren(...[...GOODS,{id:'bird',t:'کبوتر بی‌باک (۲۴ ساعت)',p:80}].map(it=>{
   const b=document.createElement('button'),have=it.id==='bird'?!!bag.bird:bag.own.includes(it.id),useless=it.id==='now'&&(!wait()||data.length>=TOTAL||craneOn());b.type='button';
-  b.innerHTML=`<i style="background:${it.id===GALAXY?GALAXY_CSS:it.id==='bird'?'#fff':COLORS[it.id]||'#b4472a'}"></i><span>${it.t}</span><em>${have?'خریدی ✓':useless?'آماده است':(coins()<it.p?'🔒 ':'')+fa(it.p)+' 🟡'}</em>`;
-  b.disabled=have||useless;const poor=!b.disabled&&coins()<it.p;if(it.id==='bird'){b.className='birdcard';b.querySelector('i').outerHTML=BIRD_ICON;b.querySelector('span').insertAdjacentHTML('afterend','<small>هر ۶ ساعت روی برجک می‌نشیند و تخم می‌گذارد. روی تخم بزن تا ۲۰ تا ۵۰ سکه بگیری! در ۲۴ ساعت، تا ۴ تخم.</small>')}if(it.id===GALAXY)b.className='galaxy';else if(it.id!=='now'&&it.id!=='bird'){b.className='lit';b.style.setProperty('--c',COLORS[it.id])}
-  if(poor)b.classList.add('poor');b.onclick=()=>{if(coins()<it.p){noCoins(it.p-coins());return}bag.spent+=it.p;if(it.id==='now'){last=0;try{NET.setItem(key()+':t',0)}catch(e){}}else if(it.id==='bird')buyBird();else bag.own.push(it.id);
+  if(it.id==='now')it.p=nowPrice();if(it.id>=GALAXY)b.dataset.color=it.id;
+  b.innerHTML=`<i class="${it.id==='now'?'nowIcon':''}" style="background:${it.id===GALAXY?GALAXY_CSS:it.id==='bird'?'#fff':COLORS[it.id]||'#b4472a'}"></i><span>${it.t}</span><em>${have?'خریدی ✓':useless?'آماده است':(buyCoins()<it.p?'🔒 ':'')+fa(it.p)+' 🟡'}</em>`;
+  b.disabled=have||useless;const poor=!b.disabled&&buyCoins()<it.p;if(it.id==='bird'){b.className='birdcard';b.querySelector('i').outerHTML=BIRD_ICON;b.querySelector('span').insertAdjacentHTML('afterend','<small>هر ۶ ساعت روی برجک می‌نشیند و تخم می‌گذارد. روی تخم بزن تا ۲۰ تا ۵۰ سکه بگیری! در ۲۴ ساعت، تا ۴ تخم.</small>')}if(it.id===GALAXY)b.className='galaxy';else if(FANCY[it.id]){b.className='fancy';b.style.setProperty('--fx',FANCY[it.id].css)}else if(it.id!=='now'&&it.id!=='bird'){b.className='lit';b.style.setProperty('--c',COLORS[it.id])}
+  if(poor)b.classList.add('poor');b.onclick=()=>{if(buyCoins()<it.p){noCoins(it.p-coins());return}bag.spent+=it.p;if(it.id==='now'){bag.nows=(bag.nows||0)+1;bag.instant=true;saveBag();last=0;try{NET.setItem(key()+':t',0)}catch(e){}}else if(it.id==='bird')buyBird();else bag.own.push(it.id);
     saveBag();sound(880,.3);showColors();drawShop()};
-  return b}));craneShop();sortShop()}
+  return b}));craneShop();sortShop();nowCard();fancyIcons()}
 // جرثقیل: یک بار خریده می‌شود و می‌ماند؛ فقط با باتری کار می‌کند (هر باتری یک روز، هر ساعت یک آجر)
 const CRANE_PRICE=500,BAT_PRICE=[100,150,300],CHOUR=3600000,DAY=24,LIFT=6000;
 let cr={own:false,start:0,done:0,marks:[]},craneMarks=new Set();
 const ckey=()=>key()+':crane';
 const read=(k,d)=>{try{return JSON.parse(NET.getItem(k))||d}catch(e){return d}};
 const write=(k,v)=>{try{NET.setItem(k,JSON.stringify(v))}catch(e){}};
+// هر آجرِ دستی ۵ سکه به قلک اضافه می‌کند؛ آجرهای تقویتی حساب نمی‌شوند (از سکه‌ی بازیکن کم نمی‌شود)
+const pigAdd=(n,who)=>{const p=read('brickwall:piggy',{});p.total=(p.total||0)+n*5;p.wk=p.wk||{};p.wk[who]=(p.wk[who]||0)+n;write('brickwall:piggy',p)};
 let fleet=[];// به ترتیب خرید؛ جای هر نفر در این فهرست شماره‌ی گیره‌ی اوست
 const loadFleet=()=>{fleet=read('brickwall:fleet',[])};
 function syncMe(){loadFleet();if(!cr.own)return;let m=fleet.find(f=>f.name===name);
@@ -1537,13 +1868,13 @@ function tomShop(){const b=document.createElement('button');b.type='button';b.da
   b.onclick=()=>{if(!pay(TOM))return;bag.tom=(bag.tom||0)+1;saveBag();sound(880,.3);drawShop()};$('items').append(b)}
 function boostTimer(){const ms=(bag.boost||0)-Date.now();if(ms<=0)return;const n=Math.ceil(ms/1000),two=v=>Math.floor(v).toLocaleString('fa-IR',{minimumIntegerDigits:2}),txt='⚡ تسریع زمان: '+two(n/3600)+':'+two(n%3600/60)+':'+two(n%60)+' تا پایان';
   g.save();g.font='800 15px Vazirmatn,Tahoma';g.direction='rtl';g.textAlign='center';g.textBaseline='middle';const w=g.measureText(txt).width+28;g.fillStyle='#0d2b16e6';g.beginPath();g.roundRect(W/2-w/2,76,w,32,16);g.fill();g.strokeStyle='#4dff88';g.lineWidth=2;g.stroke();g.fillStyle='#4dff88';g.fillText(txt,W/2,93);g.restore()}
-function boostShop(){const b=document.createElement('button');b.dataset.k='boost';const on=boostOn(),off=on||craneOn()||data.length>=TOTAL,m=Math.ceil(((bag.boost||0)-Date.now())/60000);b.type='button';b.disabled=off;if(!off&&coins()<BOOST_PRICE)b.className='poor';
-  b.innerHTML=`<i style="background:none">⚡</i><span>تسریع زمان (۱ روز)<small style="display:block">${on?'فعال است؛ '+fa(Math.floor(m/60))+' ساعت و '+fa(m%60)+' دقیقه مانده':'تا ۲۴ ساعت، هر نیم ساعت یک آجر'}</small></span><em>${on?'فعال ✓':(coins()<BOOST_PRICE?'🔒 ':'')+fa(BOOST_PRICE)+' 🟡'}</em>`;
+function boostShop(){const b=document.createElement('button');b.dataset.k='boost';const on=boostOn(),off=on||craneOn()||data.length>=TOTAL,m=Math.ceil(((bag.boost||0)-Date.now())/60000);b.type='button';b.disabled=off;if(!off&&buyCoins()<BOOST_PRICE)b.className='poor';
+  b.innerHTML=`<i style="background:none">⚡</i><span>تسریع زمان (۱ روز)<small style="display:block">${on?'فعال است؛ '+fa(Math.floor(m/60))+' ساعت و '+fa(m%60)+' دقیقه مانده':'تا ۲۴ ساعت، هر نیم ساعت یک آجر'}</small></span><em>${on?'فعال ✓':(buyCoins()<BOOST_PRICE?'🔒 ':'')+fa(BOOST_PRICE)+' 🟡'}</em>`;
   b.onclick=()=>{if(boostOn()||!pay(BOOST_PRICE))return;bag.boost=Date.now()+BOOST_TIME;saveBag();sound(880,.3);say('⚡ تسریع فعال شد! تا ۲۴ ساعت هر نیم ساعت یک آجر');drawShop()};$('items').append(b)}
 function craneShop(){boostShop();rentShop();tomShop();
   const box=$('items'),mk=(cls,html,off,fn)=>{const b=document.createElement('button');b.type='button';b.className=cls;b.innerHTML=html;b.disabled=off;b.onclick=fn;box.append(b)};
-  const pay=p=>{if(coins()<p){noCoins(p-coins());return false}bag.spent+=p;sound(880,.3);return true};
-  const price=p=>(coins()<p?'🔒 ':'')+fa(p)+' 🟡',on=craneOn(),have=bag.cb||0;
+  const pay=p=>{if(buyCoins()<p){noCoins(p-coins());return false}bag.spent+=p;sound(880,.3);return true};
+  const price=p=>(buyCoins()<p?'🔒 ':'')+fa(p)+' 🟡',on=craneOn(),have=bag.cb||0;
   mk('cranecard',`<b>🏗️ جرثقیل</b><small style="display:block;text-align:right;direction:rtl">• قیمت ۵۰۰ سکه؛ یک بار می‌خری و برای همیشه مال توست.<br>• با هر خرید یک گیره روی بازو اضافه می‌شود (تا ۱۰ نفر).<br>• بدون باتری کار نمی‌کند.<br>• سه باتری: ۱۰۰، ۱۵۰ و ۳۰۰ سکه.<br>• هر باتری جرثقیل را ۱ روز روشن می‌کند؛ با ۳ باتری (سقف) ۳ روز.<br>• هر ساعت یک آجر می‌گذارد.<br>• سکه‌ی هر آجر با ۱، ۲ و ۳ باتری: ۶، ۷ و ۸ سکه.<br>• تا جرثقیل روشن است، خودت آجر نمی‌گذاری.<br>• اگر آجر انبار تمام شود، منتظر می‌ماند و بعد جبران می‌کند.<br>• اگر نوبت دو نفر در یک دقیقه باشد، خریدار زودتر اول می‌گذارد.<br>• روی جرثقیل بزن تا ۵ ثانیه اسم‌ها و باتری‌ها را ببینی.<br>• بعد از تمام شدن زمان، باتری‌ها خالی می‌شوند؛ جرثقیل می‌ماند و دوباره باتری می‌خری.<br></small><em>${cr.own?'خریدی ✓':fleet.length>=10?'هر ۱۰ گیره پر است':price(CRANE_PRICE)}</em>`,cr.own||fleet.length>=10,()=>{
     loadFleet();if(fleet.length>=10||!pay(CRANE_PRICE))return;cr.own=true;cr.at=Date.now();saveCrane();saveBag();syncMe();say('🏗️ جرثقیلت آمد! برای کار کردن باتری بخر');drawShop()});
   mk('batcard',`<span>${[0,1,2].map(i=>`<u class="${i<have?'full':''}"></u>`).join('')}</span><small>${on?'در حال کار: '+left(cr.start+have*DAY*CHOUR-Date.now())+' · هر آجر '+fa(5+have)+' سکه':'هر باتری ۱ روز (تا ۳ باتری، ۳ روز)؛ هر ساعت یک آجر. در این مدت خودت آجر نمی‌گذاری و آجرهای جرثقیل رنگ نمی‌شوند.'}</small><em>${have>=3?'پر است ✓':!cr.own?'اول جرثقیل':'باتری '+['اول','دوم','سوم'][have]+' '+price(BAT_PRICE[have])}</em>`,have>=3||!cr.own||data.length>=TOTAL,()=>{
@@ -1671,6 +2002,8 @@ function drawBird(t){
 }
 // گوجه: پرتاب به آجر دیگران، پاک کردن با دست، معذرت‌خواهی
 const TOM=10,REVEAL=5,SORRY=10;
+const tomShut=()=>{const[h,m]=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Tehran',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(Date.now()).split(':').map(Number),n=h*60+m;return n<1||n>=1430};
+const tomShutSay=()=>say('🍅 گوجه‌زنی بسته است؛ از ۲۳:۵۰ تا ۰۰:۰۱ به وقت ایران');
 let aim=false,wipe=null;const wiped={},NEEDW=420;
 const owners=()=>read('brickwall:owners',{}),splats=()=>read('brickwall:tom',{}),mail=()=>read('brickwall:mail',[]);
 const own=(i,n)=>{const o=owners();o[i]=n;write('brickwall:owners',o)};
@@ -1678,11 +2011,15 @@ const dirtyMine=()=>Object.values(splats()).filter(s=>s.to===name).length;
 const send=m=>write('brickwall:mail',[...mail(),m]);
 const tomBtn=document.createElement('button');tomBtn.type='button';tomBtn.hidden=true;
 tomBtn.style.cssText='position:fixed;right:8px;width:auto;margin:0;top:calc(env(safe-area-inset-top,0px) + 228px);padding:6px 14px;font:16px Lalezar,Vazirmatn,Tahoma';
-tomBtn.onclick=()=>{aim=!aim;if(aim)say('روی آجر یک بازیکن دیگر بزن 🍅')};
+tomBtn.onclick=()=>{if(tomShut()){aim=false;tomShutSay();return}aim=!aim;if(aim)say('روی آجر یک بازیکن دیگر بزن 🍅')};
 const dlg=document.createElement('div');dlg.hidden=true;dlg.dir='rtl';
 dlg.style.cssText='position:fixed;left:20px;right:20px;top:32%;z-index:50;max-width:340px;margin:auto;padding:16px;border-radius:16px;border:2px solid #ffc62e;background:#3b2316;color:#fff3df;text-align:center;font:16px/1.8 Vazirmatn,Tahoma';
 // دکمه‌ی معذرت‌خواهی تا وقتی نامه فرستاده نشده می‌ماند
 const grudges=()=>read('brickwall:grudge',{});
+// سقف روزانه: هر بازیکن حداکثر ۳ گوجه و ۳ سنگ (روز به وقت ایران)
+const HIT_MAX=3,hKey=(k,n)=>'\u0001h:'+k+':'+n,hits=(k,n)=>{const h=grudges()[hKey(k,n)];return h&&h.d===tehran()?h.n:0};
+const addHit=(k,n)=>{const v=hits(k,n)+1,a=grudges();a[hKey(k,n)]={d:tehran(),n:v};write('brickwall:grudge',a)};
+const hitFull=(k,n)=>{if(hits(k,n)<HIT_MAX)return false;ask('بازیکن «'+n+'» امروز سه بار به آجرهایش '+(k==='tom'?'گوجه':'سنگ')+' خورده است!\nبه بازیکن دیگر بزن!',[['باشه']]);return true};
 function grudge(to,by){const a=grudges(),l=a[to]||[];if(!l.includes(by))l.push(by);a[to]=l;write('brickwall:grudge',a)}
 const askBtn=document.createElement('button');askBtn.type='button';askBtn.hidden=true;askBtn.textContent='✉️ معذرت‌خواهی بخواه';
 askBtn.style.cssText=tomBtn.style.cssText;askBtn.style.top='calc(env(safe-area-inset-top,0px) + 320px)';
@@ -1690,7 +2027,7 @@ askBtn.onclick=()=>{const by=(grudges()[name]||[])[0];if(by)writeLetter(by)};
 let later=new Set();
 document.body.append(tomBtn,askBtn,dlg);
 function ask(text,choices){const p=document.createElement('p');p.textContent=text;p.style.whiteSpace='pre-line';
-  dlg.replaceChildren(p,...choices.map(([label,fn])=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.style.margin='4px';b.onclick=()=>{dlg.hidden=true;if(fn)fn()};return b}));dlg.hidden=false}
+  dlg.replaceChildren(p,...choices.map(([label,fn,dim])=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.style.margin='4px';if(dim)b.style.opacity='.4';b.onclick=()=>{dlg.hidden=true;if(fn)fn()};return b}));dlg.hidden=false}
 // کاغذ نامه؛ اگر متن ندهیم خود بازیکن می‌نویسد
 function letter(title,text,choices){ask(title,choices);
   const t=document.createElement(text===null?'textarea':'div');
@@ -1698,20 +2035,24 @@ function letter(title,text,choices){ask(title,choices);
   if(text===null){t.rows=5;t.maxLength=200;t.value='سلام! روی آجر من گوجه پرت کردی.\nلطفاً بابت این کار از من معذرت‌خواهی کن.\nاز طرف '+name}else t.textContent=text;
   dlg.firstChild.textContent='✉️ '+title;dlg.firstChild.after(t);return t}
 const writeLetter=to=>{const t=letter('نامه به کسی که گوجه پرت کرد',null,[['فرستادن نامه',()=>{send({to,kind:'ask',from:name,text:t.value});const a=grudges();a[name]=(a[name]||[]).filter(n=>n!==to);write('brickwall:grudge',a);askBtn.hidden=!a[name].length;say('✉️ نامه فرستاده شد')}],['بی‌خیال']])};
-function pay(n){if(coins()<n){noCoins(n-coins());return false}bag.spent+=n;saveBag();return true}
+function pay(n){if(buyCoins()<n){noCoins(n-coins());return false}bag.spent+=n;saveBag();return true}
 const reveal=who=>[['بگو کی بود ('+fa(REVEAL)+' 🟡)',()=>{if(pay(REVEAL))ask('گوجه را «'+who+'» پرت کرده بود.',[['باشه']])}],['لازم نیست']];
 function tomDown(e){const i=pick(e.clientX,e.clientY);if(i===null)return false;if(stoneDown(i,e))return true;const s=splats();
-  if(aim){const to=owners()[i];
+  if(aim){if(tomShut()){aim=false;tomShutSay();return true}const to=owners()[i];
     if(!to||to===name){say('فقط آجر بازیکن دیگر');return true}
     if(s[i]){say('این آجر قبلاً گوجه خورده');return true}
+    if(rocks()[i]){say('این آجر شکسته است');return true}
+    if(hitFull('tom',to))return true;
     if(!bag.tom)return true;
-    bag.tom--;saveBag();s[i]={to,by:name,g:1,t:Date.now()};write('brickwall:tom',s);grudge(to,name);aim=false;setTimeout(()=>say('🍅 خورد به هدف!'),900);return true}
+    const rv=(bag.rvt||0)>0&&(bag.hitBy||[]).includes(to);if(bag.rvt)bag.rvt--;if(rv)bag.hitBy=bag.hitBy.filter(n=>n!==to);bag.tom--;saveBag();s[i]={to,by:name,rv,g:1,t:Date.now(),day:tehran(),cut:cupChange(to,-1)};write('brickwall:tom',s);if(!rv)grudge(to,name);addHit('tom',to);aim=false;setTimeout(()=>say('🍅 خورد به هدف!'),900);return true}
   if(s[i]&&s[i].to===name){if(!wipe){wipe={i,from:wiped[i]||0,by:s[i].by,auto:performance.now(),x:e.clientX,y:e.clientY,d:0,a:0};sfx('grab')}return true}
   return false}
 function tomMove(){return !!wipe}
 function tomUp(){return !!wipe}
 function finishWipe(){const{i}=wipe,all=splats(),x=all[i];wipe=null;delete wiped[i];if(!x)return;
-  delete all[i];write('brickwall:tom',all);sound(700,.2);
+  delete all[i];write('brickwall:tom',all);if(x.cut&&x.day===tehran())cupChange(name,1);sound(700,.2);
+  if(x.rv){(bag.avenged=bag.avenged||[]).push(x.by);saveBag();return}
+  bag.hitBy=[...new Set([...(bag.hitBy||[]),x.by])];
   const f=bag.foes||{who:[],away:false};if(!f.who.includes(x.by))f.who.push(x.by);f.away=f.away||!(x.t>=START);bag.foes=f;saveBag()}
 // پرتاب گوجه و سنگ: برای فرستنده و گیرنده؛ لکه و شکستگی بعد از برخورد دیده می‌شود
 const thrownSeen=new Set(),inAir=new Set();let flights=0;
@@ -1774,26 +2115,39 @@ function drawCloth(){const now=performance.now();drawArrow(now);if(!wipe)return;
   g.strokeStyle='#2b5ea8';g.lineWidth=1.5;g.stroke(q);
   g.restore();layer(frontHand)}
 const folks=n=>n>1?fa(n)+' نفر':'یک نفر';
+// انتقام (گوجه و سنگ جدا): کلاً ۴ بار؛ رایگان، بعد ۸۰٪، ۵۰٪ و ۲۰٪ تخفیف از قیمت فروشگاه
+const RV=[0,.2,.5,.8],RV_OVER='تمام انتقام هایتان را استفاده کردین، اگر میخوای انتقام بگیری، باید از فروشگاه بخری!';
+const rvUsed=k=>bag[k]?bag[k].n:0,rvLeft=k=>rvUsed(k)<RV.length,rvPrice=(k,base)=>Math.round(base*(RV[rvUsed(k)]||0));
+const rvCost=()=>rvPrice('rv',TOM);
+const priceText=c=>c?fa(c)+' سکه':'رایگان';
+const rvBtn=(text,k,base,fn,after)=>rvLeft(k)?[text+' ('+priceText(rvPrice(k,base))+')',fn]:[text,()=>{if(after)after();ask(RV_OVER,[['باشه']])},true];
+const rvSpend=k=>{bag[k]={n:rvUsed(k)+1};saveBag()};
+function rvTake(){if(!rvLeft('rv'))return false;const c=rvCost();if(c&&!pay(c))return false;bag.tom=(bag.tom||0)+1;bag.rvt=(bag.rvt||0)+1;rvSpend('rv');return true}
+// انتقام سنگ: بعد از ترمیم یا نابود شدن آجر پیشنهاد می‌شود؛ سکه وقتی کم می‌شود که سنگ بخورد
+const sKey=n=>'\u0001s:'+n;
+function stoneRevenge(){const done=()=>{const a=grudges();delete a[sKey(name)];write('brickwall:grudge',a)};
+  ask('🪨 به آجرت سنگ زدند! می‌خواهی انتقام بگیری؟\nنمی‌دانی کار کی بوده.',[rvBtn('انتقام با سنگ','rs',STONE,()=>{const c=rvPrice('rs',STONE);if(c&&buyCoins()<c){noCoins(c-coins());return}done();stoneAim=stoneRv=true;aim=false;say('روی آجر یک بازیکن دیگر بزن 🪨')},done),['بیخیال!',done]])}
 function revenge(){const f=bag.foes,head='متأسفانه '+(f.away?'وقتی نبودی، ':'')+folks(f.who.length)+' به سمت آجرهایت گوجه پرت '+(f.who.length>1?'کردند!':'کرد!');
   const done=()=>{delete bag.foes;saveBag()},go=()=>{aim=true;say('روی آجر یک بازیکن دیگر بزن 🍅')};
   const n=f.who.length,price=REVEAL*n;
-  const offer=()=>ask('بیا اینم گوجه‌ی رایگان برای انتقامت: 🍅\nاما بهت نمی‌گم کار کی بوده!\nاگه می‌خوای بدونی باید '+fa(price)+' سکه بهم بدی!',[
-    [fa(price)+' سکه می‌دم، فقط بگو',()=>{if(!pay(price)){offer();return}
+  const offer=free=>ask('بیا اینم گوجه'+(free?'‌ی رایگان':'')+' برای انتقامت: 🍅\nاما بهت نمی‌گم کار کی بوده!\nاگه می‌خوای بدونی باید '+fa(price)+' سکه بهم بدی!',[
+    [fa(price)+' سکه می‌دم، فقط بگو',()=>{if(!pay(price)){offer(free);return}
       ask('باشه، معامله قبول! 🕵️\nگوجه‌ها کار «'+f.who.join('» و «')+'» بود. حالا نشونش بده! 🍅',[['بزن بریم',go]]);done()}],
     ['بیخیال! شانسی می‌زنم به یک آجر',()=>{done();go()}]]);
-  ask(head,[['انتقام (رایگان)',()=>{bag.tom=(bag.tom||0)+1;saveBag();offer()}],['بیخیال!',done]])}
+  ask(head,[rvBtn('انتقام','rv',TOM,()=>{const free=!rvCost();if(rvTake())offer(free)},done),['بیخیال!',done]])}
 function tomTick(){if(name){const c=coins();$('purse').textContent=fa(c);$('purse').style.color=c<0?'#ff6b5e':''}tomBtn.hidden=!name||!bag.tom||!!paint;if(!name)return;tomBtn.textContent=(aim?'✖ ':'')+'🍅 '+fa(bag.tom||0);
   askBtn.hidden=!!paint||!(grudges()[name]||[]).length;if(!dlg.hidden||paint||drag||wipe||flights)return;
   const dirty=myDirty(),fresh=dirty.filter(d=>!told.has(d.i+':'+d.t));
   if(fresh.length){fresh.forEach(d=>told.add(d.i+':'+d.t));const p=pos(dirty[0].i);trot=p.a;tcy=Math.max(0,BASE+(p.row+1)*bh-(ground-H*.45));
     say('🍅 '+(fresh.some(d=>!(d.t>=START))?'وقتی نبودی ':'')+folks(new Set(dirty.map(d=>d.by)).size)+' به آجرت گوجه زد! روی آجرِ زیر فلش بزن');return}
+  if(!dirty.length&&bag.avenged?.length){const who=bag.avenged.shift();saveBag();ask('🍅 بازیکن «'+who+'» انتقامش را گرفت!',[['باشه']]);return}
   if(!dirty.length&&bag.foes){revenge();return}const all=mail(),k=all.findIndex(m=>m.to===name&&!(m.kind==='ask'&&later.has(m.from)));if(k<0)return;
   const m=all.splice(k,1)[0];write('brickwall:mail',all);
   if(m.kind==='ask')letter('یک نامه داری',m.text||'لطفاً معذرت‌خواهی کن.',[
     ['معذرت می‌خواهم ('+fa(SORRY)+' 🟡)',()=>{bag.spent+=SORRY;saveBag();send({to:m.from,kind:'yes',who:name});say('۱۰ سکه کم شد؛ موجودی: '+fa(coins())+' 🟡')}],
     ['معذرت نمی‌خواهم',()=>send({to:m.from,kind:'no',who:name})]]);
-  else{if(m.kind==='no'){bag.tom=(bag.tom||0)+1;saveBag()}
-    ask(m.kind==='no'?'معذرت‌خواهی نکرد! یک گوجه‌ی رایگان گرفتی تا حالش را بگیری. اما نمی‌دانی کدام بازیکن است!':'معذرت‌خواهی کرد و ۱۰ سکه از حسابش کم شد.',reveal(m.who))}}
+  else{if(m.kind==='no'){const buy=()=>ask('معذرت‌خواهی نکرد! می‌خواهی حالش را بگیری؟ اما نمی‌دانی کدام بازیکن است!',[rvBtn('گوجه‌ی انتقام','rv',TOM,()=>{if(rvTake())ask('گوجه‌ی انتقام آماده است! 🍅',reveal(m.who))}),['بیخیال!',()=>{}]]);buy();return}
+    ask('معذرت‌خواهی کرد و ۱۰ سکه از حسابش کم شد.',reveal(m.who))}}
 setInterval(tomTick,700);
 {const mk=(txt,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=txt;b.style.cssText='width:auto;margin:0;padding:8px 12px;font-size:13px;border-radius:14px;border:2px solid #ffc62e;background:#3a2214;color:#fff3df';b.onclick=()=>fn(b);$('rotp').append(b)};
   mk('🔄 چرخش ۳۶۰°',b=>{if(ORB){stop360();return}ORB=true;if(!PIT)PIV=U(W/2,H*.52).y;b.textContent='✓ پایان چرخش ۳۶۰°';say('با دست به چپ، راست، بالا و پایین بچرخان')});
@@ -1909,10 +2263,25 @@ const begin=()=>{name=$('name').value.trim();if(!name)return;
   let s='';try{s=NET.getItem('brickwall:tower')??NET.getItem(key())??''}catch(e){}
   data=[...s].slice(0,TOTAL).map(c=>parseInt(c,36)||0);last=0;try{last=+NET.getItem(key()+':t')||0}catch(e){}try{localStorage.setItem('bw:name',name)}catch(e){}$('start').hidden=true;sel=null;$('pal').hidden=true;$('hud').hidden=false;$('shopBtn').hidden=false;loadShop();loadCrane();loadYard();B={m:0,in:1,crack:null,x:-999,y:-999};hud();follow();rot=trot;Z=tz;Y=0;say('سلام '+name+'! '+(boostOn()?'⚡ هر نیم ساعت':'هر ساعت')+' یک آجر می‌توانی بگذاری')};
 // وقتی بازیکن دیگری چیزی را عوض کند
-NET.onChange=()=>{if(!name)return;
+NET.onChange=()=>{if(!name)return;const before=data.length;
   data=[...(NET.getItem('brickwall:tower')||'')].slice(0,TOTAL).map(c=>parseInt(c,36)||0);
   yard=read('brickwall:yard',{stock:PACK,fund:0});bag=read(key()+':shop',bag);loadFleet();craneMarks=new Set(read('brickwall:marks',[]));
-  hud();drawYard();showColors();refill()};
+  liveBricks(before);hud();drawYard();showColors();refill()};
+// ───── نمایش زنده‌ی آجرگذاشتن دیگران، با همان دست بازی ─────
+const liveQ=[];let prevHold=null,liveWait=0;
+function liveBricks(before){const hold=holds();
+  for(let i=0;i<data.length;i++){if(hold[i]||!(i>=before||prevHold?.[i])||craneMarks.has(i)||liveQ.includes(i))continue;
+    const who=ownerOf(i);if(!who||who===name)continue;liveQ.push(i);falling.set(i,performance.now()+1e9)} // تا رسیدن دست پنهان است
+  prevHold={...hold};
+  // اگر خیلی عقب مانده‌ایم، فقط چند آجر آخر نمایش داده می‌شود
+  while(liveQ.length>(document.hidden?0:4))falling.delete(liveQ.shift())}
+setInterval(()=>{if(!liveQ.length||anim||drag||pan||paint||performance.now()<liveWait)return;
+  const i=liveQ[0];
+  if(!name||i>=data.length||PIT>.002||INSIDE){falling.delete(liveQ.shift());return}
+  const p=pos(i);
+  if(Math.cos(rel(p.a))<.5){goTo(i);liveWait=performance.now()+800;return} // پشت برجک است: دوربین می‌چرخد
+  liveQ.shift();falling.delete(i);const q=tray();
+  anim={i,t:performance.now(),from:U(q.x,q.y)};sfx('grab',.6);say('👤 '+ownerOf(i)+' دارد آجر می‌گذارد')},150);
 NET.onReject=()=>{if(name)say('تغییرت ثبت نشد؛ دوباره امتحان کن')};
 // هم‌تیمی‌های آنلاین و جای نگاهشان؛ با زدن روی اسم، همان‌جا را می‌بینی
 const mates=document.createElement('div');mates.dir='rtl';mates.style.cssText='position:fixed;left:8px;top:calc(env(safe-area-inset-top,0px) + 166px);display:flex;flex-direction:column;gap:4px;align-items:flex-start';
@@ -1989,16 +2358,16 @@ whBtn.onclick=wheelOpen;
 setInterval(()=>{whBtn.hidden=!name;
   // اول پیام جام بسته شود، بعد گردونه
   if(name&&!document.hidden&&bag.spin!==tehran()&&[cupWin,cupNews,whWin].every(w=>w.hidden)&&$('shop').hidden&&!drag&&!paint)wheelOpen()},1500);
-// سنگ: آجر دیگران را می‌شکند؛ ۶ ساعت فرصت ترمیم، بعد سنگ‌انداز آجر رایگان می‌گذارد. انتقام ندارد.
+// سنگ: آجر دیگران را می‌شکند؛ ۶ ساعت فرصت ترمیم، بعد سنگ‌انداز آجر رایگان می‌گذارد.
 const STONE=30,GUESS=5,FIX=6*3600000;
-let stoneAim=false;const stoneSeen=new Set();
-const QUIET_END=8,quiet=()=>+new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Tehran',hour:'2-digit',hourCycle:'h23'}).format(Date.now())<QUIET_END;
-const quietSay=()=>say('🌙 از ۱۲ شب تا ۸ صبح کسی نمی‌تواند سنگ پرت کند');
+let stoneAim=false,stoneRv=false;const stoneSeen=new Set();
+const quiet=()=>tomShut();
+const quietSay=()=>say('🌙 سنگ‌اندازی بسته است؛ از ۲۳:۵۰ تا ۰۰:۰۱ به وقت ایران');
 const rocks=()=>read('brickwall:stones',{}),gone=x=>Date.now()-x.t>=FIX;
 const stoneBtn=document.createElement('button');stoneBtn.type='button';stoneBtn.hidden=true;stoneBtn.style.cssText=tomBtn.style.cssText;stoneBtn.style.top='calc(env(safe-area-inset-top,0px) + 274px)';
 document.body.append(stoneBtn);
-stoneBtn.onclick=()=>{if(quiet()){stoneAim=false;quietSay();return}if(!stoneAim&&coins()<STONE){noCoins(STONE-coins());return}stoneAim=!stoneAim;aim=false;if(stoneAim)say('روی آجر یک بازیکن دیگر بزن 🪨')};
-tomBtn.addEventListener('click',()=>stoneAim=false);
+stoneBtn.onclick=()=>{stoneRv=false;if(quiet()){stoneAim=false;quietSay();return}if(!stoneAim&&buyCoins()<STONE){noCoins(STONE-coins());return}stoneAim=!stoneAim;aim=false;if(stoneAim)say('روی آجر یک بازیکن دیگر بزن 🪨')};
+tomBtn.addEventListener('click',()=>stoneAim=stoneRv=false);
 const hms=ms=>fa(Math.floor(ms/3600000))+' ساعت و '+fa(Math.floor(ms/60000)%60)+' دقیقه';
 function stoneMark(i,p){const x=rocks()[i];if(!x)return;const r=rel(p.a),k=Math.max(0,Math.cos(r));if(k<.2)return;
   g.save();g.translate(W/2+R*Math.sin(r),p.y+cy+bh/2);g.scale(k,1);const w=bw*.46,h=bh*.46;
@@ -2015,7 +2384,9 @@ function stoneDown(i,e){const all=rocks(),x=all[i];
   if(stoneAim){if(quiet()){stoneAim=false;quietSay();return true}const to=ownerOf(i);
     if(!to||to===name||holds()[i]){say('فقط آجر بازیکن دیگر');return true}
     if(x){say('این آجر قبلاً شکسته');return true}
-    stoneAim=false;if(!pay(STONE))return true;
+    if(splats()[i]){say('این آجر گوجه خورده است');return true}
+    if(hitFull('stone',to))return true;
+    stoneAim=false;const rv=stoneRv&&rvLeft('rs'),c=rv?rvPrice('rs',STONE):STONE;stoneRv=false;if(c&&!pay(c))return true;if(rv)rvSpend('rs');{const a=grudges();a[sKey(to)]=1;write('brickwall:grudge',a)}addHit('stone',to);
     all[i]={to,by:name,t:Date.now(),day:tehran(),g:0,cut:cupChange(to,-1)};write('brickwall:stones',all);setTimeout(()=>say('🪨 آجر شکست! هیچ‌کس نمی‌فهمد کار تو بود'),1100);return true}
   if(!x)return false;
   if(gone(x)){if(x.by!==name){say('این جای آجر نابود شده');return true}
@@ -2030,29 +2401,32 @@ function stoneGuess(i){ask('فکر می‌کنی کار کی بوده؟',[...NET
   ask(y.by===p.name?'🎯 درست حدس زدی! کار «'+p.name+'» بود.':'❌ نه، کار «'+p.name+'» نبود.',[['باشه',()=>stoneMenu(i)]])}]),['بی‌خیال']])}
 setInterval(()=>{stoneBtn.hidden=!name||!!paint||!stoneAim;if(!name)return;stoneBtn.textContent='✖ لغو سنگ';
   if(!dlg.hidden||paint||drag||wipe||flights||[cupWin,cupNews,whWin].some(w=>!w.hidden))return;
-  for(const[i,x]of Object.entries(rocks())){const k=i+':'+x.t;if(x.to===name&&!gone(x)&&!stoneSeen.has(k)){stoneSeen.add(k);const p=pos(+i);trot=p.a;tcy=Math.max(0,BASE+(p.row+1)*bh-(ground-H*.45));sound(120,.4);stoneMenu(+i);break}}},700);
+  for(const[i,x]of Object.entries(rocks())){const k=i+':'+x.t;if(x.to===name&&!gone(x)&&!stoneSeen.has(k)){stoneSeen.add(k);const p=pos(+i);trot=p.a;tcy=Math.max(0,BASE+(p.row+1)*bh-(ground-H*.45));sound(120,.4);stoneMenu(+i);break}}
+  if(dlg.hidden&&!stoneAim&&!quiet()&&grudges()[sKey(name)]&&!Object.values(rocks()).some(x=>x.to===name&&!gone(x)))stoneRevenge()},700);
 // دسته‌بندی فروشگاه
-function bossCard(){const b=document.createElement('button'),have=boss();b.type='button';b.className='bosscard'+(!have&&coins()<BOSS_PRICE?' poor':'');b.disabled=have;
-  b.innerHTML=`<span><strong>👷 اوستا بنا</strong><small>اونقدری تجربه کسب کردی که به این مهارت برسی!<br>با پرداخت ۱۰۰۰ سکه میتونی هر یک ساعت بجای یک آجر، دو آجر بگذاری! و بجای ۵ سکه، ۱۰ سکه هر ۱ ساعت بگیری!</small><small class="warn">⚠️ هشدار: اگر اینو بخری ممکنه زیاد جایزه روزانه و لیگ رو بگیری و باعث بشه از شدت برنده شدن از بازی زده بشی!</small></span><em>${have?'خریدی ✓':(coins()<BOSS_PRICE?'🔒 ':'')+fa(BOSS_PRICE)+' 🟡'}</em>`;
-  b.onclick=()=>{if(boss())return;if(coins()<BOSS_PRICE){noCoins(BOSS_PRICE-coins());return}bag.spent+=BOSS_PRICE;bag.master=true;saveBag();GD.warm=0;sound(880,.3);say('👷 حالا اوستا بنا شدی!');drawShop()};return b}
+function bossCard(){const b=document.createElement('button'),have=boss();b.type='button';b.className='bosscard'+(!have&&buyCoins()<BOSS_PRICE?' poor':'');b.disabled=have;
+  b.innerHTML=`<span><strong>👷 اوستا بنا</strong><small>اونقدری تجربه کسب کردی که به این مهارت برسی!<br>با پرداخت ۱۰۰۰ سکه میتونی هر یک ساعت بجای یک آجر، دو آجر بگذاری! و بجای ۵ سکه، ۱۰ سکه هر ۱ ساعت بگیری!</small><small class="warn">⚠️ هشدار: اگر اینو بخری ممکنه زیاد جایزه روزانه و لیگ رو بگیری و باعث بشه از شدت برنده شدن از بازی زده بشی!</small></span><em>${have?'خریدی ✓':(buyCoins()<BOSS_PRICE?'🔒 ':'')+fa(BOSS_PRICE)+' 🟡'}</em>`;
+  b.onclick=()=>{if(boss())return;if(buyCoins()<BOSS_PRICE){noCoins(BOSS_PRICE-coins());return}bag.spent+=BOSS_PRICE;bag.master=true;saveBag();GD.warm=0;sound(880,.3);say('👷 حالا اوستا بنا شدی!');drawShop()};return b}
 function sortShop(){const box=$('items'),q=s=>box.querySelector(s);
-  const st=document.createElement('button');st.type='button';st.dataset.k='stone';if(coins()<STONE)st.className='poor';
+  const st=document.createElement('button');st.type='button';st.dataset.k='stone';if(buyCoins()<STONE)st.className='poor';
   st.innerHTML=`<i style="background:none">🪨</i><span>سنگ<small style="display:block">آجر بازیکن دیگر را بشکن؛ سکه وقتی کم می‌شود که سنگ بخورد.</small></span><em>${fa(STONE)} 🟡</em>`;
-  st.onclick=()=>{if(quiet()){$('shop').hidden=true;quietSay();return}if(coins()<STONE){noCoins(STONE-coins());return}$('shop').hidden=true;stoneAim=true;aim=false;say('روی آجر یک بازیکن دیگر بزن 🪨')};
-  for(const[title,list]of[['تلنگر زدن',[q('[data-k=tom]'),st]],['تقویتی‌ها',[q('.birdcard'),q('[data-k=boost]')]],['دائمی‌ها',[q('.cranecard'),q('.batcard'),bossCard()]]]){
+  st.onclick=()=>{if(quiet()){$('shop').hidden=true;quietSay();return}if(buyCoins()<STONE){noCoins(STONE-coins());return}$('shop').hidden=true;stoneAim=true;stoneRv=false;aim=false;say('روی آجر یک بازیکن دیگر بزن 🪨')};
+  for(const[title,list]of[['ویژه‌ها (اسمت بالای آن است)',[...box.querySelectorAll('button[data-color]')]],['تلنگر زدن',[q('[data-k=tom]'),st]],['تقویتی‌ها',[q('.birdcard'),q('[data-k=boost]')]],['دائمی‌ها',[q('.cranecard'),q('.batcard'),bossCard()]]]){
     const h=document.createElement('h3');h.className='cat';h.textContent=title;box.append(h,...(title==='تلنگر زدن'?[stoneClock()]:[]),...list.filter(Boolean))}}
 // ساعت ایران در فروشگاه: باز یا بسته بودن سنگ‌اندازی
 function stoneClock(){const d=document.createElement('div');d.style.cssText='grid-column:1/-1;width:100%;box-sizing:border-box;text-align:center;padding:10px;margin:4px 0;border-radius:14px;color:#fff3df;font:14px Vazirmatn,Tahoma;line-height:1.7';
   const draw=()=>{const t=new Intl.DateTimeFormat('fa-IR',{timeZone:'Asia/Tehran',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(Date.now()),q=quiet();d.style.background=q?'#2b2f5e':'#3f6b35';
-    d.innerHTML='<b style="display:block;font-size:26px">🕒 '+t+'</b>'+(q?'🌙 سنگ‌اندازی بسته است؛ ساعت ۰۸:۰۰ باز می‌شود':'🪨 سنگ‌اندازی باز است؛ ساعت ۰۰:۰۰ بسته می‌شود')+'<small style="display:block">به وقت ایران</small>'};
+    d.innerHTML='<b style="display:block;font-size:26px">🕒 '+t+'</b>'+(q?'🌙 سنگ‌اندازی بسته است؛ ساعت ۰۰:۰۱ باز می‌شود':'🪨 سنگ‌اندازی باز است؛ ساعت ۲۳:۵۰ بسته می‌شود')+'<small style="display:block">به وقت ایران</small>'};
   draw();const id=setInterval(()=>{if(!d.isConnected){clearInterval(id);return}draw()},1000);return d}
 // راهنمای بازی
 function helpText(){const odds=a=>a.map(([v,c])=>'• '+fa(v)+' سکه: '+fa(c)+'٪').join('\n');return[
 ['🧱 ساختن برجک','• هدف: '+fa(TOTAL)+' آجر، با همکاری همه.\n• هر ساعت یک آجر: از توده بکش و روی جای روشن بگذار.\n• هر آجر ۵ سکه دارد.\n• انبار '+fa(PACK)+' آجر دارد. برای آوردن بار تازه '+fa(NEED)+' سکه لازم است؛ هر نفر روزی تا '+fa(MAX)+' سکه اهدا می‌کند.'],
+['🐷 قلک','پول مشترک بازیکن‌هاست که آخر هفته بین سازنده‌ها تقسیم می‌شود.\n\n💰 پر شدن\n• هر آجرِ ساعتی که با دست بگذاری، ۵ سکه داخل قلک می‌رود و از سکه‌ی خودت کم نمی‌شود.\n• برای هر نفر حداکثر هر ساعت یک آجر حساب می‌شود (اوستا بنا هم همین ۵ سکه).\n• حساب نمی‌شوند: آجر جرثقیل، آجرهای اضافه‌ی اجاره‌ای، آجر دوم اوستا بنا، آجر فوری («آجر بعدی، همین حالا») و آجر اضافه‌ی تسریع زمان.\n• گوجه و سنگ از موجودی قلک چیزی کم نمی‌کنند.\n\n💥 شکستن\n• هر جمعه ساعت ۲۴:۰۰ به وقت ایران می‌شکند.\n• اگر آن لحظه کسی در بازی نباشد، با ورود اولین نفر می‌شکند.\n• کل موجودی تقسیم می‌شود و قلک و شمارش آجرهای هفته از صفر شروع می‌شوند.\n• سهمت خودکار به سکه‌هایت اضافه می‌شود؛ اگر آن موقع نباشی، دفعه‌ی بعد که وارد شوی.\n• بعد از شکستن، سهم هر نفر نمایش داده می‌شود.\n\n🎁 سهم هر نفر\n• بر اساس تعداد آجرهای حساب‌شده‌ی همان هفته است؛ بدون آجر، سهمی نیست.\n• کم‌سکه‌ها امتیاز بیشتری می‌گیرند: هر آجر با صفر سکه ۲۵٪، با ۵۰ سکه حدود ۱۲٫۵٪ بیشتر حساب می‌شود؛ از ۱۰۰ سکه به بالا امتیاز اضافه‌ای ندارد.\n• این ۲۵٪ وزنِ سهم توست، نه ۲۵٪ سکه‌ی اضافه.\n• سکه‌های باقی‌مانده از گرد کردن، یکی‌یکی به کم‌سکه‌ترها می‌رسد.\n• مثال: قلک ۱۰۰ سکه، دو نفر هرکدام ۱۰ آجر؛ یکی با صفر سکه ۵۶ و دیگری با ۱۰۰ سکه ۴۴ سکه می‌گیرد.\n\n👆 آیکون قلک\n• زیر دکمه‌ی گفتگو است؛ موجودی را نشان می‌دهد و هر سکه‌ی تازه همان لحظه داخلش می‌افتد.\n• با زدن روی آن، موجودی، زمان تا شکستن، آجرهای این هفته و سهم تقریبی‌ات را می‌بینی.\n• سهم تقریبی تا لحظه‌ی شکستن تغییر می‌کند.\n• اگر روی خوکِ داخل پنجره بزنی، صدا می‌دهد و تکان می‌خورد.\n\n😴 خواب قلک\n• بعد از شکستن، خوک می‌خوابد و خروپف می‌کند؛ با اولین سکه‌ی تازه بیدار می‌شود.'],
 ['🎨 رنگ و اجاره','• رنگ‌های ویژه را از فروشگاه بخر و آجرت را رنگ کن.\n• اجاره‌ی آجر: تا ۴ آجر اضافه، هر کدام '+fa(RENT)+' سکه. فقط آجر اول سکه دارد.\n• به آجر اجاره‌ای سنگ نمی‌خورد.\n• آجرِ جرثقیل رنگ نمی‌شود.\n• «آجر بعدی، همین حالا»: ۵۰ سکه، بدون انتظار.'],
-['👆 تلنگر زدن','🍅 گوجه ('+fa(TOM)+' سکه)\nتا صاحب آجر پاکش نکند، ۵ سکه‌ی آن آجر حساب نمی‌شود. او می‌تواند انتقام بگیرد، معذرت‌خواهی بخواهد ('+fa(SORRY)+' سکه از حساب پرتاب‌کننده) یا با سکه بفهمد کار کی بوده.\n\n🪨 سنگ ('+fa(STONE)+' سکه)\nآجر می‌شکند و از شمارش امروز صاحبش در جام کم می‌شود. او ۶ ساعت وقت دارد رایگان ترمیمش کند؛ وگرنه سنگ‌انداز همان‌جا آجر رایگان می‌گذارد. انتقام ندارد. نام سنگ‌انداز پنهان است و فقط می‌شود ۲ حدس خرید (هر حدس '+fa(GUESS)+' سکه).'],
-['🧽 بعد از گوجه خوردن','• روی آجرِ زیر فلش سه بار بزن تا دستمال کامل پاکش کند.\n• لکه خودش پاک نمی‌شود. تا وقتی هست، برای هر آجر کثیف ۵ سکه کم حساب می‌شود؛ با پاک کردن برمی‌گردد.\n• بعد از پاک کردن همه‌ی لکه‌ها، پیشنهاد انتقام با یک گوجه‌ی رایگان می‌آید. دانستن نام پرتاب‌کننده‌ها: نفری '+fa(REVEAL)+' سکه.\n• می‌توانی نامه‌ی درخواست عذرخواهی بفرستی. اگر عذر بخواهد '+fa(SORRY)+' سکه از او کم می‌شود (حسابش می‌تواند منفی شود)؛ اگر نخواهد، یک گوجه‌ی رایگان می‌گیری.'],
-['🛠️ بعد از سنگ خوردن','• روی آجر شکسته بزن و رایگان ترمیمش کن (تا ۶ ساعت).\n• ترک هر ۲ ساعت بزرگ‌تر می‌شود و خرده‌آجر می‌ریزد.\n• از ۱۲ شب (۰۰:۰۰) تا ۸ صبح به وقت ایران کسی نمی‌تواند سنگ پرت کند؛ آخرین پرتاب ۲۳:۵۹ است.\n• اگر همان روز ترمیم کنی، شمارش جام هم برمی‌گردد.\n• اگر می‌خواهی سنگ‌انداز را حدس بزنی، قبل از ترمیم حدس بزن.\n• اگر ترمیم نکنی آجر نابود می‌شود و سنگ‌انداز می‌تواند آجر رایگان خودش را جایش بگذارد.'],
+['👆 تلنگر زدن','🍅 گوجه ('+fa(TOM)+' سکه)\nتا صاحب آجر پاکش نکند، ۵ سکه کم می‌شود و آن آجر حساب نمی‌شود؛ با پاک کردن، هم سکه و هم آجر برمی‌گردد.\nهر بازیکن روزی حداکثر ۳ گوجه و ۳ سنگ می‌خورد.\n⏰ گوجه‌زنی فقط از ۰۰:۰۱ تا ۲۳:۵۰ به وقت ایران باز است. او می‌تواند انتقام بگیرد، معذرت‌خواهی بخواهد ('+fa(SORRY)+' سکه از حساب پرتاب‌کننده) یا با سکه بفهمد کار کی بوده.\n\n🪨 سنگ ('+fa(STONE)+' سکه)\nآجر می‌شکند و از شمارش امروز صاحبش در جام کم می‌شود. او ۶ ساعت وقت دارد رایگان ترمیمش کند؛ وگرنه سنگ‌انداز همان‌جا آجر رایگان می‌گذارد. انتقام دارد (بخش «انتقام» را ببین). نام سنگ‌انداز پنهان است و فقط می‌شود ۲ حدس خرید (هر حدس '+fa(GUESS)+' سکه).'],
+['🍅 انتقام (گوجه و سنگ)','• فایده‌ی انتقام: ارزان‌تر از فروشگاه می‌خری!\n• گوجه (فروشگاه '+fa(TOM)+' سکه): بار اول رایگان، بار دوم '+fa(TOM*.2)+' سکه، بار سوم '+fa(TOM*.5)+' سکه، بار چهارم '+fa(TOM*.8)+' سکه.\n• سنگ (فروشگاه '+fa(STONE)+' سکه): بار اول رایگان، بار دوم '+fa(STONE*.2)+' سکه، بار سوم '+fa(STONE*.5)+' سکه، بار چهارم '+fa(STONE*.8)+' سکه.\n• هر کدام در کل بازی فقط ۴ بار. بعد از آن دکمه‌ی انتقام کم‌رنگ می‌شود و باید از فروشگاه بخری.\n• انتقام سنگ بعد از ترمیم یا نابود شدن آجرت پیشنهاد می‌شود.'],
+['🧽 بعد از گوجه خوردن','• روی آجرِ زیر فلش سه بار بزن تا دستمال کامل پاکش کند.\n• لکه خودش پاک نمی‌شود. تا وقتی هست، برای هر آجر کثیف ۵ سکه کم حساب می‌شود (حتی اگر موجودی‌ات منفی شود) و نمی‌توانی چیزی بخری؛ با پاک کردن برمی‌گردد.\n• بعد از پاک کردن همه‌ی لکه‌ها، پیشنهاد انتقام می‌آید: قانون انتقام را در بخش «🍅 انتقام» ببین. دانستن نام پرتاب‌کننده‌ها: نفری '+fa(REVEAL)+' سکه.\n• می‌توانی نامه‌ی درخواست عذرخواهی بفرستی. اگر عذر بخواهد '+fa(SORRY)+' سکه از او کم می‌شود (حسابش می‌تواند منفی شود)؛ اگر نخواهد، می‌توانی با گوجه‌ی انتقام جواب بدهی.'],
+['🛠️ بعد از سنگ خوردن','• روی آجر شکسته بزن و رایگان ترمیمش کن (تا ۶ ساعت).\n• ترک هر ۲ ساعت بزرگ‌تر می‌شود و خرده‌آجر می‌ریزد.\n• سنگ‌اندازی فقط از ۰۰:۰۱ تا ۲۳:۵۰ به وقت ایران باز است.\n• هر بازیکن روزی حداکثر ۳ سنگ می‌خورد.\n• اگر همان روز ترمیم کنی، شمارش جام هم برمی‌گردد.\n• اگر می‌خواهی سنگ‌انداز را حدس بزنی، قبل از ترمیم حدس بزن.\n• اگر ترمیم نکنی آجر نابود می‌شود و سنگ‌انداز می‌تواند آجر رایگان خودش را جایش بگذارد.'],
 ['💥 دیدن و شنیدن پرتاب','• پرتاب‌کننده و صاحب آجر، پرواز گوجه یا سنگ را می‌بینند.\n• گوجه صدای له شدن و سنگ صدای ضربه و ترک آجر دارد.\n• اگر آن موقع در بازی نباشی، دفعه‌ی بعد یک بار نشانت داده می‌شود.'],
 ['👷 اوستا بنا','• '+fa(BOSS_PRICE)+' سکه، یک بار.\n• هر ساعت به‌جای یک آجر، دو آجر و به‌جای ۵ سکه، ۱۰ سکه.'],
 ['🔄 دیدن برجک','• با کشیدن دست برجک را بچرخان.\n• با دو انگشت زوم کن (بزرگ یا کوچک). فقط با زوم سه دکمه‌ی زیر ظاهر می‌شوند و بعد از ۵ ثانیه محو می‌شوند؛ وسط چرخش ۳۶۰ درجه می‌مانند.\n• «چرخش ۳۶۰°»: به چپ، راست، بالا و پایین بچرخان.\n• «دیدن طبقه‌ی دیگر»: بعد از '+fa(PER)+' آجر.\n• «چرخش صاف» را می‌توانی روشن یا خاموش کنی.'],
@@ -2077,8 +2451,8 @@ const LG_SVG='<svg viewBox="0 0 44 48" aria-hidden="true" stroke-linejoin="round
 const lgData=()=>read('brickwall:league',{});
 const placed=()=>data.length-Object.keys(holds()).length;
 // رتبه‌بندی در n آجر اول؛ آجر شکسته حساب نمی‌شود
-function lgRank(n){const h=holds(),broke=rocks(),c={};let seen=0;
-  for(let i=0;i<data.length&&seen<n;i++){if(h[i])continue;seen++;const w=ownerOf(i);if(!w||broke[i])continue;c[w]=[(c[w]?.[0]||0)+1,i]}
+function lgRank(n){const h=holds(),broke=rocks(),dirty=splats(),c={};let seen=0;
+  for(let i=0;i<data.length&&seen<n;i++){if(h[i])continue;seen++;const w=ownerOf(i);if(!w||broke[i]||dirty[i])continue;c[w]=[(c[w]?.[0]||0)+1,i]}
   return cupRank(c)}
 function lgSettle(){const d=lgData();let ch=false;
   for(let k=0;k<4;k++){if(d[k]||placed()<(k+1)*PER)continue;const list=lgRank((k+1)*PER);
@@ -2087,7 +2461,7 @@ function lgSettle(){const d=lgData();let ch=false;
 function lgPay(L,k,who){const r=L.list.findIndex(x=>x[0]===who);return r>=0&&r<3?LG[k][r]:L.all.includes(who)?LG[k][3]:0}
 function leaguePrize(){return Object.entries(lgData()).reduce((a,[k,L])=>a+lgPay(L,+k,name),0)}
 const prizes=k=>'🥇 '+fa(LG[k][0])+' | 🥈 '+fa(LG[k][1])+' | 🥉 '+fa(LG[k][2])+' | بقیه '+fa(LG[k][3])+' سکه';
-function leagueRules(){return LG.map((_,k)=>'لیگ '+LGN[k]+' — پایان با آجر '+fa((k+1)*PER)+'‌ام'+(k===3?' (پایان فصل اول)':'')+'\n'+prizes(k)).join('\n\n')+'\n\n• رتبه با تعداد آجرهای تو از اول بازی تا آجر پایان همان لیگ حساب می‌شود.\n• آجر شکسته با سنگ، تا ترمیم نشود حساب نمی‌شود.\n• در تساوی، کسی که زودتر به آن تعداد رسیده جلوتر است.\n• جایزه خودکار به کیف پول اضافه می‌شود.'}
+function leagueRules(){return LG.map((_,k)=>'لیگ '+LGN[k]+' — پایان با آجر '+fa((k+1)*PER)+'‌ام'+(k===3?' (پایان فصل اول)':'')+'\n'+prizes(k)).join('\n\n')+'\n\n• رتبه با تعداد آجرهای تو از اول بازی تا آجر پایان همان لیگ حساب می‌شود.\n• آجر شکسته با سنگ تا ترمیم نشود، و آجر گوجه‌خورده تا پاک نشود، حساب نمی‌شود.\n• در تساوی، کسی که زودتر به آن تعداد رسیده جلوتر است.\n• جایزه خودکار به کیف پول اضافه می‌شود.'}
 const lgBtn=document.createElement('button'),lgWin=document.createElement('div'),lgNews=document.createElement('div');
 lgBtn.id='lgBtn';lgBtn.type='button';lgBtn.hidden=true;lgBtn.innerHTML=LG_SVG+'<span></span>';
 for(const w of[lgWin,lgNews]){w.className='cupwin';w.hidden=true}
@@ -2211,7 +2585,7 @@ function drawPick(){const box=pick.firstElementChild,h=box.querySelector('h3');h
   box.replaceChildren(h,...AV.map((_,i)=>i).slice(1).sort((a,b)=>isFree(b)-isFree(a)||a-b).map(i=>{const svg=AV[i],b=document.createElement('button');b.type='button';b.innerHTML=svg;
     if(!owned(i)){b.className='avLock';b.insertAdjacentHTML('beforeend','<em>'+(armed===i?'خرید؟ ✓':'🔒 '+fa(AV_PRICE)+' 🟡')+'</em>')}
     b.onclick=()=>{if(owned(i)){choose(i);return}
-      if(coins()<AV_PRICE){noCoins(AV_PRICE-coins());return}
+      if(buyCoins()<AV_PRICE){noCoins(AV_PRICE-coins());return}
       if(armed!==i){armed=i;drawPick();return}
       armed=0;bag.spent+=AV_PRICE;bag.avs=[...(bag.avs||[]),i];saveBag();sound(880,.3);choose(i)};
     return b}))}
@@ -2334,7 +2708,7 @@ for(const[k,v]of Object.entries(STK)){const b=document.createElement('button');b
   b.insertAdjacentHTML('beforeend','<small style="display:block;font:bold 13px Vazirmatn,Tahoma;color:#7a2f18"></small>');b.dataset.stk=k;
   b.onclick=()=>{if(!name)return;
     if(!stkOwned(k)){ // خرید: بار اول تأیید می‌خواهد
-      if(coins()<STK_PRICE){noCoins(STK_PRICE-coins());return}
+      if(buyCoins()<STK_PRICE){noCoins(STK_PRICE-coins());return}
       if(stkArmed!==k){stkArmed=k;stkLabels();return}
       bag.spent+=STK_PRICE;bag.stk=[...(bag.stk||[]),k];saveBag();sound(880,.3)}
     stkArmed='';stkLabels();const mid=uid();write('brickwall:chat',[...msgs(),{n:name,t:v[0]+' استیکر',s:k,a:av(),ts:Date.now(),id:mid}].slice(-50));tray_.hidden=true;sndSend();setTimeout(()=>playStk(k,mid),220);render()};tray_.append(b)}
@@ -2566,6 +2940,150 @@ setInterval(()=>{const open=!$('pal').hidden;document.querySelectorAll('.mini,#r
   while(!$('start').hidden&&$('go').disabled)await sleep(300);
   if(!$('start').hidden){ // ورود ناموفق بود
     again()} // ثبت‌نام‌کرده هرگز کادر اسم نمی‌بیند
+})();
+</script>
+<style>
+#pigBtn{position:fixed;z-index:4;box-sizing:border-box;margin:0;padding:3px;zoom:1!important;font:12px/1.4 Vazirmatn,Tahoma;border-radius:14px;border:2px solid #ffc62e;background:linear-gradient(#4a2c1c,#2b180e);color:#fff3df;box-shadow:0 4px 0 #7c4a10}
+#pigBtn svg{display:block;width:48px;margin:auto}
+#pigBtn.zz svg{opacity:.3;filter:grayscale(.7)}
+#pigBtn span{position:absolute;left:0;right:0;top:3px;font:800 10px/1.25 Vazirmatn,Tahoma;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000;pointer-events:none}
+#pigBox{position:fixed;inset:0;z-index:55;display:flex;align-items:center;justify-content:center;background:#000b;direction:rtl}
+#pigBox[hidden],#pigBtn[hidden]{display:none}
+.pigCard{width:min(88vw,320px);max-height:90vh;overflow:auto;padding:14px;border-radius:22px;border:3px solid #ffc62e;background:#3b2316;color:#fff3df;text-align:center;font:14px/1.8 Vazirmatn,Tahoma}
+.pigCard>svg{width:180px;display:block;margin:auto}
+.pigCard input[type=range]{direction:ltr;padding:0;accent-color:#ffc62e}
+.pigStage{position:relative;width:180px;height:150px;margin:0 auto 40px}
+.pigStage svg{position:absolute;inset:0;width:100%}
+.pigCoin{position:fixed;z-index:60;font-size:26px;pointer-events:none;left:50%;top:38%}
+/* خواب خوک بعد از شکستن قلک */
+.pgSleep .belly{transform-origin:58px 89px;animation:pgBreath 2.6s ease-in-out infinite}
+.pgSleep .nose{transform-origin:99px 59px;animation:pgNose 2.6s ease-in-out infinite}
+@keyframes pgBreath{50%{transform:scale(1.07,1.1)}}
+@keyframes pgNose{50%{transform:scale(1.1)}}
+#pigBtn i{position:absolute;left:calc(50% + 7px);top:2px;font:900 10px/1 Tahoma;font-style:normal;color:#cfeaff;text-shadow:0 0 3px #000,0 0 2px #000;opacity:0;pointer-events:none;direction:ltr;animation:pgZ 2.4s linear infinite}
+#pigBtn i:nth-of-type(2){font-size:13px;animation-delay:.6s}
+#pigBtn i:nth-of-type(3){font-size:16px;animation-delay:1.2s}
+#pigBtn i:nth-of-type(4){font-size:19px;animation-delay:1.8s}
+@keyframes pgZ{0%{opacity:0;transform:translate(0,0) scale(.4) rotate(-10deg)}20%{opacity:1;transform:translate(5px,-9px) scale(.75) rotate(8deg)}45%{transform:translate(0,-18px) scale(.95) rotate(-8deg)}70%{opacity:1;transform:translate(7px,-27px) scale(1.1) rotate(10deg)}100%{opacity:0;transform:translate(3px,-40px) scale(1.25) rotate(-6deg)}}
+.pigCoin img,.pigDrop img{display:block;width:26px;height:26px}
+.pigDrop{position:fixed;z-index:60;pointer-events:none}
+.pigDrop img{width:100%;height:100%}
+</style>
+<button type="button" id="pigBtn" hidden></button><div id="pigBox" hidden></div>
+<script>
+(()=>{
+const KEY='brickwall:piggy',WEEK=7*86400000,LIMIT=100,BONUS=.25;
+let SVG='<svg viewBox="0 0 120 100"><ellipse cx="60" cy="93" rx="44" ry="5" fill="#000" opacity=".28"/><path d="M41 80v9q7 5 14 0v-7M80 82v7q7 5 13 0V76" fill="#c94474" stroke="#8e2450" stroke-width="2.2" stroke-linejoin="round"/><path d="M15 52C2 54 1 38 11 40s4 13-5 6" fill="none" stroke="#e0628f" stroke-width="3.5" stroke-linecap="round"/><ellipse cx="58" cy="55" rx="45" ry="34" fill="url(#pgBody)" stroke="#8e2450" stroke-width="2.2" stroke-linejoin="round"/><path d="M26 78v13q8 5 16 0V83M66 86v6q8 5 15 0V83" fill="url(#pgBody)" stroke="#8e2450" stroke-width="2.2" stroke-linejoin="round"/><path d="M27 90q7 4 14 0M67 91q7 4 13 0" stroke="#6d1a3c" stroke-width="3" fill="none"/><g transform="translate(69.5 22.5) rotate(2)"><path d="M-10 1C-13-9-9-19-3-23C6-19 11-10 10 1Q3 11-10 1Z" fill="url(#pgEar)"/><path d="M-10 1C-13-9-9-19-3-23C6-19 11-10 10 1" fill="none" stroke="#8e2450" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M-5.5 0C-7-7-6-13-3-17C2-13 6-7 5.5 0Q0 3-5.5 0Z" fill="#c23a6c"/></g><g transform="translate(90.5 31.5) rotate(43) scale(-1 1)"><path d="M-10 1C-13-9-9-19-3-23C6-19 11-10 10 1Q3 11-10 1Z" fill="url(#pgEar)"/><path d="M-10 1C-13-9-9-19-3-23C6-19 11-10 10 1" fill="none" stroke="#8e2450" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M-5.5 0C-7-7-6-13-3-17C2-13 6-7 5.5 0Q0 3-5.5 0Z" fill="#c23a6c"/></g><ellipse cx="99" cy="59" rx="16" ry="14" fill="url(#pgNose)" stroke="#8e2450" stroke-width="2.2" stroke-linejoin="round"/><ellipse cx="94" cy="59" rx="3" ry="5" fill="#8e2450"/><ellipse cx="104" cy="59" rx="3" ry="5" fill="#8e2450"/><ellipse cx="82" cy="46" rx="5.5" ry="7" fill="#fff"/><circle cx="83.5" cy="47" r="4" fill="#3a1020"/><circle cx="85" cy="45" r="1.5" fill="#fff"/><g class="brows" fill="#7a1d44" stroke="#7a1d44" stroke-width=".8" stroke-linejoin="round"><path d="M74.5 37.5Q78.5 31 88.5 33.2Q89.8 34.6 88 35.4Q80.5 33.8 74.5 37.5Z"/><path d="M91.5 33.6Q95 30.2 100 32.6Q100.8 33.9 99.4 34.5Q95.5 32.8 91.5 33.6Z"/></g><ellipse cx="73" cy="63" rx="7" ry="4.5" fill="#ff4f7f" opacity=".45"/><path d="M82 73q8 5 15-1" stroke="#8e2450" stroke-width="2.2" fill="none" stroke-linecap="round"/><ellipse cx="36" cy="40" rx="13" ry="7" fill="#fff" opacity=".45" transform="rotate(-28 36 40)"/><circle cx="25" cy="53" r="3" fill="#fff" opacity=".4"/><rect x="30" y="23" width="30" height="7" rx="3.5" fill="#4a1028" stroke="url(#pgGold)" stroke-width="2"/><circle cx="54" cy="12" r="11" fill="url(#pgGold)" stroke="#a86d00" stroke-width="2"/><circle cx="54" cy="12" r="6.5" fill="none" stroke="#fff3a8" stroke-width="1.6"/></svg>';
+document.body.insertAdjacentHTML('beforeend','<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><radialGradient id="pgBody" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffd3e2"/><stop offset=".55" stop-color="#ff86ad"/><stop offset="1" stop-color="#d9487c"/></radialGradient><radialGradient id="pgEar" gradientUnits="userSpaceOnUse" cx=".35" cy=".3" r=".8" gradientTransform="translate(13 21) scale(90 68)"><stop offset="0" stop-color="#ffd3e2"/><stop offset=".55" stop-color="#ff86ad"/><stop offset="1" stop-color="#d9487c"/></radialGradient><radialGradient id="pgNose" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffe0ea"/><stop offset=".55" stop-color="#ffa6c3"/><stop offset="1" stop-color="#e56693"/></radialGradient><radialGradient id="pgGold" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff6b0"/><stop offset=".55" stop-color="#ffd21f"/><stop offset="1" stop-color="#d98e00"/></radialGradient></defs></svg>');
+// صدای خوک: «خُرخُر» با دندانه‌ای، دو فیلتر و لرزش
+function grunt(at,f0,f1,d,vol){const t=ac.currentTime+at,o=ac.createOscillator(),l=ac.createOscillator(),lg=ac.createGain(),am=ac.createGain(),v=ac.createGain();
+  o.type='sawtooth';o.frequency.setValueAtTime(f0,t);o.frequency.linearRampToValueAtTime(f0*1.5,t+d*.35);o.frequency.exponentialRampToValueAtTime(f1,t+d);
+  l.type='square';l.frequency.value=38;lg.gain.value=.4;am.gain.value=.6;l.connect(lg).connect(am.gain);
+  v.gain.setValueAtTime(.001,t);v.gain.exponentialRampToValueAtTime(vol,t+.025);v.gain.setValueAtTime(vol,t+d*.65);v.gain.exponentialRampToValueAtTime(.001,t+d);
+  for(const[f,q]of[[650,4],[1350,6]]){const b=ac.createBiquadFilter();b.type='bandpass';b.frequency.value=f;b.Q.value=q;o.connect(b).connect(am)}
+  am.connect(v).connect(ac.destination);o.start(t);l.start(t);o.stop(t+d+.02);l.stop(t+d+.02)}
+const oink=()=>audio(()=>{noise(0,.09,'bandpass',500,.5,3);grunt(.03,190,120,.17,.9);grunt(.24,230,130,.24,.9)});
+// خروپف: دمِ خُرخُری و بازدمِ سوت‌دار
+const snore=()=>audio(()=>{noise(0,.8,'lowpass',320,.7,2);grunt(0,70,95,.8,.55);const t=ac.currentTime+1,o=ac.createOscillator(),v=ac.createGain();o.frequency.setValueAtTime(900,t);o.frequency.exponentialRampToValueAtTime(420,t+.9);v.gain.setValueAtTime(.001,t);v.gain.exponentialRampToValueAtTime(.12,t+.15);v.gain.exponentialRampToValueAtTime(.001,t+.9);o.connect(v).connect(ac.destination);o.start(t);o.stop(t+.95)});
+const btn=document.getElementById('pigBtn'),box=document.getElementById('pigBox');
+SVG=SVG.replace(/<circle cx="54" cy="12" r="11"[^>]*\/><circle cx="54" cy="12" r="6.5"[^>]*\/>/,'')
+ .replace('<ellipse cx="58" cy="55"',()=>'<ellipse cx="58" cy="55"')
+ .replace('<ellipse cx="82" cy="46"',()=>'<g class="eye2"><ellipse cx="95.5" cy="42" rx="3.4" ry="5" fill="#fff"/><circle cx="96.2" cy="42.6" r="2.7" fill="#3a1020"/><circle cx="97" cy="41.3" r="1" fill="#fff"/></g><ellipse cx="82" cy="46"');
+// خوک خوابیده: چشم بسته، شکم و دماغ با نفس‌کشیدن تکان می‌خورند
+const SLEEP=SVG.replace('<svg ','<svg class="pgSleep" ')
+ .replace(/<ellipse cx="58" cy="55"[^>]*\/>/,m=>'<g class="belly">'+m+'<ellipse cx="52" cy="70" rx="26" ry="15" fill="#ffd3e2" opacity=".55"/></g>')
+ .replace(/<ellipse cx="99" cy="59".*?<ellipse cx="104" cy="59"[^>]*\/>/,m=>'<g class="nose">'+m+'</g>')
+ .replace(/<ellipse cx="82" cy="46".*?r="1.5" fill="#fff"\/>/,'<path d="M76 46q6 5 12 0" stroke="#5a1630" stroke-width="2.4" fill="none" stroke-linecap="round"/>')
+ .replace('<g class="brows"','<g class="brows" transform="translate(0 -1.2)"')
+ .replace(/<g class="eye2">.*?<\/g>/,'<path d="M92 42.5q3.5 3.5 7 0" stroke="#5a1630" stroke-width="2" fill="none" stroke-linecap="round"/>');
+// از لحظه‌ی شکستن تا وقتی اولین سکه‌ی تازه داخل قلک بیفتد، خوک خواب است
+const COIN='<img alt="" src="'+COIN_SRC+'">';
+// هر سکه‌ی تازه از بالا می‌چرخد و داخل شکاف قلک می‌افتد
+function dropCoins(n,from=btn){for(let i=0;i<n;i++)setTimeout(()=>{const el=from.querySelector('svg');if(!el||!el.isConnected||!el.getBoundingClientRect().width)return;
+  const r=el.getBoundingClientRect(),w=r.width*.34,x=r.left+r.width*.375-w/2,y=r.top+r.height*.27-w/2,e=document.createElement('div');
+  e.className='pigDrop';e.innerHTML=COIN;e.style.cssText='left:'+x+'px;top:'+y+'px;width:'+w+'px;height:'+w+'px';document.body.append(e);
+  e.animate([{transform:'translateY('+(-w*3.4)+'px) rotateY(0) scale(1.15)',opacity:0,clipPath:'inset(0 0 0 0)'},{opacity:1,offset:.12},{transform:'translateY('+(-w*.55)+'px) rotateY(720deg)',clipPath:'inset(0 0 0 0)',offset:.72},{transform:'translateY('+w*.45+'px) rotateY(720deg)',opacity:1,clipPath:'inset(0 0 100% 0)'}],{duration:700,easing:'cubic-bezier(.45,0,.8,.6)',fill:'forwards'}).onfinish=()=>{e.remove();sound(1700,.12);
+    el.animate([{transform:'none'},{transform:'translateY(2px) scale(1.1,.9)'},{transform:'scale(.96,1.05)'},{transform:'none'}],{duration:260})}},i*260)}
+let seen=null;
+// بروزرسانی زنده: آجر هر بازیکنی که برسد، همان لحظه سکه داخل قلک می‌افتد (روی آیکون یا داخل پنجره‌ی باز)
+function live(){if(!name||btn.hidden)return;const p=load(),zz=asleep(p),key=p.total+(zz?'z':''),card=box.hidden?null:box.querySelector('#pigT')&&box.querySelector('.pigCard');
+  const n=seen!==null&&p.total>seen?Math.min(5,Math.ceil((p.total-seen)/5)):0;seen=p.total;
+  if(btn.dataset.v!==key){btn.innerHTML=(zz?SLEEP+'<i>Z</i><i>z</i><i>Z</i><i>Z</i>':SVG)+'قلک '+fa(p.total);btn.dataset.v=key}
+  if(card){if(card.dataset.v!==key){if(!!card.querySelector('.pgSleep')!==zz){open();if(n)dropCoins(n,box.querySelector('.pigCard'));return}
+      const me=shares(p).find(x=>x.n===name);card.dataset.v=key;card.querySelector('#pigT').textContent=fa(p.total);card.querySelector('#pigB').textContent=fa((p.wk||{})[name]||0);card.querySelector('#pigS').textContent=fa(me?me.s:0)}
+    if(n)dropCoins(n,card)}
+  else if(n&&box.hidden)dropCoins(n)}
+setInterval(live,150);
+const asleep=p=>!!p.last&&!p.total;
+const load=()=>{const p=read(KEY,{});p.total=p.total||0;if(!p.next||dayNo(p.next)%7!==2||dayNo(p.next-1)%7!==1)p.next=startOf(2);p.bal=p.bal||{};p.day=p.day||{};p.owed=p.owed||{};return p};
+const left=t=>{const m=Math.max(0,Math.ceil((t-Date.now())/60000));return fa(Math.floor(m/1440))+' روز و '+fa(Math.floor(m%1440/60))+' ساعت و '+fa(m%60)+' دقیقه'};
+// شماره‌ی روز به وقت ایران (۰۰:۰۰ تا ۰۰:۰۰)
+const dayNo=t=>Math.floor((t+12600000)/86400000);
+// روز صفر پنج‌شنبه بود: باقی‌مانده بر ۷ ← ۶=چهارشنبه، ۰=پنج‌شنبه، ۱=جمعه، ۲=شنبه
+const startOf=w=>{let d=dayNo(Date.now())+1;while(d%7!==w)d++;return d*86400000-12600000}; // ۰۰:۰۰ بعدی به وقت ایران
+// تقسیم: بر اساس آجرهای همین هفته؛ پاداش کم‌سکه‌ها تدریجی از ۲۵٪ (صفر سکه) تا صفر (۱۰۰ سکه)
+function shares(p){const list=Object.entries(p.wk||{}).filter(([,k])=>k>0).map(([n,k])=>{const c=p.bal[n]?p.bal[n].c:LIMIT;return{n,c,w:k*(1+BONUS*(1-Math.min(LIMIT,Math.max(0,c))/LIMIT))}}).sort((a,b)=>a.c-b.c),W=list.reduce((t,x)=>t+x.w,0);
+  let rest=p.total;list.forEach(x=>{x.s=Math.floor(p.total*x.w/W);rest-=x.s});for(let i=0;list.length&&rest>0;i++,rest--)list[i%list.length].s++;return list}
+function split(p){const now=Date.now(),list=shares(p);
+  if(p.total&&list.length){list.forEach(x=>p.owed[x.n]=(p.owed[x.n]||0)+x.s);p.last={id:now,total:p.total,list:list.map(x=>[x.n,x.s])};p.total=0}
+  p.wk={};while(p.next<=now)p.next+=WEEK}
+function open(){const p=load(),me=shares(p).find(x=>x.n===name);
+  box.innerHTML='<div class="pigCard">'+(asleep(p)?SLEEP:SVG)+'<b>قلک: <span id="pigT">'+fa(p.total)+'</span> سکه</b><br>⏳ تا شکستن: '+left(p.next)+'<br>🧱 آجرهای تو این هفته: <span id="pigB">'+fa((p.wk||{})[name]||0)+'</span><br>🎁 سهم تقریبی تو: <span id="pigS">'+fa(me?me.s:0)+'</span> سکه'+
+  '<small style="display:block">با هر آجری که بازیکن با دست بگذارد، ۵ سکه در قلک ذخیره می‌شود (از سکه‌ی خودت کم نمی‌شود). قلک هر جمعه ساعت ۲۴:۰۰ (به وقت ایران) می‌شکند. سهم هر کس به تعداد آجرهای همان هفته‌اش بستگی دارد و کم‌سکه‌ها تا ۲۵٪ امتیاز بیشتر می‌گیرند. آجر جرثقیل، آجرهای اضافه‌ی اجاره‌ای آجر دوم اوستا بنا، آجر فوری و آجر اضافه‌ی تسریع زمان حساب نمی‌شوند (حداکثر هر ساعت یک آجر). سهم تقریبی تا زمان شکستن تغییر می‌کند.</small><button type="button" id="pigX">بستن</button></div>';
+  box.hidden=false;box.querySelector('#pigX').onclick=()=>box.hidden=true;
+  const pig=box.querySelector('.pigCard>svg');pig.style.cursor='pointer';pig.onclick=()=>{oink();pig.animate([{transform:'none'},{transform:'scale(1.18,.82)'},{transform:'scale(.9,1.12) rotate(-6deg)'},{transform:'rotate(4deg)'},{transform:'none'}],{duration:450})}}
+// صدای شکستن: جیغ خوک، سه ترک، خرد شدن سرامیک و ریزش سکه
+const crash=()=>audio(()=>{grunt(0,260,420,.5,.7);grunt(.6,320,620,.7,.9);[.35,.7,1.05].forEach((t,i)=>{noise(t,.07,'highpass',3000,.7+i*.3);thud(t,220,70,.12,.8)});
+  thud(1.4,140,35,.5,1);noise(1.4,.5,'highpass',2200,1.6);noise(1.42,.6,'bandpass',900,1.2,2);for(let i=0;i<14;i++)thud(1.45+Math.random()*.45,3000+Math.random()*2500,2200,.06,.22);
+  for(let i=0;i<24;i++)thud(1.8+i*.065+Math.random()*.04,2400+Math.random()*1800,1900,.12,.16)});
+function smash(last){const mine=(last.list.find(x=>x[0]===name)||[])[1]||0;
+  box.innerHTML='<div class="pigCard"><h3>💥 قلک شکست!</h3><div class="pigStage"></div><div id="pigRes" hidden></div></div>';box.hidden=false;crash();
+  const stage=box.querySelector('.pigStage'),pts=['0 0,40% 0,50% 50%,0 35%','40% 0,75% 0,50% 50%','75% 0,100% 0,100% 40%,50% 50%','100% 40%,100% 100%,70% 100%,50% 50%','70% 100%,30% 100%,50% 50%','30% 100%,0 100%,0 70%,50% 50%','0 70%,0 35%,50% 50%'],
+    dirs=[[-75,-55,-110],[5,-90,60],[80,-55,130],[85,55,95],[5,75,-40],[-70,65,-120],[-95,5,-80]];
+  stage.innerHTML=SVG;const whole=stage.firstChild;
+  whole.insertAdjacentHTML('beforeend',['M54 30L60 44 50 54 58 66','M50 54L34 58 26 72M60 44L74 50 78 66','M58 66L52 80 60 88M34 58L22 44M54 30L40 34'].map(d=>'<path d="'+d+'" pathLength="1" fill="none" stroke="#4a0c22" stroke-width="2.6" stroke-dasharray="1" stroke-dashoffset="1"/>').join(''));
+  [...whole.querySelectorAll('[pathLength]')].forEach((c,i)=>c.animate([{strokeDashoffset:1},{strokeDashoffset:0}],{duration:160,delay:350+i*350,fill:'forwards'}));
+  whole.animate(Array.from({length:21},(_,i)=>({transform:i%20?'rotate('+(i%2?1:-1)*i*.65+'deg) scale('+(1+i*.008)+')':'none',filter:'brightness('+(1+(i>14?(i-14)*.12:0))+')'})),{duration:1400,fill:'forwards'});
+  setTimeout(()=>{if(!stage.isConnected)return;
+    stage.innerHTML=pts.map(()=>SVG).join('')+'<div style="position:absolute;inset:-20px;border-radius:50%;background:radial-gradient(#fff,#ffd21f88 35%,#0000 70%)"></div>';
+    stage.lastChild.animate([{transform:'scale(.3)',opacity:1},{transform:'scale(1.8)',opacity:0}],{duration:450,fill:'forwards'});
+    [...stage.querySelectorAll('svg')].forEach((el,i)=>{el.style.clipPath='polygon('+pts[i]+')';const[x,y,r]=dirs[i];
+      el.animate([{transform:'none'},{transform:'translate('+x*.8+'px,'+(y*.8-20)+'px) rotate('+r*.6+'deg)',offset:.4},{transform:'translate('+x+'px,'+(Math.abs(y)*.4+70)+'px) rotate('+r+'deg)',opacity:0}],{duration:1100,fill:'forwards',easing:'ease-out'})});
+    box.querySelector('.pigCard').animate([{transform:'translate(-9px,4px)'},{transform:'translate(8px,-5px)'},{transform:'translate(-5px,2px)'},{transform:'none'}],{duration:280})},1400);
+  setTimeout(()=>{for(let i=0;i<30;i++){const c=document.createElement('div');c.className='pigCoin';c.innerHTML=COIN;document.body.append(c);const x=(Math.random()-.5)*innerWidth;
+      c.animate([{transform:'none'},{transform:'translate('+x*.5+'px,'+(-80-Math.random()*120)+'px)',offset:.4},{transform:'translate('+x+'px,'+innerHeight*.7+'px) rotate(540deg)',opacity:0}],{duration:1200+Math.random()*900,fill:'forwards'}).onfinish=()=>c.remove()}},1400);
+  setTimeout(()=>{const res=box.querySelector('#pigRes');if(!res)return;const head=document.createElement('p');head.textContent=(mine?'سهم تو: '+fa(mine)+' سکه 🎉':'این بار سهمی نداشتی.')+' (کل قلک: '+fa(last.total)+')';
+    const rows=last.list.map(([n,s])=>{const d=document.createElement('div');d.textContent=n+': '+fa(s)+' سکه';d.dataset.s=s;d.textContent=n+': '+fa(0)+' سکه';return d});
+    const x=document.createElement('button');x.type='button';x.textContent='باشه';x.onclick=()=>{box.hidden=true;snore()};res.replaceChildren(head,...rows,x);res.hidden=false;share(rows,last)},2700)}
+// پخش سکه: از قلک به سمت هر عضو، و بالا رفتن عدد او
+function share(rows,last){rows.forEach((row,i)=>setTimeout(()=>{if(!row.isConnected||box.hidden)return;row.scrollIntoView({block:'nearest'});
+  const [n,s]=last.list[i],a=box.querySelector('.pigStage').getBoundingClientRect(),b=row.getBoundingClientRect(),k=Math.min(8,s);let got=0;
+  for(let j=0;j<k;j++){const x=a.left+a.width/2,y=a.top+a.height/2,e=coin(x,y),dx=b.left+b.width/2-x,dy=b.top+b.height/2-y;
+    e.animate([{transform:'none'},{transform:'translate('+(dx*.5+(j%2?50:-50))+'px,'+(dy*.3-40)+'px) scale(1.2)',offset:.45},{transform:'translate('+dx+'px,'+dy+'px) scale(.5)'}],{duration:650,delay:j*70,fill:'both',easing:'ease-in'}).onfinish=()=>{e.remove();got++;row.textContent=n+': '+fa(Math.round(s*got/k))+' سکه';sound(1200,.06);
+      row.animate([{transform:'scale(1.12)',color:'#ffd21f'},{transform:'none'}],{duration:250})}}},i*900))}
+setInterval(()=>{const chat=document.getElementById('chBtn'),on=!!name&&document.getElementById('start').hidden;btn.hidden=!on||chat.hidden;
+  if(!on)return;const r=chat.getBoundingClientRect(),z=+getComputedStyle(chat).zoom||1;if(r.width){btn.style.left=r.left+'px';btn.style.top=(r.bottom+10)+'px';btn.style.width=Math.max(56,r.width)+'px'}
+  const p=load(),old=JSON.stringify(read(KEY,{}));if(!p.bal[name]||p.bal[name].c!==coins())p.bal[name]={c:coins()};
+      if(Date.now()>=p.next)split(p);
+  const got=p.owed[name];if(got){delete p.owed[name];bag.bonus=(bag.bonus||0)+got;saveBag();p.bal[name]={c:coins()}}
+  if(JSON.stringify(p)!==old)write(KEY,p);
+  live();
+  if(p.last&&bag.pig!==p.last.id&&box.hidden&&!paint&&!drag){bag.pig=p.last.id;saveBag();smash(p.last)}},1000);
+// زدن روی آیکون: فشرده شدن قلک، باز شدن پنجره از روی آیکون و باز شدن در قلک
+let busy=false;
+btn.onclick=()=>{if(busy)return;busy=true;asleep(load())?snore():oink();
+  btn.querySelector('svg').animate([{transform:'none'},{transform:'scale(1.25,.7)'},{transform:'scale(.85,1.2) rotate(-12deg)'},{transform:'rotate(10deg)'},{transform:'none'}],{duration:420});
+  setTimeout(()=>{busy=false;open();openFx()},380)};
+function openFx(){const card=box.querySelector('.pigCard'),svg=card.querySelector('svg'),b=btn.getBoundingClientRect(),c=card.getBoundingClientRect();
+  card.animate([{transform:'translate('+(b.left+b.width/2-c.left-c.width/2)+'px,'+(b.top+b.height/2-c.top-c.height/2)+'px) scale(.15)',opacity:0},{transform:'scale(1.06)',opacity:1,offset:.75},{transform:'none'}],{duration:450,easing:'ease-out'});
+  svg.style.overflow='visible';
+  svg.insertAdjacentHTML('beforeend','<g class="lid"><path d="M25 28Q45 12 65 28Z" fill="#ff7aa2" stroke="#a8325a" stroke-width="3"/></g>');
+  const lid=svg.querySelector('.lid');lid.style.transformOrigin='25px 28px';
+  lid.animate([{transform:'none'},{transform:'none',offset:.25},{transform:'rotate(-75deg)',offset:.5},{transform:'rotate(-75deg)',offset:.8},{transform:'none'}],{duration:1700}).onfinish=()=>lid.remove();
+  setTimeout(()=>{if(box.hidden)return;sound(880,.15);const r=svg.getBoundingClientRect();
+    for(let i=0;i<7;i++){const e=coin(r.left+r.width*.45,r.top+r.height*.25),x=(i-3)*22;
+      e.animate([{transform:'scale(.4)'},{transform:'translate('+x+'px,'+(-55-Math.random()*35)+'px)',offset:.5},{transform:'translate('+x*.3+'px,0) scale(.5)',opacity:0}],{duration:800,delay:i*45,fill:'both'}).onfinish=()=>e.remove()}},550)}
+function coin(x,y){const e=document.createElement('div');e.className='pigCoin';e.innerHTML=COIN;e.style.left=(x-13)+'px';e.style.top=(y-13)+'px';document.body.append(e);return e}
 })();
 </script>
 </body>
